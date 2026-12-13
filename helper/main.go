@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"sort"
 	"sync"
@@ -16,6 +17,7 @@ import (
 
 	"gamespaper/kit"
 	"gamespaper/link"
+	"gamespaper/link/nearby"
 )
 
 // Screen -> helper.
@@ -58,6 +60,7 @@ type server struct {
 	st    store
 	games map[string]*entry
 	out   func(typ uint32, v any)
+	diary *diary // the play diary: nil without the build tag or a data folder (diary.go, diary_off.go)
 	seed  uint64
 	fixed bool // the actor's --seed: each new game draws from the seed alone, not from the clock
 	wg    sync.WaitGroup
@@ -70,6 +73,16 @@ type server struct {
 	hallCancel context.CancelFunc
 	hallSeq    uint64
 	page       string
+	// Play nearby (nearby.go): the session, and the radio (a stand-in in tests).
+	near       nearbyState
+	radio      nearby.Radio
+	nearCode   string                  // the actor's code for hosting ("" a random one)
+	nearWrap   func(net.Conn) net.Conn // the actor's counter of the replies over the radio (nil none)
+	nearSearch time.Duration           // the tests' shorter search ([20 s])
+	nearGrace  time.Duration           // the tests' shorter wait until the card says away ([3 s])
+	nearGone   time.Duration           // the tests' shorter wait until an away tablet is gone ([3 min])
+	nearDial   time.Duration           // the tests' shorter wait for one channel ([15 s])
+	nearWait   time.Duration           // the tests' shorter life of a code nobody takes ([10 min])
 	// Records and tonight's sheet (records.go): loaded on first use; now is the clock (tests set it).
 	rs  *recState
 	now func() time.Time
@@ -82,6 +95,11 @@ func newServer(defs []kit.Def, dir string, out func(uint32, any)) *server {
 		s.defs[d.ID] = d
 	}
 	s.hall = link.NewHall(link.Settings{}, tablets(defs))
+	s.radio = &nearby.BlueZ{AdvertMs: 100}
+	if dir != "" {
+		s.diary = newDiary(dir, defs, s.st)
+	}
+	s.out = s.diaryOut(out)
 	return s
 }
 
@@ -123,10 +141,16 @@ func (s *server) handle(typ uint32, body string) {
 			s.fault(game, p)
 		}
 	}()
+	if typ == inDiary {
+		s.diaryMsg(body)
+		return
+	}
 	if typ == inReady {
+		s.diaryReady()
 		s.sendList()
 		s.sendRoom()
 		s.sendLobby()
+		s.sendNearby()
 		s.sendRecords(nil)
 		return
 	}
@@ -145,9 +169,13 @@ func (s *server) handle(typ uint32, body string) {
 		s.setRoom(body)
 		return
 	}
+	if typ == inNearby {
+		s.nearbyMsg(body)
+		return
+	}
 	if typ == inLobby {
 		if !s.hall.On() {
-			s.hall.SetSettings(s.room)
+			s.hall.SetSettings(s.hallSet())
 		}
 		s.lobby(body)
 		return
@@ -178,6 +206,9 @@ func (s *server) handle(typ uint32, body string) {
 			if data, err := s.st.load(def.ID); err == nil {
 				if g, err := s.loadGame(def, data); err == nil {
 					e.g = g
+				} else if text, ok := kit.NoticeText(err); ok {
+					// an old save, no broken one: the game's words, a new game, and its first save takes the place
+					s.out(outNotice, notice{text, false})
 				} else {
 					s.out(outNotice, notice{"The saved game did not load. " + keptText(s.st.setAside(def.ID)), true})
 				}
@@ -185,6 +216,7 @@ func (s *server) handle(typ uint32, body string) {
 				s.out(outNotice, notice{"The save file did not read. " + keptText(s.st.setAside(def.ID)), true})
 			}
 		}
+		s.diaryBegin(def.ID, e)
 		if e.g == nil && !e.busy {
 			s.startNew(def, e, nil)
 		}
@@ -215,7 +247,16 @@ func (s *server) handle(typ uint32, body string) {
 			return
 		}
 		s.stopThinking(e)
-		if err := e.g.Act(r.Act); err != nil {
+		var undoFrom []byte // an Undo from a counted end: Records count the game's next end no more
+		if isUndo(r.Act) {
+			undoFrom, _ = e.g.Save()
+		}
+		err := e.g.Act(r.Act)
+		if err == nil && undoFrom != nil {
+			s.undone(def.ID, undoFrom)
+		}
+		s.diaryAct(def.ID, r.Act, err)
+		if err != nil {
 			s.out(outNotice, notice{err.Error(), false})
 		} else {
 			e.seq++
@@ -236,8 +277,13 @@ func (s *server) handle(typ uint32, body string) {
 			if e.g != nil {
 				s.persist(def.ID, e)
 			}
+			// Back to the list: a game that holds large word structures lets them go (games/wordtree).
+			if sh, ok := e.g.(interface{ Shelve() }); ok && r.Back {
+				sh.Shelve()
+			}
 			e.left = r.Back
 		}
+		s.diaryLeave(def.ID, r.Back)
 		if r.Back {
 			s.soloBack(def.ID, false)
 		}
@@ -279,6 +325,7 @@ func (s *server) startNew(def kit.Def, e *entry, opts json.RawMessage) {
 		}
 		e.busy = false
 		if err != nil {
+			s.diaryHint("new")
 			s.out(outNotice, notice{err.Error(), true})
 			if e.g == nil { // the first New of this game failed: the page leaves "Making the game" and shows New
 				s.sendView(def.ID, e)
@@ -288,6 +335,8 @@ func (s *server) startNew(def kit.Def, e *entry, opts json.RawMessage) {
 			e.g = g
 			e.seq++
 			s.persist(def.ID, e)
+			s.newGame(def.ID)
+			s.diaryStart(def.ID, e, opts)
 		}
 		s.think(def.ID, e)
 		s.sendView(def.ID, e)
@@ -306,6 +355,7 @@ func (s *server) think(id string, e *entry) {
 	ctx, cancel := context.WithCancel(context.Background())
 	e.thinking, e.cancel = true, cancel
 	seq := e.seq
+	began := s.clock()
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
@@ -319,6 +369,7 @@ func (s *server) think(id string, e *entry) {
 		e.thinking, e.cancel = false, nil
 		if apply != nil {
 			apply()
+			s.diaryReply(id, s.clock().Sub(began))
 			e.seq++
 			s.persist(id, e)
 			s.fromGame(e)
@@ -398,14 +449,22 @@ func (s *server) stop() {
 			s.persist(id, e)
 		}
 	}
+	s.endNearby("", false)
 	s.leaveHall()
+	s.diaryClose()
 	s.mu.Unlock()
 	s.wg.Wait()
 }
 
+// The flags of play nearby without the screen (docs/nearby.md, section 9).
+const (
+	nearbyHostFlag = "--nearby-host"
+	nearbyJoinFlag = "--nearby-join"
+)
+
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: entry <AppLoad socket path> | entry --check | entry --set DIR key=value ... | entry --actor "+actorPlans+" ...")
+		fmt.Fprintln(os.Stderr, "usage: entry <AppLoad socket path> | entry --check | entry --set DIR key=value ... | entry --actor "+actorPlans+" ... | entry "+nearbyHostFlag+"|"+nearbyJoinFlag+" --code NNNNNN")
 		os.Exit(2)
 	}
 	if os.Args[1] == "--set" && len(os.Args) >= 3 {
@@ -414,6 +473,15 @@ func main() {
 			os.Exit(1)
 		}
 		return
+	}
+	if os.Args[1] == nearbyHostFlag || os.Args[1] == nearbyJoinFlag {
+		// Play nearby without the screen: a short game between two tablets, with the numbers (actor_nearby.go).
+		plan := "host"
+		if os.Args[1] == nearbyJoinFlag {
+			plan = "guest"
+		}
+		args := append([]string{plan, "--nearby", "--calm", "--games", "fourrow", "--max-minutes", "10"}, os.Args[2:]...)
+		os.Exit(actorMain(args, os.Stdin, os.Stdout, os.Stderr))
 	}
 	if os.Args[1] == "--actor" {
 		os.Exit(actorMain(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
@@ -473,6 +541,7 @@ func (s *server) loadGame(def kit.Def, data []byte) (kit.Game, error) {
 func (s *server) startLinked(def kit.Def, e *entry, opts json.RawMessage) {
 	g, err := link.Start(def, opts, s.room)
 	if err != nil {
+		s.diaryHint("link")
 		s.out(outNotice, notice{err.Error(), true})
 		return
 	}
@@ -481,6 +550,8 @@ func (s *server) startLinked(def kit.Def, e *entry, opts json.RawMessage) {
 	e.busy = false
 	e.g = g
 	s.persist(def.ID, e)
+	s.newGame(def.ID)
+	s.diaryStart(def.ID, e, opts)
 	s.think(def.ID, e)
 }
 
@@ -511,7 +582,7 @@ func (s *server) setRoom(body string) {
 	}
 	s.room = link.LoadSettings(s.st.dir)
 	if !s.hall.On() {
-		s.hall.SetSettings(s.room)
+		s.hall.SetSettings(s.hallSet())
 	}
 	s.sendRoom()
 	s.sendLobby()

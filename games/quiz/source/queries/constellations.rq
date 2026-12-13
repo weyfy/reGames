@@ -1,0 +1,10 @@
+# Constellations: labels (en, de, mul), sitelinks, every three-letter text value with its property.
+SELECT DISTINCT ?c ?sl ?en ?de ?mul ?prop ?short WHERE {
+  ?c p:P31/ps:P31/wdt:P279* wd:Q8928 .
+  OPTIONAL { ?c wikibase:sitelinks ?sl }
+  OPTIONAL { ?c rdfs:label ?en FILTER(lang(?en) = "en") }
+  OPTIONAL { ?c rdfs:label ?de FILTER(lang(?de) = "de") }
+  OPTIONAL { ?c rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+  OPTIONAL { ?c ?prop ?short . FILTER(isLiteral(?short) && STRLEN(STR(?short)) = 3
+                                      && STRSTARTS(STR(?prop), "http://www.wikidata.org/prop/direct/")) }
+}

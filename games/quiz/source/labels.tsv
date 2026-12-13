@@ -1,0 +1,137 @@
+# item:lang	label	reason
+Q212476:de	Pierre Choderlos de Laclos	the full given names make it long; the name the books carry
+Q313129:de	Middlemarch	the subtitle off
+Q62879:de	Weihnachtslied	the subtitle off
+Q1164083:en	Tristram Shandy	the short title the book goes by
+Q1164083:de	Tristram Shandy	the short title the book goes by
+Q622634:en	Five Weeks in a Balloon	the snapshot has only the French title
+Q148:en	China	the short name the state goes by; the long one makes the question long
+Q148:de	China	the short name the state goes by; the long one makes the question long
+Q29999:en	Netherlands	the short name the state goes by; the long one makes the question long
+Q29999:de	Niederlande	the short name the state goes by; the long one makes the question long
+Q697:de	Nauru	the German name; the snapshot has the name in the country's own language
+Q23438:de	Aschgabat	the German spelling; the snapshot has the Turkmen one
+Q31026:en	Yaren	the name of the seat the capital is; the district's name says more than the question asks
+Q326467:de	Sheridan Le Fanu	the name the books carry, as in English
+Q309903:de	Horace Walpole	the name the books carry; the title off
+Q7243:de	Lew Tolstoi	the name German books carry: given name and surname, without the father's name
+Q991:de	Fjodor Dostojewski	the name German books carry: given name and surname, without the father's name
+Q7200:de	Alexander Puschkin	the name German books carry: given name and surname, without the father's name
+Q43718:de	Nikolai Gogol	the name German books carry: given name and surname, without the father's name
+Q46599:de	Michail Lermontow	the name German books carry: given name and surname, without the father's name
+Q189665:de	Iwan Gontscharow	the name German books carry: given name and surname, without the father's name
+Q42831:de	Iwan Turgenew	the name German books carry: given name and surname, without the father's name
+Q240576:de	Edmondo De Amicis	the name the books carry; the full given names make it long
+Q235368:de	Eleanor H. Porter	the name the books carry; the full given names make it long
+Q207544:de	L. Frank Baum	the name the books carry; the full given names make it long
+Q523076:de	Betty und ihre Schwestern	the title German editions carry
+Q28491:de	Die Verlobten	the title of the German translations; the snapshot has the Italian one
+Q3359:de	Triton	the snapshot's German label "Neptun I Triton" holds the planet's name and number, a give-away; the moon's own name, as in English
+Q25851:en	European rabbit	the snapshot's English label "Poponejo" is no English name of the animal; its common English name
+Q81207:en	Mugger crocodile	the snapshot's English label "Indus Crocodile" is a rare name; its common English name
+Q4768:de	Karl Brjullow	the snapshot's German label holds the father's name (Pawlowitsch), as the first pack drops it for authors; the short form German texts use
+Q110228:de	Wassili Surikow	the snapshot's German label holds the father's name (Iwanowitsch), as the first pack drops it for authors; the short form German texts use
+Q33609:en	Polar bear	the snapshot has only the scientific name
+Q42196:en	Blue whale	the snapshot has only the scientific name
+Q26843:en	Orca	the snapshot has only the scientific name
+Q26843:de	Orca	the name children know
+Q30034:en	Honey bee	the snapshot has only the scientific name
+Q30034:de	Honigbiene	the name children know
+Q14683:en	House sparrow	the name in the case of the other names
+Q14683:de	Spatz	the snapshot has only the scientific name; the name children know
+Q25334:en	Robin	the short name the bird goes by
+Q25334:de	Rotkehlchen	the snapshot has only the scientific name
+Q25485:de	Kohlmeise	the snapshot has only the scientific name
+Q26838:en	Hare	the snapshot has only the scientific name
+Q39624:en	Reindeer	the snapshot has only the scientific name
+Q39624:de	Rentier	the name children know
+Q71516:en	Dromedary	the snapshot has only the scientific name
+Q81110:en	Carp	the snapshot has only the scientific name
+Q82037:en	Okapi	the snapshot has only the scientific name
+Q166111:en	House fly	the snapshot has only the scientific name
+Q12985:de	Arktur	the German name of the star
+Q13425:de	Alkyone	the German spelling
+Q854042:de	Alnair	the usual spelling, one word
+Q10450:de	Inder	the German name of the constellation
+Q10486:de	Maler	the German name of the constellation
+Q207347:de	Große Anakonda	a noun phrase starts with a capital
+Q41960:de	Kleiner Panda	the name people use
+Q79803:de	Meerschweinchen	the name people use
+Q4126704:de	Schimpanse	the name people use
+Q93208:de	Emu	the name people use
+Q4388:de	Eichhörnchen	the name people use
+Q27066:de	Dachs	the name people use
+Q34505:en	Hippopotamus	the name people use
+Q787:de	Schwein	the name people use
+Q17592:en	Ostrich	the name people use
+Q17592:de	Strauß	the name people use
+Q862089:de	Giraffe	a genus: the snapshot's German name is the plural
+Q37686:de	Chamäleon	a family: the snapshot's German name is the plural
+Q15872:de	Gecko	a family: the snapshot's German name is the plural
+Q7367:de	Stechmücke	a family: the snapshot's German name is the plural
+Q7378:de	Elefant	a family by its scientific name: the German name of one animal, as the snapshot has it
+Q9394:de	Kaninchen	the German name of one animal, as the snapshot has it (a common name linked to genera)
+Q30258:en	Hornet	the snapshot has only the scientific name; the name children know
+Q178202:en	Guppy	the snapshot has only the scientific name
+Q6145:de	Igel	the name children know
+Q61865:en	Peacock	the name children know
+Q25317:en	Barn owl	the name children know
+Q268319:en	Praying mantis	the name children know
+Q1367:de	Affe	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q2102:de	Schlange	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q7369:de	Delfin	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q8331:de	Fuchs	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q3736439:de	Ente	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q2092297:de	Adler	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q1865281:de	Wal	the German name of one animal (the item's label, already singular); a higher taxon needs this line
+Q9147:de	Pinguin	the German name of one animal, not the family's plural "Pinguine"
+Q5070208:de	Känguru	the German name of one animal, not the plural "Echte Kängurus"
+Q76829:de	Alexander Iwanow	the snapshot's German label holds the father's name (Andrejewitsch), as the first pack drops it for authors; the short form German texts use
+Q127017:de	Wassili Wereschtschagin	the snapshot's German label holds the father's name (Wassiljewitsch), as the first pack drops it for authors; the short form German texts use
+Q130777:de	Kasimir Malewitsch	the snapshot's German label holds the father's name (Sewerinowitsch), as the first pack drops it for authors; the short form German texts use
+Q172911:de	Ilja Repin	the snapshot's German label holds the father's name (Jefimowitsch), as the first pack drops it for authors; the short form German texts use
+Q181568:de	Iwan Aiwasowski	the snapshot's German label holds the father's name (Konstantinowitsch), as the first pack drops it for authors; the short form German texts use
+Q193064:de	Iwan Schischkin	the snapshot's German label holds the father's name (Iwanowitsch), as the first pack drops it for authors; the short form German texts use
+Q204138:de	Wiktor Wasnezow	the snapshot's German label holds the father's name (Michailowitsch), as the first pack drops it for authors; the short form German texts use
+Q207758:de	Iwan Kramskoi	the snapshot's German label holds the father's name (Nikolajewitsch), as the first pack drops it for authors; the short form German texts use
+Q215100:de	Michail Wrubel	the snapshot's German label holds the father's name (Alexandrowitsch), as the first pack drops it for authors; the short form German texts use
+Q217128:de	Walentin Serow	the snapshot's German label holds the father's name (Alexandrowitsch), as the first pack drops it for authors; the short form German texts use
+Q313275:de	Boris Kustodijew	the snapshot's German label holds the father's name (Michailowitsch), as the first pack drops it for authors; the short form German texts use
+Q315237:de	Wassili Perow	the snapshot's German label holds the father's name (Grigorjewitsch), as the first pack drops it for authors; the short form German texts use
+Q318393:de	Wassili Polenow	the snapshot's German label holds the father's name (Dmitrijewitsch), as the first pack drops it for authors; the short form German texts use
+Q318427:de	Michail Nesterow	the snapshot's German label holds the father's name (Wassiljewitsch), as the first pack drops it for authors; the short form German texts use
+Q353008:de	Alexei Sawrassow	the snapshot's German label holds the father's name (Kondratjewitsch), as the first pack drops it for authors; the short form German texts use
+Q353628:de	Archip Kuindschi	the snapshot's German label holds the father's name (Iwanowitsch), as the first pack drops it for authors; the short form German texts use
+Q437792:de	Konstantin Korowin	the snapshot's German label holds the father's name (Alexejewitsch), as the first pack drops it for authors; the short form German texts use
+Q457976:de	Nikolai Ge	the snapshot's German label holds the father's name (Nikolajewitsch), as the first pack drops it for authors; the short form German texts use
+Q254923:de	Madonna Alba	the snapshot's German label is a museum description ("Madonna Alba, Szene: Maria mit Christuskind und Johannes dem Täufer, Tondo"); the painting's short German name
+Q2622161:de	Der heilige Georg und der Drache	the snapshot's German label is a museum description ("Hl. Georg (in Rüstung mit Waffenrock und Lanze) kämpft mit dem Drachen"); the plain German form of its title
+Q2629423:de	Die Leserin	the title of the German Wikipedia
+Q432253:de	Die Terrasse von Sainte-Adresse	the title of the German Wikipedia
+Q6119366:de	Sankt Martin und der Bettler	the title of the German Wikipedia, without its painter
+Q970968:de	Symphonie in Weiß, Nr. 1: Das weiße Mädchen	the title in German (no German Wikipedia article); the snapshot's is half English
+Q3607521:de	Im Moulin Rouge	the usual German title (no German Wikipedia article); the snapshot's names a part of the building
+Q1313605:de	Napoleon in seinem Arbeitszimmer	a short German title; the full one is cut on the page
+Q613928:de	Antoine-Laurent Lavoisier und seine Frau	the snapshot's German label is the museum's, with both life dates and her maiden name; cut on the page, so the names alone, as in English
+Q3172259:de	Die Flussbiegung	the last part of the snapshot's long German title, which the page cuts; as the English name The Oxbow
+Q18222055:en	Princesse de Broglie	the name the painting goes by; the sitter's four given names and life dates are cut on the page
+Q18222055:de	Princesse de Broglie	the name the painting goes by; the sitter's given names and life dates are cut on the page
+Q13099:de	Phecda	the title of the German Wikipedia
+Q66476660:de	Acrux	the title of the German Wikipedia
+Q467359:de	Allegorie des Glaubens	the title of the German Wikipedia
+Q883994:de	Blick auf Toledo	the title of the German Wikipedia
+Q731639:en	Plum Brandy	the title of the museum and of the English Wikipedia
+Q314275:en	Quentin Massys	the name the museum's table gives (and the German Wikipedia); the snapshot's is the Dutch spelling
+Q144:de	Hund	the name children use
+Q146:de	Katze	the name children use
+Q7368:de	Schaf	the name children use
+Q830:de	Kuh	the name children use (the group is the same)
+Q830:en	Cow	the name children use (the group is the same)
+Q34718:de	Nashorn	the German name of one animal; the snapshot's is the plural
+Q41050:de	Orang-Utan	the German name of one animal; the snapshot's is the plural
+Q159543:en	Ladybug	the name without a group word; the snapshot has only the scientific name
+Q159543:de	Marienkäfer	the name children use; the snapshot's names one species of them
+Q3733425:de	Esther vor Ahasver	the snapshot's label has two letters swapped
+Q686105:de	Madame Charpentier und ihre Kinder	the snapshot's label is not German grammar; the form follows the English title
+Q3640080:de	Kleines Mädchen in einem blauen Sessel	"Fauteuil" is no word of a German child of nine
+Q3035829:de	Don Manuel Osorio Manrique de Zúñiga	the snapshot's "Porträt des Don Manuel" hides the name the English title shows; both languages name the boy alike

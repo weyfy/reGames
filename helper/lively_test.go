@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"slices"
 	"sort"
 	"testing"
 	"time"
@@ -35,7 +36,7 @@ func TestLivelyTwoHelpers(t *testing.T) {
 	rnd := rand.New(rand.NewPCG(3, 4))
 	cells := [][]int{rnd.Perm(100), rnd.Perm(100)}
 	next := []int{0, 0}
-	var late []time.Duration
+	var late, own []time.Duration // own: until the room has the shot (the shooter's screen no longer waits)
 	last, taken := -1, time.Now() // who shot last, and when the shot left the tablet
 	start := time.Now()
 	for time.Since(start) < 60*time.Second {
@@ -71,7 +72,10 @@ func TestLivelyTwoHelpers(t *testing.T) {
 		tbs[turn].s.handle(inAct, `{"game":"seabattle","act":`+fmt.Sprintf(`{"shot":%d}`, cells[turn][next[turn]])+`}`)
 		next[turn]++
 		last = turn
-		time.Sleep(time.Millisecond)
+		for end := time.Now().Add(40 * time.Second); tbs[turn].view().Link.Pending && time.Now().Before(end); {
+			time.Sleep(time.Millisecond)
+		}
+		own = append(own, time.Since(taken))
 	}
 	if len(late) == 0 {
 		t.Fatal("no turn changed hands")
@@ -83,8 +87,13 @@ func TestLivelyTwoHelpers(t *testing.T) {
 		next[0]+next[1], time.Since(start).Round(time.Second), sorted[n/2].Round(time.Millisecond),
 		sorted[n*9/10].Round(time.Millisecond), sorted[n-1].Round(time.Millisecond))
 	t.Logf("in order (ms): %v", ms(late))
-	if sorted[n-1] > 1500*time.Millisecond {
-		t.Errorf("a shot showed %v late on the other screen", sorted[n-1])
+	// The other screen waits for the room to have the shot, then for its held request to wake. A machine that
+	// is busy makes both slow; a screen that waits for the next look or the pacing is slow on its own. So the
+	// bound is 1.5 s beyond twice the slowest trip of a shot to the room, measured in the same run.
+	slowestOwn := slices.Max(own)
+	if bound := 1500*time.Millisecond + 2*slowestOwn; sorted[n-1] > bound {
+		t.Errorf("a shot showed %v late on the other screen (bound %v; the slowest shot reached the room after %v)",
+			sorted[n-1], bound, slowestOwn)
 	}
 }
 

@@ -351,6 +351,13 @@ func (g *state) ActFor(seat int, raw json.RawMessage) error {
 	return nil
 }
 
+// noWait: the tablet's wait passes at once, on the race's own clock (NoWait). Only test files set it.
+var noWait bool
+
+// NoWait: the tablet does not wait for the wall clock; its job moves the race's clock on to its next cell and
+// fills that cell at once. For the helper's play test, which plays whole races against the tablet.
+func NoWait() { noWait = true }
+
 // Think: against the tablet, its next filled cell, when the clock reaches it. The wait is cancelled when the
 // player acts or leaves, and starts again from the clock, so the pace stays the same.
 func (g *state) Think() func(ctx context.Context) func() {
@@ -359,6 +366,17 @@ func (g *state) Think() func(ctx context.Context) func() {
 	}
 	wait := time.Duration(int64(g.tabletDone()+1)*g.pace()-g.elapsed()) * time.Millisecond
 	round := g.Round
+	if noWait {
+		return func(ctx context.Context) func() {
+			return func() {
+				if g.Round == round { // the clock jumps to the next cell; the wall clock counts on from here
+					g.Elapsed = min((g.elapsed()/g.pace()+1)*g.pace(), maxElapsed)
+					g.started = g.now()
+					g.settle()
+				}
+			}
+		}
+	}
 	return func(ctx context.Context) func() {
 		if wait > 0 {
 			t := time.NewTimer(wait)

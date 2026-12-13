@@ -41,6 +41,19 @@ Item {
         name: "DoppelkopfForcedSoloRules"
         when: windowShown
 
+        // The page settles: its layout is done and no cleaning step (shell/Clean.qml, 300 ms of black) runs.
+        // 20 s are a guard; alone this takes the 300 ms of one step.
+        function settle() {
+            const cleaning = it => {
+                if (it.blackEnd !== undefined && it.look !== undefined && it.visible && !it.black) return true
+                for (let k = 0; k < it.children.length; k++) if (cleaning(it.children[k])) return true
+                return false
+            }
+            wait(0); waitForPolish(root.Window.window, 20000)
+            tryVerify(() => !cleaning(root), 20000, "the cleaning steps end")
+            waitForPolish(root.Window.window, 20000)
+        }
+
         function shoot(name) {
             wait(600)
             try { grabImage(root).save("/shots/" + name + ".png") } catch (e) { }
@@ -49,7 +62,7 @@ Item {
         function check(side, kind) {
             const where = side + " " + kind
             fake.view = JSON.parse(JSON.stringify(V[kind]))
-            wait(300)
+            settle()
             const all = root.shown(page, [])
             const line = all.filter(b => b.what === root.rules)
             compare(line.length, 1, where + ": the line of the home rules shows once")

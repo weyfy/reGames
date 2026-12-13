@@ -50,7 +50,7 @@ Item {
     Bar {
         id: bar
         app: page.app; title: "Dots and boxes"; width: parent.width
-        status: page.duo ? (card.note !== "" ? card.note : duoEnd.line + (page.duo.mine ? " " + page.v.status : ""))
+        status: page.duo ? (card.note !== "" ? card.note : duoEnd.bar(page.v.status))
             : page.lk ? card.note : page.v ? page.v.status : ""
         Btn { u: page.u; quiet: true; text: "New"; visible: !page.app.togetherLive; onClicked: newSheet.open() }
     }
@@ -171,7 +171,7 @@ Item {
     }
 
     EndCard {
-        app: page.app
+        app: page.app; area: board
         readonly property int a: page.v ? page.v.score[1] : 0
         readonly property int b: page.v ? page.v.score[2] : 0
         readonly property int winner: a > b ? 1 : b > a ? 2 : 0
@@ -182,7 +182,7 @@ Item {
         onAgain: page.app.newGame({ size: page.v.size, mode: page.v.mode, human: page.v.human, level: page.v.level })
     }
 
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Dots"; onNewGame: newSheet.open() }
 
 

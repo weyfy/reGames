@@ -61,14 +61,14 @@ Item {
         function check(side, colour) {
             Prefs.colour = colour
             fake.view = root.viewWith("{0} moved 1 army from Oak to Elm.")
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const mapY = page.mapBox.y, regionY = page.cy(0)
             const one = status(page.say(fake.view.log[fake.view.log.length - 1]))
             verify(one && one.lineCount === 1, side + ": a short line takes one line")
             const top = one.mapToItem(root, 0, 0).y
             for (const line of root.lines) {
                 fake.view = root.viewWith(line)
-                wait(20)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const said = page.say(line)
                 const s = status(said)
                 verify(s && s.visible, side + ": the status shows " + said)
@@ -95,7 +95,7 @@ Item {
             for (const colour of [true, false]) {
                 Prefs.colour = colour
                 fake.view = root.viewWith(root.lines[0])
-                wait(50)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const ds = dice(page, []).filter(d => d.visible && d.value > 0)
                 compare(ds.length, 5, "the battle shows its five dice")
                 for (const d of ds) {

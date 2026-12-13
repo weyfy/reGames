@@ -6,10 +6,11 @@ import (
 	"time"
 )
 
-// The slowest move per level: positions from real games, the rack of the seat on turn given two blanks (the
-// widest search), and the empty board; seeded deals (a game against the tablet), so each run plays the same
-// positions. CROSSTILES_THINK=n plays n positions per language (default 12); the
-// limit on the tablet is 5 s, here the test asks for under 2 s and logs the times for the design file.
+// The slowest move per level: positions from real games, the rack of the seat on turn given two blanks (the widest
+// search), and the empty board; seeded deals (a game against the tablet), so each run plays the same positions.
+// CROSSTILES_THINK=n plays n positions per language (default 12); the limit on the tablet is 5 s, and the times are
+// logged for the design file. Alone on this machine the slowest took 57 ms (2026-12-12). A wall clock says little on
+// a busy machine: the bound is a guard against a hang, no more. A move fails past 5 s.
 func TestThinkTime(t *testing.T) {
 	n := envN("CROSSTILES_THINK", 12)
 	for lv := 1; lv <= levels; lv++ {
@@ -40,7 +41,7 @@ func TestThinkTime(t *testing.T) {
 		}
 		t.Logf("think: level %d: slowest %v (%s), mean %v over %d positions with two blanks", lv,
 			slowest.Round(time.Millisecond), where, (sum / time.Duration(count)).Round(time.Millisecond), count)
-		if slowest > 2*time.Second {
+		if slowest > 5*time.Second {
 			t.Errorf("level %d: %v", lv, slowest)
 		}
 	}

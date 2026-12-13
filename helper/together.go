@@ -58,12 +58,13 @@ func (s *server) lobby(body string) {
 	var err error
 	switch m.Do {
 	case "connect":
+		s.near.after = ""
 		if h.Settings().Key == "" {
 			next := s.room
 			next.Key = link.NewKey()
 			if err = link.SaveSettings(s.st.dir, next); err == nil {
 				s.room = link.LoadSettings(s.st.dir)
-				h.SetSettings(s.room)
+				h.SetSettings(s.hallSet())
 			}
 		}
 		if err == nil {
@@ -101,7 +102,7 @@ func (s *server) lobby(body string) {
 			next.Name = n
 			if err = link.SaveSettings(s.st.dir, next); err == nil {
 				s.room = link.LoadSettings(s.st.dir)
-				h.SetSettings(s.room)
+				h.SetSettings(s.hallSet())
 			}
 		}
 	default:
@@ -248,9 +249,10 @@ func (s *server) tickets() {
 	if !ok {
 		return
 	}
-	set := s.room
+	set := s.hallSet()
 	p, err := link.Seat(def, set, *t)
 	if err != nil {
+		s.diaryHint("link")
 		s.out(outNotice, notice{err.Error(), true})
 		return
 	}
@@ -280,6 +282,8 @@ func (s *server) tickets() {
 		}
 	}
 	s.page = def.ID
+	s.diaryBegin(def.ID, e)
+	s.diaryStart(def.ID, e, nil)
 	s.hall.Rest = true
 	if s.hallHeld {
 		s.stopHall()
@@ -382,11 +386,13 @@ type inviteAsk struct {
 type lobbyView struct {
 	link.HallView
 	Asks []inviteAsk `json:"asks"`
+	Near string      `json:"near"` // play nearby ended from the other side: the lobby says it too
 }
 
 func (s *server) sendLobby() {
 	v := s.hall.View()
-	lv := lobbyView{HallView: v, Asks: make([]inviteAsk, 0, len(v.Asks))}
+	s.diaryRoom(v.State)
+	lv := lobbyView{HallView: v, Asks: make([]inviteAsk, 0, len(v.Asks)), Near: s.near.after}
 	for _, a := range v.Asks {
 		lv.Asks = append(lv.Asks, inviteAsk{HallAsk: a, Notice: s.askNotice(a.ID)})
 	}

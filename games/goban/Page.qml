@@ -41,7 +41,7 @@ Item {
     Bar {
         id: bar
         app: page.app; title: "Go"; width: parent.width
-        status: page.duo ? (card.note !== "" ? card.note : duoEnd.line + (page.duo.mine || page.v.phase === "count" ? " " + page.v.status : ""))
+        status: page.duo ? (card.note !== "" ? card.note : duoEnd.bar(page.v.status, page.duo.mine || page.v.phase === "count"))
             : page.lk ? card.note : page.v ? page.v.status : ""
         Btn { u: page.u; quiet: true; text: "New"; visible: !page.app.togetherLive; onClicked: newSheet.open() }
     }
@@ -201,7 +201,7 @@ Item {
     }
 
     EndCard {
-        app: page.app
+        app: page.app; area: board
         readonly property int winner: !page.v || page.v.phase !== "over" ? 0
             : page.v.resigned > 0 ? 3 - page.v.resigned : page.v.black > page.v.white ? 1 : page.v.white > page.v.black ? 2 : 0
         result: !page.v || page.v.phase !== "over" || page.duo ? "" : winner === 0 ? "draw" : !page.tab || winner === page.v.human ? "win" : "loss"
@@ -217,7 +217,8 @@ Item {
         onOk: page.app.act({ resign: true })
         Label { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.body * page.u); text: page.duo || page.tab ? "You give up this game." : "The player to move gives up the game." }
     }
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board
+        resigned: !!page.v && page.v.resigned > 0 }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Go"; onNewGame: newSheet.open() }
 
 

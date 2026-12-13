@@ -16,6 +16,7 @@
 #                                    the device key and every setting not named stay as they are.
 # It writes one folder (/home/root/xovi/exthome/appload/gamespaper) and restarts nothing.
 # An older install is not deleted: it moves to /home/root/appload-retired/gamespaper-<date and time>.
+# Of these old installs the two newest stay; older ones are deleted after a good install (tools/prune-retired.sh).
 # SSH asks for the root password once (Settings, Help, About, Copyrights and licenses), unless a key is set up.
 # Optional: a file tablets.conf beside this script, one line per tablet: "<SSH alias> <Wi-Fi card address>".
 # When that file exists, the script writes only to a tablet named in it whose Wi-Fi card has that address.
@@ -88,6 +89,9 @@ tar --owner=0 --group=0 --numeric-owner -cf - -C dist $id | tablet "rm -rf $dir.
 tablet "grep -q '\"id\":\"$id\"' $dir/manifest.json && $dir/backend/entry --check" \
   || { echo "The check failed on $host: look at $dir." >&2; exit 1; }
 tablet "test -d $retired" 2>/dev/null && echo "The old install is in $retired."
+# The tablet's space: of the old installs of this app the two newest stay. Other names in that folder stay.
+tablet "sh -s -- /home/root/appload-retired $id 2" < tools/prune-retired.sh \
+  || echo "The older installs in /home/root/appload-retired were not tidied on $host; the install itself is good." >&2
 # The helper changes room.json itself: it checks every value again and keeps the device key.
 sets=
 [ -z "$room" ] || sets+=" 'room=$room'"

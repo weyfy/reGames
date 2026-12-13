@@ -1734,7 +1734,6 @@ goldfish
 golf
 good
 goofy
-google
 goose
 gorilla
 government
@@ -2576,7 +2575,6 @@ multiple
 multiply
 mummy
 municipal
-murderer
 muscle
 museum
 mushroom
@@ -4004,7 +4002,6 @@ terminal
 terminator
 terrace
 terrify
-terrorist
 test
 testify
 text
@@ -4185,7 +4182,6 @@ tuxedo
 twig
 twin
 twist
-twitter
 tycoon
 type
 typical

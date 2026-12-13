@@ -104,12 +104,14 @@ func TestLevelsPlayLegal(t *testing.T) {
 			t.Errorf("level %d missed mate: %s", lv, u)
 		}
 	}
+	// A cancelled search ends at once. Its own time limit is a minute, so a search that does not stop runs into
+	// the guard of 10 s; one that stops took well under 1 s alone on this machine (2026-12-12).
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	start := time.Now()
-	engineMove(ctx, rules.StartFEN, nil, level{depth: 64, ms: 5000}, 1)
-	if time.Since(start) > 2*time.Second {
-		t.Error("a cancelled search must end at once")
+	engineMove(ctx, rules.StartFEN, nil, level{depth: 64, ms: 60_000}, 1)
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("a cancelled search must end at once: %v", d)
 	}
 }
 

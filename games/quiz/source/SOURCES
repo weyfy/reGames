@@ -1,0 +1,139 @@
+# Wikidata's facts are under CC0 1.0. GeoNames (geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+# of its countryInfo.txt this folder holds, changed, the continent code of each country (countries.tsv), its neighbours
+# and capitals as Wikidata ids (the never lists of verdicts.tsv), and where it differs from Wikidata a capital name or
+# continent code (review.txt).
+# Two columns are derived from check sources: the half of the sky of a constellation (constellations.tsv) from the
+# declinations of its stars in the Bright Star Catalogue, and the group an animal is often taken for (animals.tsv)
+# from the class, order and family GBIF gives (CONFUSED in make.py).
+# kind	name	where	fetched (UTC)	bytes	sha256 of the raw answer
+query	art-labels-0	queries/art-labels-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:42:06Z	167431	57a8155d98b3795a62976401ff3151eb38e4fa5806b3def5b0df7e5ad0c3f2cf
+query	art-labels-1	queries/art-labels-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:42:27Z	170539	4cc165dbac126316ed4e47d05cca436fdbf64efba6ea6b6e88f6558fe6f20bd8
+query	art-labels-10	queries/art-labels-10.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:45:02Z	154436	008559880d06705d143006d770cf4493ef45a46df24635da850e0a1ee7ab8bee
+query	art-labels-11	queries/art-labels-11.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:45:38Z	159186	ca411410736db94f71fcb771a51a41cc709c91b490699bf007948b92eab3e00f
+query	art-labels-12	queries/art-labels-12.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:46:08Z	154562	223778ba80883a47d8d1fdc89a8530f78a32fc6d40d35888597c5429e848991f
+query	art-labels-13	queries/art-labels-13.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:46:17Z	150996	f2126313b0e632fd6607a2a8957d27ad824c5116c02fdea2d76e79efb9d1b99d
+query	art-labels-14	queries/art-labels-14.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:46:33Z	151637	66577a3fc40482f92e5139037ebbc1e851ccac0c9b8683cc93d5c8836380ac4c
+query	art-labels-15	queries/art-labels-15.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:46:46Z	150596	c093ec40b060ebae9d108276a0a673f39db749cd9fe7b361be2168f1707111d2
+query	art-labels-16	queries/art-labels-16.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:46:59Z	3295	6cfa0273607c5defe95d1e7c7f3e7675146c46e6af114ae380aa406e8e2064e4
+query	art-labels-2	queries/art-labels-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:42:48Z	166859	78ee8625c438e238ae421f8b04dbc90903a53e0a55dd4af67b2e2dac32fb4661
+query	art-labels-3	queries/art-labels-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:43:11Z	165297	87b7e1f40c3d32f34cee03e3624420849c8880925e5ceeaa3d9d6ca296889ec7
+query	art-labels-4	queries/art-labels-4.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:43:23Z	165350	627cadd28c777430619339851a81bc07453187261f40ced0b09ae6ee99e5ccec
+query	art-labels-5	queries/art-labels-5.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:43:38Z	164245	128b30d4c93b2d43d76f40cac14da156bdee82526e179cb2fe85b1f11d43d123
+query	art-labels-6	queries/art-labels-6.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:43:53Z	166882	b6ed9298c57a2458b821e7bf055421221725da4769fa99b723cda13aaf2455b5
+query	art-labels-7	queries/art-labels-7.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:44:08Z	165852	c519e6c9f2b192ca50b7eff3b1416428ca1c56ddc90a28d0a831bffd2cad45f1
+query	art-labels-8	queries/art-labels-8.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:44:37Z	160152	e6354db10d9d7c853fa8641126ed686844b8a384ea36f595892f1790f6afd371
+query	art-labels-9	queries/art-labels-9.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:44:52Z	155483	951432773bba623c290889d396cb76b0b7682b6be36dd7a15ea343c2b54b7f18
+query	author-work-types-0	queries/author-work-types-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:33:00Z	6897327	0fd15db0610b395e2f02683edcfa0f13c87ed48f311970984f083c0db3c8a9cc
+query	author-work-types-1	queries/author-work-types-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:33:29Z	1196103	48a34869ab5df6db4b438cf556ea27be1a2d262c55bebe071521a64d829ec8f9
+query	author-work-types-2	queries/author-work-types-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:33:38Z	2104130	ab1fc481ad3ac68b5b36ae71f5a4185db9b4ccff32d2bbf9313e6168f9f0c856
+query	author-work-types-3	queries/author-work-types-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:33:48Z	1151671	67f313c382b83f648ea9493c36ab617a98b510a66f3a0c8bd15632ec9b82bc2b
+query	borders	queries/borders.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:09:04Z	364659	d8641a387d078e05f0eed5502fb0583738e885640f511be8b2ecc0ba08e09385
+query	capital-names	queries/capital-names.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:08:54Z	187925	b6b6e32dbea3b970b6f1dc0d311f6ef62c4a7e239bdf66f53b7452f5d5f1c5e3
+query	common	queries/common.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:40:45Z	73320	ee928959ea31b575668958e9e7626434c69efea86cf8f7cdfc26a92d68efb211
+query	constellations	queries/constellations.rq, sent to https://query.wikidata.org/sparql	2026-12-13T00:55:01Z	285155	8c9234def6b60f5d49c84639eb84d3155deb57ad6d429e786b9e39deb5f195ae
+query	continents	queries/continents.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:09:12Z	160684	5294fe9ed3c5a437a827c8c298ca5fff8e04d5284ad07533c912602eb626e79c
+query	countries	queries/countries.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:08:29Z	321043	2772d94ad595aed70a313746a23bf11eef651917ebdc4e1499c049ebbd8f81ab
+query	elements	queries/elements.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:09:21Z	179844	533ac0f898d7df37fa56745f18d24e885bac3908e0f912d3d73e4008aa50044e
+query	labels-0	queries/labels-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:15:20Z	274742	b3bdb1085b068cdaf17dd9ae3f630e59c3208bf0d4a1b2d3d99b5072e9fadac8
+query	labels-1	queries/labels-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:15:39Z	264557	6c4534850a200db95a3ec14c963380c51adca94886454f08f6ccdbd3ed6a107e
+query	labels-2	queries/labels-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:15:52Z	154202	d22a8f163c3cd8ad136fb35f7fa845ba27c574eef432ede72d6c3911f93f2c0d
+query	makers-0	queries/makers-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:07:20Z	447775	6b7cfe122e8fec04aea8a849d7e237a50c8a2a19b36803e69056c85c4dc7f2d8
+query	makers-1	queries/makers-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:07:29Z	374196	ae0140251a5681d06c4370d8dfc9940ad55436e27b12d0c514fbb435047d0288
+query	makers-10	queries/makers-10.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:57Z	456274	95c886623fe29b40eb4bb0e6f5380f8b76431306127417d9dcafff592c5c5ebe
+query	makers-11	queries/makers-11.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:10:23Z	349723	454a04cb94730b8c371f0c8ac8d0934991039a66ab9c1c12d164eab64db9e656
+query	makers-2	queries/makers-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:08:02Z	394513	f960179e4b97b7cf187c3c35a4595ba426cbedb5b88372f9a196a26731424bcc
+query	makers-3	queries/makers-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:08:36Z	392562	a792931092e7354c45c5985696d496cfe584d7a8a7d5fbfb8850c11d3c1b24ab
+query	makers-4	queries/makers-4.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:08:54Z	451154	d5de3d9e41a142e3231684c6fb80ba7196e8be632b8af198dc85b209c2ec61c6
+query	makers-5	queries/makers-5.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:07Z	433632	c0bae1760b7cfe6fa162578f88665ef9c06b496f0ce64716f7431f916f791be3
+query	makers-6	queries/makers-6.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:17Z	464968	a1d9f1fb68bb31e94ed0b81caa68322e081914928f916381e81767039685f7de
+query	makers-7	queries/makers-7.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:29Z	477669	3fec7bd3899e121f70612507d36d79e2b7a8c275d52e86233826f6441e6384a6
+query	makers-8	queries/makers-8.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:39Z	436004	15e195da8a6399383a66e3dba255db23c506b8b18de2411718d9a117d7c0c29f
+query	makers-9	queries/makers-9.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:09:48Z	426368	48c4e7efa2d6bef5a89aac2d72e80883e4ea70a71935fb7d105ac862edccc564
+query	member-parts	queries/member-parts.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:08:20Z	2456	ebd609e69f1ac453586176ea70fd38947ca52d2a16b15121be12b023c62cb156
+query	members	queries/members.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:08:10Z	169095	a884b0f7e5f325db195f3efd174b0890448caf6d369fc75fceb320cb10676a42
+query	moons	queries/moons.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:41:37Z	747965	cb8ad951a510edafc1077f6a261f00b9af446e33755c83aef8501977ced8026e
+query	museum-props	queries/museum-props.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:04:02Z	480	895e50028f6e6ce4a8df62b0a04bf4fc1feec7690a9ec2601c786b84a9cdda67
+query	named-0	queries/named-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T00:01:11Z	134783	ce7c5cc0e632d0864a5ae2727f1f3d70fab32876330eb5a6685a35d22fdcc8c6
+query	named-1	queries/named-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:16:02Z	156444	60353269757421fd36235bfbc0638cc312c3523b01f45771a6deb59b798a697a
+query	named-2	queries/named-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:16:16Z	177046	7b9d74fcca779eafd135be3f926dc9929c0904020fedb3b7c9b666715820dc50
+query	named-3	queries/named-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:16:27Z	173812	0b54835afac5afcb42e53684fdea608f9ba39a3a4b5e1ffe532928ae4dc2c696
+query	named-4	queries/named-4.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:16:49Z	187628	cb56c6d06879ea23a21a53c588a29a8c224d67aae0983a669063035b1969f7bb
+query	nudes-0	queries/nudes-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:20:35Z	8151	c23f94c63423a2c684e87691d2f53a805dd8fe5510dc6f74fd03dbfddcc1b8a5
+query	painter-descriptions-0	queries/painter-descriptions-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:34:33Z	129938	4c08ac472cea9494ef594d57c45dd787b6862a2a3dc3315d57daafa1edca4dc1
+query	painter-descriptions-1	queries/painter-descriptions-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:34:43Z	52174	9ece9e2841ee1f32c1441e5f2d59c97e3845804311638a92f5f0be9485bc4510
+query	painter-works-0	queries/painter-works-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:17:56Z	32849	419a05a82c2c6aa4d5659db3d664295d0b986cfe416f6ab8198cc6f6880374f5
+query	painter-works-1	queries/painter-works-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:18:43Z	39863	3ed95b5d3ce77240119dabf704f962df8189b3a0db8175177a8d7e7e114b1aa9
+query	painter-works-2	queries/painter-works-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:19:19Z	35029	3656fc9aacac4cedd2bab62e9caff65615ac2ffb0171689ad10d514d9f4be241
+query	painter-works-3	queries/painter-works-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:19:34Z	19593	87e5ee46f83a8ae5e6e95b3deef52be5434c64f375b9cec234afdc778f4887b5
+query	paintings	queries/paintings.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:43:52Z	6467	5b1f5f5ca9c3b0b1121f25f017500a60b170c48f30655834e0c96e80a276bb90
+query	paintings-aic	queries/paintings-aic.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:04:27Z	4435	0d1c104f56178487bac634787dd376968a022a631f4c400728ca630700ca1aa7
+query	paintings-cma	queries/paintings-cma.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:07:11Z	431	4d17dbc9dc7089ec54581853397c0ea587de0db5fc5a7b16caf5955cff8ecb6a
+query	paintings-met	queries/paintings-met.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:04:37Z	24858	dc89969ad387bbc4c31e79540b307a67ca9a43a8b0d12172438723ce73ccc025
+query	paintings-nga	queries/paintings-nga.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:05:01Z	17412	bab7b94426d1cedd4dea5db6b8eb1d0ead756a2778dfed4c27204104cda28130
+query	people	queries/people.rq, sent to https://query.wikidata.org/sparql	2026-12-13T00:06:39Z	1582146	fa1baac22891503e82cda5bbd0981a0d1da59e07eb08de32fd974ab85f219995
+query	planets	queries/planets.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:46:10Z	51435	e75d8a670af623699eadd48b6b0420aa294c9565353a749cc52c7205640a7cea
+query	star-facts-0	queries/star-facts-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:56:14Z	540624	a581f55b4739513c547a67d0db9956fa723d30b5b6b63307aff3b92a80177e31
+query	star-facts-1	queries/star-facts-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:57:00Z	471745	046947e7e6a605c69f9720da815a2400af18b77593e4a2a6d8e2de6a9e87dbd4
+query	star-facts-2	queries/star-facts-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:57:11Z	559212	f319c8da5ab8a9ed7f667db03be718cde3b7fb04923009cf154befa95df15215
+query	star-facts-3	queries/star-facts-3.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:57:24Z	567187	c8c23f0f21aef141d089d8d76a4b3e6db129a39f761a4421d97dee2fd09825ad
+query	star-facts-4	queries/star-facts-4.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:57:35Z	381737	18ef50ffa48687df06afa7296c06aa224b7f7cd5ed136fd427be25c18d3ffc1a
+query	star-labels-0	queries/star-labels-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:57:53Z	272864	ee114f365d3493e81876404f4f839830f6f6ab1f90eea5954a170d39e80befd4
+query	star-labels-1	queries/star-labels-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:58:05Z	265123	96ab5ede2a871a9722acea231cd2a1c2a24e874ab9d98028ed5a74aea0b1c295
+query	star-labels-2	queries/star-labels-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:58:17Z	219730	2104a67690cd95b3db3b62bdb1af62a74ea3ff5471f5718fb3435f8ce5a66468
+query	stars	queries/stars.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:41:56Z	404758	a58e91626bc95f24e46040deaf1f96027bc360526d1ca69a7e7ccb41132648c0
+query	stars-famous	queries/stars-famous.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:55:27Z	131155	387b4330c26f45c354f467da5eba9a4d0d1193782cd7b302af4894985b394a49
+query	taxa	queries/taxa.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:35:12Z	455491	911e957b4753fa7300e3d6b767e7abff858f6e6a76e7d8464a993d04b84c0240
+query	taxon-above-0	queries/taxon-above-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:37:49Z	89633	74926aa0069706bb28f5c3bf30b43750a2e8c4169450b667630dd1de369bf65b
+query	taxon-above-1	queries/taxon-above-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:38:15Z	112996	e061a7656dc224175f8cfb39ff2c03c9ae1cdd88abf5b912b60c8aa37d4fafa3
+query	taxon-above-10	queries/taxon-above-10.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:44Z	90396	8b3c5df9857d8a347de3f748b862509f832810c45647a101b7b556f35c127479
+query	taxon-above-11	queries/taxon-above-11.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:54Z	113354	5e24b82ddd90e7130906adcfe61c25798df33dd6d08cf8d5a0b19f686e66b3fe
+query	taxon-above-12	queries/taxon-above-12.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:05Z	131830	156a7435e6016f30e5957c18dd4ceb89fe77c82290aac0bbe6a8ebdba2666622
+query	taxon-above-13	queries/taxon-above-13.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:16Z	126503	13f7f7e3e911093cfe615a8c28672df094a15cc46e763987d586752edef8d355
+query	taxon-above-14	queries/taxon-above-14.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:27Z	136725	8d9a811c269eeb6fcc79e3a4f55aba27379e1d67c5610764c67c2752a9863684
+query	taxon-above-15	queries/taxon-above-15.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:38Z	126844	ed488953f79df258ca7a36ecaa1688578ec81b6c72899a54f84d14469f0c2fa5
+query	taxon-above-16	queries/taxon-above-16.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:48Z	116982	2fc15753ce2cc33d5a028036b2902df128130dfafd23532dff0fa0fdc3639e3c
+query	taxon-above-17	queries/taxon-above-17.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:40:58Z	115884	d50b2b2545691bc8f050eb6ec90f7b0f1d340a4a94a555ff014d622322fcacc9
+query	taxon-above-2	queries/taxon-above-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:38:26Z	130107	f02ff2d63079436c1c569515a2d31909224e6b598861540751b9196ecc460bd9
+query	taxon-above-3	queries/taxon-above-3.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:38:35Z	138271	eb6cfcdc145dbc30be9ca8eb9951e8f32d706eaf2508daca6a18f25554662924
+query	taxon-above-4	queries/taxon-above-4.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:38:45Z	129394	9aad78a812050e4c4cf919f55983d5d0a05aced014664daf244b249408ba1589
+query	taxon-above-5	queries/taxon-above-5.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:38:56Z	113438	3bc4502797c81543c23c08eec46a1a1505d132f4829709e4bcfdf8797212cb49
+query	taxon-above-6	queries/taxon-above-6.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:06Z	113553	e2b5c83006ebafcaea980d024be26a138c9f9cd601ec277367dd872f1fc2bce0
+query	taxon-above-7	queries/taxon-above-7.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:15Z	108425	d30776f31b7f5565f62278ed5d3482986159e164ca01361a5cb2911e970fd001
+query	taxon-above-8	queries/taxon-above-8.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:25Z	103567	3ee69147452b71127f48831b715dc4290b4101eb08758010f0b464a43f7226d2
+query	taxon-above-9	queries/taxon-above-9.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:39:35Z	96249	e859c1e35f4586862b8e6441cf6b715a0f4f4f1764a01a98f14a35f9e748cce1
+query	taxon-above-c-0	queries/taxon-above-c-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:41:15Z	76115	11e4f7138acc96081b4f4d1b57bdbd430cafd76ac248d60f5e9033c90183027e
+query	taxon-above-c-1	queries/taxon-above-c-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:41:24Z	60890	fa66c7ff4de2646d05da1ad49cf1614506a5ec2c1942a6d35feae61d620514b0
+query	taxon-above-n-0	queries/taxon-above-n-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:41:57Z	2971	8b1078c34b85ea1359d8ea5e2392d0440a18b2ba75a92627af7f264ddeb9f540
+query	taxon-facts-0	queries/taxon-facts-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:36:27Z	190485	4ff545c13f6263829b63675ea35dd3b14ce52c59cf42efecc77e0ef4ee1c0128
+query	taxon-facts-1	queries/taxon-facts-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:36:39Z	193548	8d2d128603c37747710c3ae21e3e01a5a56f25453363fcc10fe4515bbe108800
+query	taxon-facts-2	queries/taxon-facts-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:36:56Z	193278	0cd2cf635fcae621681cf91a4c74cf85aefb57749696f5bf6940f4db9b63f84e
+query	taxon-facts-3	queries/taxon-facts-3.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:37:13Z	195129	2250cf875b362e911f98da3785d8da0c91fb0c827f1f6336f49fd78288a3fb30
+query	taxon-facts-4	queries/taxon-facts-4.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:37:22Z	197133	fc4304c346fc9ccf36fcb718ef7ba7a70c4f15896b94295c8d0e90f0c07dd22b
+query	taxon-facts-5	queries/taxon-facts-5.rq, sent to https://query.wikidata.org/sparql	2026-12-12T23:37:39Z	191020	bc4065f9f2004b35dd41f4efa069f0be637046e87cf939b5b2da13814836f798
+query	taxon-facts-c-0	queries/taxon-facts-c-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:40:58Z	89804	4f5ccc7403ff2abff8631d056b1258145d42169884d1c6d413da135d1b010ae3
+query	taxon-facts-n-0	queries/taxon-facts-n-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:41:48Z	2071	824faf80a8b38dce075ea0fb97effe633d4ba95062b0023287f0a6e4b46c2fb4
+query	taxon-names	queries/taxon-names.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:41:36Z	4085	984fcdb44976f9d39f4d23fe7db1a8e88dd36c976ac2674612a6fae494851191
+query	types-0	queries/types-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T00:11:54Z	98200	b62e7706f0116e01ba5d0beeb3b54bb1ea7b642cbaac23bfb1a87d6c71b1296d
+query	work-authors-0	queries/work-authors-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:14:20Z	209631	c36f095fe2dd1fcc619e2b5c154d56569640d3012225c14de09ab654bcaa7bf4
+query	work-authors-1	queries/work-authors-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:14:29Z	208721	bb299fce10b308f1563504b9d52716d22b2306d92d7629273a47b4699f83380f
+query	work-authors-2	queries/work-authors-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:14:39Z	157181	6cfeab19e91fb2136badab4ef33cdbcdfdf5f0dfd60ddc9c296451544456d12a
+query	work-classes-0	queries/work-classes-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T05:34:00Z	79267	05737751da2e05ee9076f287a0a3d92f4ce683e6a761ebe0ebf84fb0f35354a9
+query	work-facts-0	queries/work-facts-0.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:14:48Z	508255	842902f8b02352d2c97b022b281eeb3e1c9d63cfb675a09a9fc6494fe3816a98
+query	work-facts-1	queries/work-facts-1.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:14:58Z	484803	351cc38620c447d9bef6f00934b35c477eeb510d616c15fa06b85f211504a191
+query	work-facts-2	queries/work-facts-2.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:15:12Z	42090	84219f5066c34387e7c748c204eff47375be14badb5c8128bf45f0a0b659a42b
+query	work-types-0	queries/work-types-0.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:17:01Z	194726	8f331c04ceaea81a59f3e7a6eb08c51cc674d05c3ecfc2503fa3dd9e77e9203b
+query	work-types-1	queries/work-types-1.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:17:27Z	253767	a2639ac6681fe4c82647511ed1c976e54a834b6976c9a012a9fe4df8473848aa
+query	work-types-2	queries/work-types-2.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:17:36Z	219668	0f8e7cd83176f575ab088a58838ec66f1c26724b3babb63b32ca58839b420e6a
+query	work-types-3	queries/work-types-3.rq, sent to https://query.wikidata.org/sparql	2026-12-13T02:17:47Z	58819	8b2b4fd489a10afebbc6c1e7492bc7b097e4f2176e22e0f4c360b0818745a60a
+query	works	queries/works.rq, sent to https://query.wikidata.org/sparql	2026-12-12T09:13:42Z	213117	8c6381c90db6a8516698a22f70c55c1cdcccdd6dc2543510c9ac2a64265b83b4
+check	bsc5.dat.gz	http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz	2026-12-13T00:46:11Z	590228	0471ced07fc241e625613baa689b2fa5f4b59fd733f731003e57d2d436036cdb
+check	countryInfo.txt	https://download.geonames.org/export/dump/countryInfo.txt	2026-12-12T09:16:05Z	32112	79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04
+check	jpl-discovery.html	https://ssd.jpl.nasa.gov/sats/discovery.html	2026-12-13T00:46:02Z	116148	4836d801269036704bcc685000d198d92a3eb36dc9622b298b3e7c94d8c0daa5
+check	nga-constituents.csv	https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/constituents.csv	2026-12-13T03:05:26Z	4495257	3a1b7f206ce6cf405d808c4789e484d654a6cfad28a2e59164fdedc03bc32bcc
+check	nga-objects.csv	https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/objects.csv	2026-12-13T03:05:03Z	82916469	afda9ae1b2546e82ee072bf040beec766aaf703afcbb10ae5a830e0aa8b233a7
+check	nga-objects_constituents.csv	https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/objects_constituents.csv	2026-12-13T03:05:15Z	39248553	1dfcd8b48a6731bc9f775f68404183c44809f153e05e950f494949f023d39672
+check	pg_catalog.csv	https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv	2026-12-12T09:16:22Z	21290329	8c06ec1c46751dc184b640b8a8ed5842c873ae3b621d575f8e76837f12f33eb6
+check	pubchem-periodictable.csv	https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV	2026-12-12T09:16:13Z	15019	c1354b71e83eeb7909dc6989c102284fc3a60b27f4d9405f1e5b3f9afd5bf1be
+items	aic: 10 answers	https://api.artic.edu/api/v1/artworks/<P4610>?fields=id,title,artist_title,artist_id	2026-12-13T00:46:20Z to 2026-12-13T03:06:16Z	6664	0cfc2ccf491af8a8a9b1ae4c45735d059b1415851697dfecc0c0ec0bb391e18e (the sorted answers)
+items	gbif: 371 answers	https://api.gbif.org/v1/species/match?name=<scientific name>&kingdom=Animalia	2026-12-13T00:13:57Z to 2026-12-13T03:04:55Z	151763	98f0c022ba5cdf836fc69829649e71400dd2f32ffe87c547bf5175a72d20c6f4 (the sorted answers)
+items	met: 68 answers	https://collectionapi.metmuseum.org/public/collection/v1/objects/<P3634>	2026-12-13T00:46:54Z to 2026-12-13T03:14:12Z	186694	1b1fc7e4cf032b3fbdf1a81955331fb857f5196abc0e69969480542cb46ea347 (the sorted answers)

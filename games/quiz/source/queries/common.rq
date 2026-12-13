@@ -1,0 +1,8 @@
+# Organisms known by a common name, 60 sitelinks or more, and the taxa they are linked to.
+SELECT ?c ?sl ?how ?t WHERE {
+  hint:Query hint:optimizer "None" .
+  ?c wikibase:sitelinks ?sl . hint:Prior hint:rangeSafe true .
+  FILTER(?sl >= 60)
+  ?c wdt:P31 wd:Q55983715 .
+  OPTIONAL { VALUES (?prop ?how) { (wdt:P13176 "known") (wdt:P171 "parent") } ?c ?prop ?t . ?t wdt:P31 wd:Q16521 }
+}

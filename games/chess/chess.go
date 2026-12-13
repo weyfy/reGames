@@ -433,6 +433,7 @@ type view struct {
 	Check    string              `json:"check"` // the square of a king in check
 	Moves    []string            `json:"moves"` // SAN
 	Result   string              `json:"result"`
+	Reason   string              `json:"reason"` // the end: resign, mate, …; "" while the game runs
 	Status   string              `json:"status"`
 	Clock    int                 `json:"clock"`
 	WhiteMs  int64               `json:"whiteMs"`
@@ -451,7 +452,7 @@ var reasons = map[string]string{"mate": "Checkmate", "stalemate": "Stalemate", "
 func (g *game) View() any {
 	p := g.cur()
 	v := view{White: p.White, Mode: g.Mode, Human: g.Human, Level: g.Level, Legal: map[string][]string{},
-		Moves: g.sans, Result: g.Result, Clock: g.Clock, Promo: []string{}, Last: []string{}}
+		Moves: g.sans, Result: g.Result, Reason: g.Reason, Clock: g.Clock, Promo: []string{}, Last: []string{}}
 	if v.Moves == nil {
 		v.Moves = []string{}
 	}

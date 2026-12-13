@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<!-- Word search: a square of letters, one slanting word ringed. -->
+<rect x="10" y="10" width="76" height="76" rx="6" fill="#fff"/>
+<rect x="8" y="38" width="80" height="20" rx="10" fill="#a1d87d" transform="rotate(45 48 48)"/>
+<g fill="#000" stroke="none">
+<circle cx="27" cy="27" r="4"/>
+<circle cx="41" cy="41" r="4"/>
+<circle cx="55" cy="55" r="4"/>
+<circle cx="69" cy="69" r="4"/>
+</g>
+<path stroke="#a0a0a0" d="M51 27H59M65 27H73M65 41H73M23 55H31M23 69H31M37 69H45"/>
+</svg>

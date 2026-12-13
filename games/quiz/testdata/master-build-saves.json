@@ -1,0 +1,469 @@
+{
+ "build": "c8ff4b00",
+ "saves": {
+  "alone-de-ask": {
+   "mode": "alone",
+   "lang": "de",
+   "level": 2,
+   "vs": 0,
+   "seed": 10153893582497021570,
+   "ids": [
+    "row:2:26",
+    "neighbour:Q1009:Q657",
+    "fraction:1:18",
+    "animal:Q8331:mammal",
+    "capital:Q1028:Q3551",
+    "animal:Q30153:fish",
+    "elname:Q627",
+    "author:Q44701:Q44520",
+    "elname:Q663",
+    "star:Q13028:Q8923"
+   ],
+   "number": 4,
+   "picks": [
+    [
+     0,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "phase": "ask",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "alone-en-key": {
+   "mode": "alone",
+   "lang": "en",
+   "level": 3,
+   "vs": 0,
+   "seed": 8641020055102020314,
+   "ids": [
+    "capitalof:Q712:Q38807",
+    "elsymbol:Q1133",
+    "animal:Q1367:mammal",
+    "prime:3:21",
+    "planet:Q332:8",
+    "continent:Q32:Q46",
+    "star:Q13084:Q8918",
+    "author:Q460583:Q5686",
+    "elname:Q1898",
+    "animal:Q25469:bird"
+   ],
+   "number": 1,
+   "picks": [
+    [
+     2,
+     -1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    1,
+    0
+   ],
+   "phase": "key",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "alone-end": {
+   "mode": "alone",
+   "lang": "en",
+   "level": 1,
+   "vs": 0,
+   "seed": 15442081053995549938,
+   "ids": [
+    "capital:Q155:Q2844:child",
+    "animal:Q188879:fish",
+    "elname:Q556:child",
+    "capitalof:Q717:Q1533:child",
+    "row:1:35",
+    "animal:Q33609:mammal",
+    "planet:Q319:5",
+    "sum:1:29",
+    "elname:Q753:child",
+    "numeral:1:31"
+   ],
+   "number": 10,
+   "picks": [
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ],
+    [
+     1,
+     -1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    2,
+    0
+   ],
+   "phase": "end",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "alone-past-key": {
+   "mode": "alone",
+   "lang": "en",
+   "level": 1,
+   "vs": 0,
+   "seed": 2875785827766985477,
+   "ids": [
+    "neighbour:Q41:Q219:child",
+    "animal:Q179863:bird",
+    "planet:Q2:3",
+    "planetplace:Q193:6",
+    "elname:Q706:child",
+    "sum:1:14",
+    "animal:Q25317:bird",
+    "elname:Q925:child",
+    "row:1:07",
+    "capitalof:Q227:Q9248:child"
+   ],
+   "number": 1,
+   "picks": [
+    [
+     0,
+     -1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "phase": "key",
+   "past": [
+    [
+     "capital:Q155:Q2844:child",
+     "animal:Q188879:fish",
+     "elname:Q556:child",
+     "capitalof:Q717:Q1533:child",
+     "row:1:35",
+     "animal:Q33609:mammal",
+     "planet:Q319:5",
+     "sum:1:29",
+     "elname:Q753:child",
+     "numeral:1:31"
+    ]
+   ],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "linked-ask-one-pick": {
+   "mode": "linked",
+   "lang": "de",
+   "level": 2,
+   "vs": 0,
+   "seed": 14309945055522125867,
+   "ids": [
+    "animal:Q2092297:bird",
+    "star:Q12985:Q8667",
+    "author:Q220331:Q38082",
+    "elname:Q627",
+    "neighbour:Q114:Q115",
+    "animal:Q26490:bird",
+    "prime:1:19",
+    "moon:Q3338:Q324",
+    "elnumber:Q979",
+    "sum:1:11"
+   ],
+   "number": 1,
+   "picks": [
+    [
+     -1,
+     2
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "phase": "ask",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "linked-end": {
+   "mode": "linked",
+   "lang": "de",
+   "level": 2,
+   "vs": 0,
+   "seed": 14309945055522125867,
+   "ids": [
+    "animal:Q2092297:bird",
+    "star:Q12985:Q8667",
+    "author:Q220331:Q38082",
+    "elname:Q627",
+    "neighbour:Q114:Q115",
+    "animal:Q26490:bird",
+    "prime:1:19",
+    "moon:Q3338:Q324",
+    "elnumber:Q979",
+    "sum:1:11"
+   ],
+   "number": 10,
+   "picks": [
+    [
+     0,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    1,
+    4
+   ],
+   "phase": "end",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "linked-meet-one": {
+   "mode": "linked",
+   "lang": "de",
+   "level": 2,
+   "vs": 0,
+   "seed": 0,
+   "ids": null,
+   "number": 0,
+   "picks": null,
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "phase": "meet",
+   "past": [],
+   "again": [
+    false,
+    false
+   ],
+   "stamps": [
+    "d51bf87512fd",
+    ""
+   ]
+  },
+  "tablet-key": {
+   "mode": "tablet",
+   "lang": "de",
+   "level": 2,
+   "vs": 2,
+   "seed": 8683878139717461407,
+   "ids": [
+    "elsymbol:Q663",
+    "moon:Q3343:Q324",
+    "animal:Q25352:bird",
+    "painter:Q731639:Q40599",
+    "star:Q13577:Q10578",
+    "fraction:1:16",
+    "capitalof:Q837:Q3037",
+    "continent:Q668:Q48",
+    "animal:Q15872:reptile",
+    "painter:Q2404992:Q5598"
+   ],
+   "number": 2,
+   "picks": [
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    1,
+    1
+   ],
+   "phase": "key",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  },
+  "two-ask": {
+   "mode": "two",
+   "lang": "en",
+   "level": 2,
+   "vs": 0,
+   "seed": 3582522853516492005,
+   "ids": [
+    "animal:Q5070208:mammal",
+    "author:Q647379:Q43718",
+    "numeral:2:14",
+    "neighbour:Q236:Q224",
+    "planetplace:Q2:3",
+    "continent:Q878:Q48",
+    "planet:Q319:5",
+    "numeral:1:15",
+    "neighbour:Q1028:Q262",
+    "elname:Q744",
+    "animal:Q80378:fish",
+    "fraction:1:10",
+    "animal:Q17134:reptile",
+    "capitalof:Q39:Q70",
+    "planetplace:Q111:4",
+    "elname:Q1103",
+    "painter:Q970968:Q203643",
+    "author:Q1327411:Q33977",
+    "sum:1:35",
+    "elnumber:Q1094"
+   ],
+   "number": 2,
+   "picks": [
+    [
+     0,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ],
+   "next": [
+    false,
+    false
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "phase": "ask",
+   "past": [],
+   "again": [
+    false,
+    false
+   ]
+  }
+ },
+ "stamp": "d51bf87512fd"
+}

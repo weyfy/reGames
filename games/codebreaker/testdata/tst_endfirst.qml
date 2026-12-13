@@ -50,32 +50,32 @@ Item {
 
         function test_aOverShowsTheEndFirst() {
             openWith("tablets", root.over)
-            tryCompare(root.endCard(), "visible", true, 3000, "the end card shows")
+            tryCompare(root.endCard(), "visible", true, 20000, "the end card shows")
             wait(800)
             compare(root.sheet().shown, false, "the New match sheet opened over the end of the match")
             mouseClick(root.again())
-            tryCompare(root.sheet(), "shown", true, 3000, "Again opens the New match sheet")
+            tryCompare(root.sheet(), "shown", true, 20000, "Again opens the New match sheet")
             compare(root.sheet().way, "tablets", "the sheet opens on the way the list chose")
             compare(fake.acts.length, 0, "Again played again instead: " + fake.acts)
         }
         function test_bPlayingOpensTheSheet() {
             openWith("tablets", root.playing)
-            tryCompare(root.sheet(), "shown", true, 3000, "a match still going opens the sheet at once")
+            tryCompare(root.sheet(), "shown", true, 20000, "a match still going opens the sheet at once")
             compare(root.sheet().way, "tablets")
         }
         function test_cNoWayAgainPlaysAgain() {
             openWith("", root.over)
-            tryCompare(root.endCard(), "visible", true, 3000)
+            tryCompare(root.endCard(), "visible", true, 20000)
             mouseClick(root.again())
             compare(fake.acts, ['{"again":true}'], "Again without a chosen way plays again")
             compare(root.sheet().shown, false)
         }
         function test_dNewMatchForgetsTheWay() {
             openWith("tablets", root.over)
-            tryCompare(root.endCard(), "visible", true, 3000)
+            tryCompare(root.endCard(), "visible", true, 20000)
             fake.view = root.playing // a new match began another way (the bar's New)
             fake.view = root.over
-            tryCompare(root.endCard(), "visible", true, 3000)
+            tryCompare(root.endCard(), "visible", true, 20000)
             mouseClick(root.again())
             compare(fake.acts, ['{"again":true}'], "the old way came back after a new match")
             compare(root.sheet().shown, false)
@@ -86,11 +86,11 @@ Item {
                 fake.landscape = side === "side"
                 root.width = side === "side" ? 2160 : 1620; root.height = side === "side" ? 1620 : 2160
                 openWith("tablets", root.over)
-                tryCompare(root.endCard(), "visible", true, 3000)
+                tryCompare(root.endCard(), "visible", true, 20000)
                 wait(300)
                 try { grabImage(root).save("/shots/codebreaker-endfirst-" + side + "-1-end.png") } catch (e) { }
                 mouseClick(root.again())
-                tryCompare(root.sheet(), "shown", true, 3000)
+                tryCompare(root.sheet(), "shown", true, 20000)
                 wait(300)
                 try { grabImage(root).save("/shots/codebreaker-endfirst-" + side + "-2-sheet.png") } catch (e) { }
             }

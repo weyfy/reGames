@@ -1,0 +1,10 @@
+# Planets of the Sun: types, labels (en, de, mul), sitelinks, semi-major axis in metres (normalized).
+SELECT ?p ?type ?typeEn ?en ?de ?mul ?sl ?axis WHERE {
+  ?p wdt:P31/wdt:P279* wd:Q634 ; wdt:P397 wd:Q525 .
+  OPTIONAL { ?p wdt:P31 ?type . OPTIONAL { ?type rdfs:label ?typeEn FILTER(lang(?typeEn) = "en") } }
+  OPTIONAL { ?p wikibase:sitelinks ?sl }
+  OPTIONAL { ?p p:P2233/psn:P2233/wikibase:quantityAmount ?axis }
+  OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en) = "en") }
+  OPTIONAL { ?p rdfs:label ?de FILTER(lang(?de) = "de") }
+  OPTIONAL { ?p rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+}

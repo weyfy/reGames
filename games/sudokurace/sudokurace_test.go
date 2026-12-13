@@ -242,7 +242,7 @@ func TestPlayerBeatsTablet(t *testing.T) {
 }
 
 // Think waits for the next cell on the clock; a cancel drops it. The test clock does not move, so the real
-// wait is made short by a fast pace.
+// wait is made short by a fast pace (5 ms). The bound of 5 s is a guard against a wait that never ends.
 func TestThink(t *testing.T) {
 	g, c := mk(t, `{"level":"easy","pace":3}`, 6)
 	c.add(time.Duration(g.pace()-5) * time.Millisecond)
@@ -258,7 +258,7 @@ func TestThink(t *testing.T) {
 	}
 	job = g.Think()
 	apply := job(context.Background())
-	if apply == nil || time.Since(start) > 2*time.Second {
+	if apply == nil || time.Since(start) > 5*time.Second {
 		t.Fatal("the wait for the next cell did not end")
 	}
 	c.add(10 * time.Millisecond)
@@ -269,6 +269,38 @@ func TestThink(t *testing.T) {
 	l, _ := mk(t, `{"mode":"linked"}`, 6)
 	if l.Think() != nil {
 		t.Fatal("a linked race has no tablet")
+	}
+}
+
+// TestNoWait: with the wait from outside (the helper's play test), each job of the tablet adds its wait to the
+// race's clock at once and fills one cell; the last one ends the race with the tablet the winner. The wall
+// clock (g.now) stands still all the time.
+func TestNoWait(t *testing.T) {
+	NoWait()
+	t.Cleanup(func() { noWait = false })
+	g, _ := mk(t, `{"level":"easy","pace":1}`, 6)
+	start := time.Now()
+	for k := 1; k <= g.empty(); k++ {
+		job := g.Think()
+		if job == nil {
+			t.Fatalf("no job before cell %d", k)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		apply := job(ctx)
+		cancel()
+		if apply == nil {
+			t.Fatal("the job waited for the wall clock")
+		}
+		apply()
+		if k < g.empty() && viewOf(g, 0).Theirs != k {
+			t.Fatalf("after job %d the tablet shows %d cells", k, viewOf(g, 0).Theirs)
+		}
+	}
+	if g.Winner != 1 || g.Think() != nil || time.Since(start) > 5*time.Second {
+		t.Fatalf("the race did not end at once with the tablet the winner: winner %d", g.Winner)
+	}
+	if g.Elapsed != int64(g.empty())*g.pace() {
+		t.Fatalf("the race's clock reads %d ms, want %d", g.Elapsed, int64(g.empty())*g.pace())
 	}
 }
 

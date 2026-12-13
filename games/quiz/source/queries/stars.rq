@@ -1,0 +1,8 @@
+# Items with a Bright Star Catalogue code and 10 or more sitelinks.
+SELECT ?s ?sl ?code WHERE {
+  VALUES ?catname { "Bright Star Catalogue"@en "Yale Bright Star Catalogue"@en }
+  ?ci rdfs:label ?catname .
+  ?cs pq:P972 ?ci ; ps:P528 ?code .
+  ?s p:P528 ?cs ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 10)
+}

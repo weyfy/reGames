@@ -1,0 +1,7 @@
+# The kingdoms, classes and orders above a batch of taxa, with their scientific names.
+SELECT ?t ?a ?ar ?aname WHERE {
+  VALUES ?t { wd:Q4034791 wd:Q18608370 wd:Q26644764 }
+  ?t wdt:P171+ ?a . hint:Prior hint:gearing "forward" .
+  ?a wdt:P105 ?ar . FILTER(?ar IN (wd:Q36732, wd:Q37517, wd:Q36602))
+  OPTIONAL { ?a wdt:P225 ?aname }
+}

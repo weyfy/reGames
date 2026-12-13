@@ -2,7 +2,7 @@
 # tools/filter-words.sh drops them from every list, and wordlists_test.go checks that none is left.
 # A line "de:rot13:word" holds a word this folder does not spell out, each letter turned by 13 places: a product
 # name is no word of a word game (the name of a word game, and in English its forms; in English one more
-# product name, 2026-12-09).
+# product name, 2026-12-09; four more in German and two in English, with three dark words, 2026-12-10).
 en:bitch
 en:crack
 en:heroin
@@ -24,3 +24,12 @@ en:rot13:fpenooyvat
 en:rot13:cncreyrff
 de:rot13:fpenooyr
 de:rot13:fpenooyrf
+de:atombombe
+en:terrorist
+en:murderer
+de:rot13:snprobbx
+de:rot13:tbbtrya
+de:rot13:tbbtyr
+de:rot13:gjvggre
+en:rot13:tbbtyr
+en:rot13:gjvggre

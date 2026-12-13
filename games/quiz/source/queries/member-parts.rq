@@ -1,0 +1,11 @@
+# Parts with an ISO code of each current UN member item that has none, with the capitals of both.
+SELECT ?c ?x ?iso ?how ?capC ?capX WHERE {
+  ?c p:P463 ?st . ?st ps:P463 wd:Q1065 .
+  FILTER NOT EXISTS { ?st pq:P582 ?end }
+  FILTER NOT EXISTS { ?c wdt:P297 ?ciso }
+  { ?x wdt:P361 ?c . BIND("P361" AS ?how) } UNION { ?c wdt:P527 ?x . BIND("P527" AS ?how) }
+  UNION { ?c wdt:P150 ?x . BIND("P150" AS ?how) }
+  ?x wdt:P297 ?iso .
+  OPTIONAL { ?c wdt:P36 ?capC }
+  OPTIONAL { ?x wdt:P36 ?capX }
+}

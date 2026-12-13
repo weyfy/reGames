@@ -220,7 +220,6 @@ athlet
 atmen
 atmosphäre
 atom
-atombombe
 attacke
 attraktion
 attraktiv
@@ -1074,7 +1073,6 @@ extern
 extrem
 fabelhaft
 fabrik
-facebook
 fachmann
 fackel
 fade
@@ -1485,8 +1483,6 @@ gold
 goldfisch
 golf
 gong
-googeln
-google
 gorilla
 gott
 gouverneur
@@ -3845,7 +3841,6 @@ turban
 turm
 turnier
 turnschuh
-twitter
 tycoon
 typisch
 täglich

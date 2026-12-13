@@ -1,0 +1,6 @@
+{"v":1,"t":"2026-12-01T19:00:00","k":"open","app":"0.7.9","diary":true,"side":false}
+{"v":1,"t":"2026-12-01T19:00:10","k":"start","game":"chess","opts":{"mode":"tablet","level":3},"seats":["person","tablet"],"levels":[3],"link":"one","resumed":false}
+{"v":1,"t":"2026-12-01T19:20:10","k":"end","game":"chess","secs":1200,"result":"loss","winner":1,"seats":["person","tablet"],"link":"one","resumed":false,"acts":40,"replies":40,"redraws":2,"rules":0,"undos":1,"refused":4,"turns":0,"waitMs":60000,"waitMaxMs":5200}
+{"v":1,"t":"2026-12-01T19:21:00","k":"start","game":"sudoku","opts":{"level":2},"seats":["person"],"link":"one","resumed":false}
+{"v":1,"t":"2026-12-01T19:21:30","k":"left","game":"sudoku","secs":30,"saved":true,"by":"back","link":"one","resumed":false,"acts":3,"replies":0,"redraws":1,"rules":0,"undos":0,"refused":0,"turns":0,"waitMs":0,"waitMaxMs":0}
+{"v":1,"t":"2026-12-01T19:22:00","k":"close","app":"0.7.9","side":false,"secs":1320,"fails":0,"dropped":0}

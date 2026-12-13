@@ -11,7 +11,9 @@ Settings {
     property bool faceToFace: false  // two players: black's pieces and text turn to the far side
     property bool colour: true       // colour marks; off draws black, white and grey as in 0.1.0
     property bool smooth: true       // letters with soft edges, as in the tablet's own menus; off: hard black edges (0.1.0)
-    property bool markWrong: true    // sudoku, nonogram, bridges: mark entries that cannot be right
+    property bool markWrong: true    // sudoku, nonogram, bridges, the puzzles with Check, the logic grid: mark entries that cannot be right
     property string cardBack: "lattice" // the card backs of every card game: lattice | stripes | checks (Theme.backKind)
+    property string dungeonLook: "dark" // Deep halls, Torch and deck: dark | light (light: the look of 0.7.9); any other value: dark
     property string listTab: "board" // the list's open tab: together, board, cards, dice, puzzle, words (old: table, tool)
+    property string xiangqiPieces: "pictures" // xiangqi: pictures (own drawings) | characters (the old signs, own strokes)
 }

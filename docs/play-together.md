@@ -132,8 +132,9 @@ The lobby lives in the Together tab (S1). There is no band over the list and no 
 ### The tabs
 
 Six tabs, left to right (S9, E2): **Together**, Board, Cards, Dice, Puzzles, Words. Cards and Dice were one tab,
-"Cards and dice". Now each fits one page, upright and on its side: 14 card games, 11 dice games. The pen test and
-the colour test moved into Settings, under Tools.
+"Cards and dice". In 0.8.0 Board holds 24 games, Cards 23, Dice 13, Puzzles 28 and Words 12; a tab with more cards
+than fit one page gets pages that share the cards evenly. The pen test and the colour test moved into Settings,
+under Tools.
 
 - `kinds` in `shell/ListPage.qml` is the one place that sorts games into tabs. A game without an entry shows
   under Board.
@@ -146,59 +147,106 @@ the colour test moved into Settings, under Tools.
 
 | Game | Tab | Two tablets |
 |---|---|---|
-| Chess | Board | Together (lobby) and with a code |
-| Four in a row | Board | Together (lobby) and with a code |
-| Dots and boxes | Board | Together (lobby) and with a code |
-| Go | Board | Together (lobby) and with a code |
-| Mill | Board | Together (lobby) and with a code |
-| Draughts | Board | Together (lobby) and with a code |
-| Reversi | Board | Together (lobby) and with a code |
-| Mancala | Board | Together (lobby) and with a code |
-| Five in a row | Board | Together (lobby) and with a code |
-| Backgammon | Board | |
-| Sea battle | Board | Together (lobby) and with a code |
-| Code breaker | Board | Together (lobby) and with a code |
-| Solitaire | Cards | |
-| Ludo | Dice | |
-| Yacht | Dice | |
-| Snakes and ladders | Dice | |
-| Dominoes | Dice | Together (lobby) and with a code |
-| Liar's dice | Dice | Together (lobby) and with a code |
-| Crazy eights | Cards | Together (lobby) and with a code |
-| Sixty-six | Cards | Together (lobby) and with a code |
-| Rummy | Cards | Together (lobby) and with a code |
-| Go fish | Cards | Together (lobby) and with a code |
-| War | Cards | Together (lobby) and with a code |
-| Torch and deck | Cards | |
-| Harbour market | Dice | Together (lobby) and with a code |
+| Chess | Board | Together (lobby), with a code, play nearby |
+| Sudoku | Puzzles |  |
+| Nonogram | Puzzles |  |
+| Bridges | Puzzles |  |
+| Four in a row | Board | Together (lobby), with a code, play nearby |
+| Dots and boxes | Board | Together (lobby), with a code, play nearby |
+| Go | Board | Together (lobby), with a code, play nearby |
+| Hidden word | Words |  |
+| Letters | Words |  |
+| Solitaire | Cards |  |
+| Fifteen | Puzzles |  |
+| Mill | Board | Together (lobby), with a code, play nearby |
+| Draughts | Board | Together (lobby), with a code, play nearby |
+| Reversi | Board | Together (lobby), with a code, play nearby |
+| Mancala | Board | Together (lobby), with a code, play nearby |
+| Five in a row | Board | Together (lobby), with a code, play nearby |
+| Backgammon | Board |  |
+| Ludo | Dice |  |
+| Yacht | Dice |  |
+| Snakes and ladders | Dice |  |
+| Pairs | Puzzles |  |
+| Sea battle | Board | Together (lobby), with a code, play nearby |
+| Letters for two | Words | Together (lobby), with a code, play nearby |
+| Crossword tiles | Words | Together (lobby), with a code, play nearby |
+| Code breaker | Board | Together (lobby), with a code, play nearby |
+| Dominoes | Dice | Together (lobby), with a code, play nearby |
+| Liar's dice | Dice | Together (lobby), with a code, play nearby |
+| Sudoku race | Puzzles | Together (lobby), with a code, play nearby |
+| Crazy eights | Cards | Together (lobby), with a code, play nearby |
+| Sixty-six | Cards | Together (lobby), with a code, play nearby |
+| Rummy | Cards | Together (lobby), with a code, play nearby |
+| Go fish | Cards | Together (lobby), with a code, play nearby |
+| War | Cards | Together (lobby), with a code, play nearby |
+| Seventeen and four | Cards |  |
+| Old maid | Cards | Together (lobby), with a code, play nearby |
+| Cribbage | Cards | Together (lobby), with a code, play nearby |
+| Spite and malice | Cards | Together (lobby), with a code, play nearby |
+| Hearts | Cards | Together (lobby), with a code, play nearby |
+| Skat | Cards | Together (lobby), with a code, play nearby |
+| Doppelkopf | Cards | Together (lobby), with a code, play nearby |
+| Canasta | Cards | Together (lobby), with a code, play nearby |
+| Mystery cards | Cards | Together (lobby), with a code, play nearby |
+| Draw and guess | Words | Together (lobby), with a code, play nearby |
+| Folded drawing | Words | Together (lobby), with a code, play nearby |
+| Categories | Words | Together (lobby), with a code, play nearby |
+| Word steps | Words | Together (lobby), with a code, play nearby |
+| Word chain | Words | Together (lobby), with a code, play nearby |
+| Ghost | Words | Together (lobby), with a code, play nearby |
+| Word search | Words |  |
+| Quiz | Words | Together (lobby), with a code, play nearby |
+| Dice sheets | Dice | Together (lobby), with a code, play nearby |
+| Racetrack | Board | Together (lobby), with a code, play nearby |
+| Sprouts | Board | Together (lobby), with a code, play nearby |
+| Torch and deck | Cards |  |
+| Deep halls | Puzzles |  |
+| Deep halls together | Puzzles | Together (lobby), with a code, play nearby |
+| Harbour market | Dice | Together (lobby), with a code, play nearby |
 | Poker | Cards | with a code; tablets and browsers, not the lobby |
-| Spider | Cards | |
-| Free cells | Cards | |
-| Golf | Cards | |
-| Pyramid | Cards | |
-| Yukon | Cards | |
-| Clock patience | Cards | |
-| Ten thousand | Dice | Together (lobby) and with a code |
-| Pig | Dice | Together (lobby) and with a code |
-| Hundred | Dice | Together (lobby) and with a code |
-| Ship, captain and crew | Dice | Together (lobby) and with a code |
-| Shut the box | Dice | Together (lobby) and with a code |
-| Sudoku | Puzzles | |
-| Nonogram | Puzzles | |
-| Bridges | Puzzles | |
-| Fifteen | Puzzles | |
-| Pairs | Puzzles | |
-| Sudoku race | Puzzles | Together (lobby) and with a code |
-| Deep halls | Puzzles | |
-| Mines | Puzzles | |
-| Peg solitaire | Puzzles | |
-| Knight's tour | Puzzles | |
-| Eight queens | Puzzles | |
-| Hidden word | Words | |
-| Letters | Words | |
-| Letters for two | Words | Together (lobby) and with a code |
-| Draw and guess | Words | Together (lobby) and with a code |
-| Categories | Words | Together (lobby) and with a code |
+| Spider | Cards |  |
+| Free cells | Cards |  |
+| Golf | Cards |  |
+| Pyramid | Cards |  |
+| Yukon | Cards |  |
+| Clock patience | Cards |  |
+| Ten thousand | Dice | Together (lobby), with a code, play nearby |
+| Pig | Dice | Together (lobby), with a code, play nearby |
+| Hundred | Dice | Together (lobby), with a code, play nearby |
+| Ship, captain and crew | Dice | Together (lobby), with a code, play nearby |
+| Shut the box | Dice | Together (lobby), with a code, play nearby |
+| Mines | Puzzles |  |
+| Peg solitaire | Puzzles |  |
+| Knight's tour | Puzzles |  |
+| Eight queens | Puzzles |  |
+| Fox and geese | Board | Together (lobby), with a code, play nearby |
+| Konane | Board | Together (lobby), with a code, play nearby |
+| Tafl | Board | Together (lobby), with a code, play nearby |
+| Xiangqi | Board | Together (lobby), with a code, play nearby |
+| Losing chess | Board | Together (lobby), with a code, play nearby |
+| Plakoto | Board | Together (lobby), with a code, play nearby |
+| Honeycomb | Board | Together (lobby), with a code, play nearby |
+| Isles | Board | Together (lobby), with a code, play nearby |
+| River delta | Board | Together (lobby), with a code, play nearby |
+| Night raid | Board | Together (lobby), with a code, play nearby |
+| Dice cup | Dice |  |
+| Pipes | Puzzles |  |
+| Maze | Puzzles |  |
+| Galaxies | Puzzles |  |
+| Dominosa | Puzzles |  |
+| Tents | Puzzles |  |
+| Lanterns | Puzzles |  |
+| Plus and minus | Puzzles |  |
+| Neighbours | Puzzles |  |
+| Cages | Puzzles |  |
+| Skyline | Puzzles |  |
+| Greater than | Puzzles |  |
+| Shade | Puzzles |  |
+| Hedge | Puzzles |  |
+| Beads | Puzzles |  |
+| Railway | Puzzles |  |
+| Logic grid | Puzzles |  |
 | Pen test | Settings, Tools | |
 | Colour test | Settings, Tools | |
 
@@ -308,6 +356,11 @@ Corner cases, decided:
   whole: first a new file, then a rename. A file that does not parse is kept as `<name>.bad` and the app starts
   empty. A bad single entry (a day, an evening, one game's record) is left out alone, with a notice; the rest
   stays. A clock outside 2000 to 2099 writes no day and no evening.
+  A third small file, `_marks.json`, notes an end that Undo took back, so the same end does not count twice.
+  It also keeps the last end on two tablets apart from the tablet's own game, so a lobby game of the same kind
+  never makes the own end count again.
+  Builds before pack T7 never read it, so they keep reading `_records.json`. A missing or bad marks file is no
+  error: such an end may then count again.
   Nothing leaves the tablet.
 
 ### Names
@@ -439,8 +492,8 @@ Connect is always a tap, so a person who plays alone never wakes the room or the
 
 ## 7. Convert a game
 
-The recipe for a game that plays only with a code and should join the lobby; all 28 two-tablet games have
-taken it. Sea battle is the worked example (`games/seabattle/`). A conversion changes only the
+The recipe for a game that plays only with a code and should join the lobby; every two-tablet game has taken
+it (56 in 0.8.0). Sea battle is the worked example (`games/seabattle/`). A conversion changes only the
 game's folder; the shell and the room need nothing new.
 
 1. In the game's Go `Def`, add its ways, in the order of the cards:
@@ -496,7 +549,11 @@ game's folder; the shell and the room need nothing new.
    }
    ```
 
-   The duo games' `shell/DuoEnd.qml` does it by itself.
+   The duo games' `shell/DuoEnd.qml` does it by itself. Give the card the board (`area: board`): on its side the
+   card then stands over the board and the side panel stays whole. A game that can be resigned sets DuoEnd's
+   `resigned` from its view; the card and the bar then say why on both tablets ("Ben resigned.", "You resigned.").
+   The bar's line is `duoEnd.bar(<the game's own line>)`: the own line follows only while this seat may act and
+   the table runs, so after the room ended the table early the old "White to move." goes.
 9. Name the other person in every line the game shows at a together table: no "they", no "the other player".
    The card table has `theirName` and `theirIn`; Sea battle does it in one function, `gameText()`.
 10. Never show the forbidden words. Use "Show a code" and "Type a code", the okText "Show a code" and "Play",

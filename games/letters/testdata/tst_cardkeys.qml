@@ -32,7 +32,7 @@ Item {
             fake.hall = root.quiet
             fake.view = root.playing
             fake.acts = []; fake.noticeText = ""
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             for (const c of page.children) if (c.focus) c.forceActiveFocus()
         }
         function typeUnder(what) {
@@ -51,28 +51,28 @@ Item {
         }
         function test_aEndCard() {
             fake.view = root.lost
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             typeUnder("the end card")
             fake.view = root.playing
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             typesAgain("the end card")
         }
         function test_bInviteCard() {
             fake.hall = { name: "", state: "on", asked: null, want: "", people: [], late: null,
                 asks: [{ id: 7, name: "Anna", game: "letterstwo", text: "Anna starts." }] }
-            tryCompare(ic, "visible", true)
+            tryCompare(ic, "visible", true, 20000)
             typeUnder("a question from another tablet")
             fake.hall = root.quiet
-            tryCompare(ic, "visible", false)
+            tryCompare(ic, "visible", false, 20000)
             typesAgain("the question")
         }
         function test_cWaitCard() {
             fake.hall = { name: "", state: "on", want: "", asks: [], late: null,
                 asked: { game: "letters", with: 2, text: "Ben starts." }, people: [{ id: 2, name: "Ben", state: "on" }] }
-            tryCompare(wc, "visible", true)
+            tryCompare(wc, "visible", true, 20000)
             typeUnder("the waiting card")
             fake.hall = root.quiet
-            tryCompare(wc, "visible", false)
+            tryCompare(wc, "visible", false, 20000)
             typesAgain("the waiting card")
         }
     }

@@ -144,7 +144,7 @@ Item {
             fake.view = kind === "place" ? root.base("place") : kind === "play" ? root.play() : kind === "over" ? root.over()
                 : kind === "start" ? root.start()
                 : root.linked(kind.slice(7))
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const cs = root.cells(page, [])
             compare(cs.length, 64, side + " " + kind + ": 64 cells")
             for (const c of cs) {
@@ -181,14 +181,14 @@ Item {
         function test_cSwap() {
             fake.acts = []
             fake.view = root.base("place")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(cellItem(50)); mouseClick(cellItem(60))
             compare(fake.acts[fake.acts.length - 1], JSON.stringify({ swap: [50, 60] }), "two own boats swap")
         }
         function test_dMove() {
             fake.acts = []
             fake.view = root.play()
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(cellItem(50))
             compare(fake.acts.length, 0, "the lighthouse sends nothing")
             compare(fake.noticeText, "The lighthouse never moves.")
@@ -203,7 +203,7 @@ Item {
         // The set-up tip keeps the rules: a lantern that reaches the lighthouse only lights it (review M-9).
         function test_fSetupTip() {
             fake.view = root.base("place")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const tip = root.find(page, o => o.visible && o.text !== undefined && String(o.text).startsWith("Your lighthouse (0)"))
             verify(tip, "the set-up tip")
             verify(String(tip.text).indexOf("any boat but a lantern reaches it") >= 0, "the tip names the lantern: " + tip.text)
@@ -211,7 +211,7 @@ Item {
         // After the end the line under the count says what the board shows, and follows the button.
         function test_eEndBoard() {
             fake.view = root.over()
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const panel = root.find(page, o => o.objectName === "panel")
             const line = () => root.find(panel, o => o.visible && o.text !== undefined && String(o.text).startsWith("The board shows"))
             compare(line().text, "The board shows both set-ups as they began.")
@@ -219,13 +219,13 @@ Item {
             const btn = root.find(panel, o => o.visible && o.text === "Last position" && o.clicked !== undefined)
             verify(btn, "the Last position button")
             btn.clicked()
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             compare(line().text, "The board shows the last position.")
             verify(!page.atStart, "the board shows the last position")
             const back = root.find(panel, o => o.visible && o.text === "Both set-ups" && o.clicked !== undefined)
             verify(back, "the Both set-ups button")
             back.clicked()
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             compare(line().text, "The board shows both set-ups as they began.")
         }
     }

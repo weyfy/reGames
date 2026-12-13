@@ -17,6 +17,10 @@ import (
 
 const testAway = 300 * time.Millisecond
 
+// testHold: the hold of the requests that must wake early. A wake is told apart from the hold's end by wakeBound;
+// alone a wake comes within the away time. A wall clock says little on a busy machine, so both are wide.
+const testHold, wakeBound = time.Minute, 20 * time.Second
+
 func heldLobby(r *Room, d dev, since uint64) (chan res, time.Time) {
 	got := make(chan res, 1)
 	go func() { got <- lget(r, d, since) }()
@@ -31,14 +35,14 @@ func within(t *testing.T, got chan res, start time.Time, limit time.Duration) li
 			t.Fatalf("the held request answered after %v", d)
 		}
 		return lob(t, must(t, x, 200))
-	case <-time.After(5 * time.Second):
+	case <-time.After(30 * time.Second): // a guard; the holds here are a minute
 		t.Fatal("the held request did not wake")
 	}
 	return link.Lobby{}
 }
 
 func TestLobbyAwayAndBackWakeTheOthers(t *testing.T) {
-	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: testAway, Hold: 20 * time.Second})
+	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: testAway, Hold: testHold})
 	anna, ben := enter(t, r, "Anna", 1), enter(t, r, "Ben", 2)
 	l := now(t, r, anna)
 	if person(l, ben.id).State != link.PersonHere {
@@ -47,7 +51,7 @@ func TestLobbyAwayAndBackWakeTheOthers(t *testing.T) {
 	// Ben's tablet sleeps: Anna's held request tells it once his 300 ms are up.
 	got, start := heldLobby(r, anna, l.Seq)
 	waitLobbyPolls(t, r, 1)
-	l = within(t, got, start, 2*time.Second)
+	l = within(t, got, start, wakeBound)
 	if person(l, ben.id).State != link.PersonAway {
 		t.Fatalf("Ben is not away: %+v", l.People)
 	}
@@ -56,7 +60,7 @@ func TestLobbyAwayAndBackWakeTheOthers(t *testing.T) {
 	waitLobbyPolls(t, r, 1)
 	start = time.Now()
 	now(t, r, ben)
-	l = within(t, got, start, time.Second)
+	l = within(t, got, start, wakeBound)
 	if person(l, ben.id).State != link.PersonHere {
 		t.Fatalf("Ben is back but Anna sees %+v", l.People)
 	}
@@ -65,7 +69,7 @@ func TestLobbyAwayAndBackWakeTheOthers(t *testing.T) {
 // A tablet whose held request breaks off (it sleeps, its Wi-Fi goes) turns away 300 ms later; a request that
 // began while it still held one must hear that too.
 func TestLobbyAwayAfterAHeldRequestBreaksOff(t *testing.T) {
-	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: testAway, Hold: 20 * time.Second})
+	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: testAway, Hold: testHold})
 	anna, ben := enter(t, r, "Anna", 1), enter(t, r, "Ben", 2)
 	seq := now(t, r, ben).Seq
 	ctx, stop := context.WithCancel(context.Background())
@@ -90,14 +94,14 @@ func TestLobbyAwayAfterAHeldRequestBreaksOff(t *testing.T) {
 	}
 	stop()
 	<-benDone
-	l = within(t, got, start, 4*testAway+time.Second)
+	l = within(t, got, start, wakeBound)
 	if person(l, ben.id).State != link.PersonAway {
 		t.Fatalf("Ben is not away: %+v", l.People)
 	}
 }
 
 func TestSeatAwayWakesTheOtherSeat(t *testing.T) {
-	r, _ := newRoom(t, Config{Now: time.Now, Away: testAway, Hold: 20 * time.Second})
+	r, _ := newRoom(t, Config{Now: time.Now, Away: testAway, Hold: testHold})
 	a := host(t, r, "")
 	join(t, r, a.Code, "[fd00::30]:1")
 	st := look(t, r, a.Token)
@@ -109,13 +113,13 @@ func TestSeatAwayWakesTheOtherSeat(t *testing.T) {
 	go func() { got <- call(r, req{path: fmt.Sprintf("/api/view?since=%d", st.Seq), token: a.Token}) }()
 	select {
 	case x := <-got:
-		if d := time.Since(start); d > 2*time.Second {
+		if d := time.Since(start); d > wakeBound {
 			t.Fatalf("the held view answered after %v", d)
 		}
 		if st := state(t, must(t, x, 200)); st.Peers[1] != link.PeerAway {
 			t.Fatalf("the silent seat is not away: %v", st.Peers)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(30 * time.Second): // a guard
 		t.Fatal("the held view did not wake")
 	}
 }
@@ -144,7 +148,7 @@ func TestHeldRequestsStayHeldWhileAllAreHere(t *testing.T) {
 // held lobby request wakes at once and shows no table, so its end card can say so (found with two emulators:
 // the end card waited for the whole hold).
 func TestLeavingALobbyTableWakesTheLobby(t *testing.T) {
-	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: 10 * time.Second, Hold: 20 * time.Second})
+	r, _ := lobbyRoom(t, Config{Now: time.Now, Away: 10 * time.Second, Hold: testHold})
 	anna, ben := enter(t, r, "Anna", 1), enter(t, r, "Ben", 2)
 	l := lob(t, askFor(t, r, ben, anna, "coin", `{}`, link.FirstMe, 200))
 	a := lob(t, must(t, lpost(r, anna, "answer", link.AnswerReq{Ask: l.Asked.ID, Yes: true}), 200))
@@ -158,7 +162,7 @@ func TestLeavingALobbyTableWakesTheLobby(t *testing.T) {
 	got, start := heldLobby(r, ben, l.Seq)
 	waitLobbyPolls(t, r, 1)
 	must(t, call(r, req{path: "/api/leave", body: `{}`, token: annaTok}), 200)
-	if l = within(t, got, start, time.Second); l.Table != nil {
+	if l = within(t, got, start, wakeBound); l.Table != nil {
 		t.Fatalf("Ben's lobby still shows the table: %+v", l.Table)
 	}
 }

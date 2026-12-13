@@ -239,4 +239,149 @@ func puzzleShelf(d map[string]driver) {
 			out = append(out, rare(r, 6, fmt.Sprintf(`{"tent":%d}`, r.IntN(n+2)-1))...)
 			return append(out, rare(r, 10, `{"undo":true}`)...)
 		}}
+
+	// The number squares (pack G18): hints solve the puzzle; random numbers, notes and Check between them.
+	square := func(opts ...string) driver {
+		return driver{transient: []string{"hint", "why"}, opts: opts,
+			keys: []string{"set", "note", "undo", "check", "hint"}, max: 900, over: solved,
+			cands: func(v view, r *rand.Rand, step int) []string {
+				n := num(v["size"])
+				cell := r.IntN(n * n)
+				out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+					fmt.Sprintf(`{"set":{"I":%d,"N":%d}}`, cell, r.IntN(n+1)),
+					fmt.Sprintf(`{"note":{"I":%d,"N":%d}}`, cell, 1+r.IntN(n))}
+				out = append(out, rare(r, 6, fmt.Sprintf(`{"set":{"I":%d,"N":%d}}`, r.IntN(n*n+2)-1, r.IntN(n+3)-1))...)
+				out = append(out, rare(r, 8, `{"check":true}`)...)
+				return append(out, rare(r, 10, `{"undo":true}`)...)
+			}}
+	}
+	d["cages"] = square(`{"size":4,"level":"easy"}`, `{"size":5,"level":"medium"}`, `{"size":6,"level":"hard"}`,
+		`{"size":6,"level":"easy","today":true}`)
+	d["skyline"] = square(`{"size":4,"level":"easy"}`, `{"size":5,"level":"medium"}`, `{"size":6,"level":"hard"}`,
+		`{"size":5,"level":"hard","today":true}`)
+	d["greater"] = square(`{"size":4,"level":"easy"}`, `{"size":5,"level":"medium"}`, `{"size":6,"level":"hard"}`,
+		`{"size":7,"level":"hard"}`, `{"size":7,"level":"easy","today":true}`)
+	d["shade"] = driver{transient: []string{"hint", "why"},
+		opts: []string{`{"size":5,"level":"easy"}`, `{"size":6,"level":"medium"}`, `{"size":8,"level":"hard"}`,
+			`{"size":8,"level":"easy","today":true}`},
+		keys: []string{"mark", "undo", "check", "hint"}, max: 900, over: solved,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n := num(v["size"]) * num(v["size"])
+			out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+				fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n), r.IntN(3))}
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n+2)-1, r.IntN(5)-1))...)
+			out = append(out, rare(r, 8, `{"check":true}`)...)
+			return append(out, rare(r, 10, `{"undo":true}`)...)
+		}}
+
+	// The place puzzles (pack G20): hints solve the puzzle; random marks, Check and Undo between them.
+	d["lanterns"] = driver{transient: []string{"hint", "why"},
+		opts: []string{`{"size":6,"level":"easy"}`, `{"size":8,"level":"medium"}`, `{"size":9,"level":"hard"}`,
+			`{"size":9,"level":"easy","today":true}`},
+		keys: []string{"mark", "undo", "check", "hint"}, max: 900, over: solved,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n := num(v["size"]) * num(v["size"])
+			out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+				fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n), r.IntN(3))}
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n+2)-1, r.IntN(5)-1))...)
+			out = append(out, rare(r, 8, `{"check":true}`)...)
+			return append(out, rare(r, 10, `{"undo":true}`)...)
+		}}
+	d["plusminus"] = driver{transient: []string{"hint", "why"},
+		opts: []string{`{"size":6,"level":"easy"}`, `{"size":8,"level":"medium"}`, `{"size":8,"level":"hard"}`,
+			`{"size":6,"level":"hard","today":true}`},
+		keys: []string{"mark", "undo", "check", "hint"}, max: 900, over: solved,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n := num(v["size"]) * (num(v["size"]) - 1) / 2 // the pieces
+			out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+				fmt.Sprintf(`{"mark":{"P":%d,"M":%d}}`, r.IntN(n), r.IntN(4))}
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"mark":{"P":%d,"M":%d}}`, r.IntN(n+2)-1, r.IntN(6)-1))...)
+			out = append(out, rare(r, 8, `{"check":true}`)...)
+			return append(out, rare(r, 10, `{"undo":true}`)...)
+		}}
+	d["neighbours"] = driver{transient: []string{"hint", "why"},
+		opts: []string{`{"size":5,"level":"easy"}`, `{"size":8,"level":"medium"}`, `{"size":9,"level":"hard"}`,
+			`{"size":9,"level":"easy","today":true}`},
+		keys: []string{"mark", "undo", "check", "hint"}, max: 900, over: solved,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n := num(v["size"]) * num(v["size"])
+			out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+				fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n), r.IntN(3))}
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n+2)-1, r.IntN(5)-1))...)
+			out = append(out, rare(r, 8, `{"check":true}`)...)
+			return append(out, rare(r, 10, `{"undo":true}`)...)
+		}}
+
+	// The line puzzles (pack G21): hints solve the puzzle; random taps, drags and drags back between them. One
+	// random tap or drag beside four hints: a drag lays two wrong pieces at once, so more of them would undo the
+	// hints faster than they come on 9 x 9.
+	line := func(opts ...string) driver {
+		return driver{transient: []string{"hint", "why"}, opts: opts,
+			keys: []string{"tap", "draw", "erase", "undo", "check", "hint"}, max: 1500, over: solved,
+			cands: func(v view, r *rand.Rand, step int) []string {
+				n := len(arr(v, "marks"))
+				e := r.IntN(n)
+				move := fmt.Sprintf(`{"tap":%d}`, e)
+				if r.IntN(2) == 0 {
+					move = fmt.Sprintf(`{"draw":[%d,%d]}`, e, r.IntN(n))
+				}
+				out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`, `{"hint":true}`, move}
+				out = append(out, rare(r, 4, fmt.Sprintf(`{"erase":[%d]}`, e))...)
+				out = append(out, rare(r, 6, fmt.Sprintf(`{"tap":%d}`, r.IntN(n+4)-2))...)
+				out = append(out, rare(r, 8, fmt.Sprintf(`{"draw":[%d,%d]}`, e, e))...)
+				out = append(out, rare(r, 8, `{"check":true}`)...)
+				return append(out, rare(r, 10, `{"undo":true}`)...)
+			}}
+	}
+	d["hedge"] = line(`{"size":5,"level":"easy"}`, `{"size":7,"level":"medium"}`, `{"size":9,"level":"hard"}`,
+		`{"size":7,"level":"easy","today":true}`)
+	d["beads"] = line(`{"size":6,"level":"easy"}`, `{"size":8,"level":"medium"}`, `{"size":9,"level":"hard"}`,
+		`{"size":6,"level":"hard","today":true}`)
+	d["railway"] = line(`{"size":6,"level":"easy"}`, `{"size":7,"level":"medium"}`, `{"size":8,"level":"hard"}`,
+		`{"size":8,"level":"easy","today":true}`)
+
+	// The logic grid (pack G23): hints solve it; random marks between them (a wrong tick crosses its lines, a
+	// later hint takes the wrong marks back one by one), sentences struck and brought back, cells off the grid.
+	d["logicgrid"] = driver{transient: []string{"hint", "why"},
+		opts: []string{`{"level":"easy"}`, `{"level":"medium"}`, `{"level":"hard"}`, `{"level":"hard","today":true}`},
+		keys: []string{"mark", "undo", "check", "hint", "use"}, max: 1200, over: solved,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n, k := len(arr(v, "marks")), len(arr(v, "clues"))
+			out := []string{`{"hint":true}`, `{"hint":true}`, `{"hint":true}`, `{"hint":true}`,
+				fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n), r.IntN(3))}
+			out = append(out, rare(r, 4, fmt.Sprintf(`{"use":%d}`, r.IntN(k)))...)
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"mark":{"I":%d,"M":%d}}`, r.IntN(n+2)-1, r.IntN(5)-1))...)
+			out = append(out, rare(r, 8, fmt.Sprintf(`{"use":%d}`, r.IntN(k+2)-1))...)
+			out = append(out, rare(r, 8, `{"check":true}`)...)
+			return append(out, rare(r, 10, `{"undo":true}`)...)
+		}}
+	mazeDriver(d)
+}
+
+// mazeDriver adds the driver of Maze (pack G24), alone. It follows Show me mostly: a hint, then a line along the
+// marked cells or a tap on the cell it marks to go back to. Between them: a step to a random side (into a wall
+// too), a tap on a cell of the way, a cell off the maze, Undo, and Start again now and then. Every level and
+// today's maze once.
+func mazeDriver(d map[string]driver) {
+	d["maze"] = driver{transient: []string{"hint", "back", "say"},
+		opts: []string{`{"level":"easy"}`, `{"level":"medium"}`, `{"level":"hard"}`, `{"level":"hard","today":true}`},
+		keys: []string{"line", "cut", "undo", "clear", "hint"}, max: 12000, over: func(v view) bool { return v["solved"] == true },
+		cands: func(v view, r *rand.Rand, step int) []string {
+			way := arr(v, "way")
+			end, w := num(way[len(way)-1]), num(v["w"])
+			out := []string{`{"hint":true}`}
+			if hint := arr(v, "hint"); len(hint) > 0 {
+				line := js(map[string]any{"line": append([]any{float64(end)}, hint...)})
+				out = append(out, line, line)
+			}
+			if b, ok := v["back"].(float64); ok && b >= 0 {
+				out = append(out, fmt.Sprintf(`{"cut":%d}`, int(b)), fmt.Sprintf(`{"cut":%d}`, int(b)))
+			}
+			side := []int{end - w, end + 1, end + w, end - 1}[r.IntN(4)]
+			out = append(out, rare(r, 2, fmt.Sprintf(`{"line":[%d,%d]}`, end, side))...)
+			out = append(out, rare(r, 6, fmt.Sprintf(`{"cut":%d}`, num(way[r.IntN(len(way))])))...)
+			out = append(out, rare(r, 8, fmt.Sprintf(`{"line":[%d,%d]}`, end, r.IntN(w*num(v["h"])+4)-2))...)
+			out = append(out, rare(r, 10, `{"undo":true}`)...)
+			return append(out, rare(r, 200, `{"clear":true}`)...)
+		}}
 }

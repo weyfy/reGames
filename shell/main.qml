@@ -58,8 +58,10 @@ Rectangle {
         property string rulesId: ""
         property var focusBeforeRules: null
         readonly property string inkBackend: ink.backend
-        property string noticeText: ""
-        property bool noticeError: false
+        // The notice line (Notice.qml): its words and whether it is an error.
+        Notice { id: noticeLine }
+        property alias noticeText: noticeLine.text
+        property alias noticeError: noticeLine.error
         property var room: ({ address: "", start: false }) // the game room for linked games (message 160)
 
         // Playing together (docs/play-together.md): the lobby as the helper sees it (message 161).
@@ -73,6 +75,31 @@ Rectangle {
         function titleOf(id) { for (const g of games) if (g.id === id) return g.title; return id }
         function waysOf(id) { for (const g of games) if (g.id === id) return g.ways || []; return [] }
         function lobby(o) { send(61, o) }
+        // Play nearby (docs/nearby.md): the card's view (message 163); a code needs a name first, as the lobby does.
+        property var nearbyView: ({ state: "off", code: "", text: "", error: false })
+        function nearby(o) {
+            if (o.do !== "stop" && hall.name === "") askName(() => send(63, o)); else send(63, o)
+        }
+
+        // The play diary (docs/diary.md, Diary.qml): its state as the helper says it, and what the screen tells
+        // the helper with the diary on (message 9).
+        Diary { id: diaryGate; side: app.landscape; onSay: o => app.send(9, o) }
+        property alias diary: diaryGate.state
+        function diaryNote(o) { diaryGate.note(o) }
+        function diaryDo(what) { diaryGate.ask(what) }
+        function diarySetting(key, value) { diaryGate.setting(key, value) }
+        Connections {
+            target: Prefs
+            function onTurnChanged() { app.diaryNote({ do: "turn", side: app.landscape }) }
+            function onColourChanged() { app.diarySetting("colour", Prefs.colour) }
+            function onSmoothChanged() { app.diarySetting("smooth", Prefs.smooth) }
+            function onMarkWrongChanged() { app.diarySetting("markWrong", Prefs.markWrong) }
+            function onCardBackChanged() { app.diarySetting("cardBack", Prefs.cardBack) }
+            function onBoardStyleChanged() { app.diarySetting("boardStyle", Prefs.boardStyle) }
+            function onRefreshEveryChanged() { app.diarySetting("refreshEvery", Prefs.refreshEvery) }
+            function onFaceToFaceChanged() { app.diarySetting("faceToFace", Prefs.faceToFace) }
+            function onDungeonLookChanged() { app.diarySetting("dungeonLook", Prefs.dungeonLook === "light" ? "light" : "dark") }
+        }
 
         // Records and tonight's sheet (helper/records.go, message 106): the list's record lines, the Records and
         // Tonight pages, and the end card's reading of the game that just ended (endInfo).
@@ -117,13 +144,7 @@ Rectangle {
         }
 
         function send(type, obj) { endpoint.sendMessage(type, JSON.stringify(obj || {})) }
-        // Rule errors come from Go in lower case without a stop; they show as a sentence.
-        function notice(text, isError) {
-            let t = String(text || "")
-            if (t !== "") t = t.charAt(0).toUpperCase() + t.slice(1)
-            if (t !== "" && !/[.!?:]$/.test(t)) t += "."
-            noticeText = t; noticeError = !!isError; noticeTimer.restart()
-        }
+        function notice(text, isError) { noticeLine.say(text, isError) }
         function open(id) {
             Levels.top = 0; Levels.own = []; endInfo = null; nextLevel = 0 // the page's Level row tells the scale again
             msg = null; inkMethod = ""; shellPage = ""; shellLoader.source = ""; gameId = id
@@ -160,10 +181,12 @@ Rectangle {
         // there): a game's own New match, Next race or Again asks the other tablet through the lobby, as the end
         // card's Again does. Only the end of the table (link) still goes to the table.
         function act(a) {
+            noticeLine.acted()
             if (together && together.over && together.state !== "ended" && !(a && a.link)) { lobby({ do: "again", game: gameId }); return }
             send(4, { game: gameId, act: a })
         }
         function newGame(opts) {
+            noticeLine.acted()
             opts = opts || {}
             if (nextLevel > 0) {
                 opts = Object.assign({}, opts)
@@ -204,7 +227,6 @@ Rectangle {
         Timer { id: flashTimer; interval: 350; repeat: true; onTriggered: { app.flashStep = (app.flashStep + 1) % 3; if (app.flashStep === 0) stop() } }
         Timer { id: redrawSoon; interval: 250; onTriggered: app.redraw() }
         function redrawLater() { redrawSoon.restart() }
-        Timer { id: noticeTimer; interval: 6000; onTriggered: app.noticeText = "" }
 
         // The page under the rules reader is hidden: its buttons' keys and its key handlers rest meanwhile.
         ListPage { id: listPage; anchors.fill: parent; app: app; visible: app.gameId === "" && app.shellPage === "" && app.rulesId === "" }
@@ -291,6 +313,10 @@ Rectangle {
                     if (m.end.result !== "") app.endInfo = m.end
                     else if (app.endInfo && app.endInfo.game === m.end.game) app.endInfo = Object.assign({}, app.endInfo, { noted: m.end.noted })
                 }
+                break
+            case 163: app.nearbyView = m; break
+            case 107: // the play diary: this build has one; on or off; its size
+                diaryGate.heard(m)
                 break
             case 162: // a yes made a table: its page opens (over Rules too)
                 if (app.rulesId !== "") { app.rulesId = ""; app.focusBeforeRules = null }

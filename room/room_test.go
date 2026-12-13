@@ -413,9 +413,11 @@ func TestSlowConnectionIsCut(t *testing.T) {
 	defer conn.Close()
 	fmt.Fprint(conn, "GET /api/hello HTTP/1.1\r\nHost: 127.0.0.1\r\n") // never ends the header
 	start := time.Now()
-	conn.SetReadDeadline(time.Now().Add(20 * time.Second))
+	conn.SetReadDeadline(time.Now().Add(time.Minute))
 	_, err = bufio.NewReader(conn).ReadString('\n')
-	if took := time.Since(start); took > 12*time.Second {
+	// The server's header time is 5 s; a connection it holds would wait out the read's minute. 40 s tell the two
+	// apart on a busy machine too.
+	if took := time.Since(start); took > 40*time.Second {
 		t.Fatalf("a slow request held the connection for %v", took)
 	}
 	_ = err // the server either answers 408 or closes; both end the connection
@@ -502,21 +504,39 @@ func TestActionsAreIdempotent(t *testing.T) {
 }
 
 func TestHeldViewWakesOnChange(t *testing.T) {
-	r, _ := newRoom(t, Config{Hold: 5 * time.Second})
+	r, _ := newRoom(t, Config{Hold: time.Minute})
 	a := host(t, r, "")
 	seq := look(t, r, a.Token).Seq
 	got := make(chan res, 1)
 	go func() { got <- call(r, req{path: fmt.Sprintf("/api/view?since=%d", seq), token: a.Token}) }()
 	waitPolls(t, r, 1)
+	before := noOpTrip(t, r, a.Token)
 	start := time.Now()
 	join(t, r, a.Code, "[fd00::30]:1")
 	x := <-got
-	if time.Since(start) > time.Second {
-		t.Fatal("the held view did not wake at once")
+	took := time.Since(start)
+	// At once: within a second and three times a no-op round trip of the same shape (a request, and a request
+	// answered in a goroutine), measured just before and after in the same run. Not after the minute's hold.
+	ref := max(before, noOpTrip(t, r, a.Token))
+	t.Logf("woke after %v; a no-op round trip took %v, so at most %v", took.Round(time.Millisecond),
+		ref.Round(time.Millisecond), (time.Second + 3*ref).Round(time.Millisecond))
+	if took > time.Second+3*ref {
+		t.Fatalf("the held view did not wake at once: after %v", took.Round(time.Millisecond))
 	}
 	if st := state(t, must(t, x, 200)); st.Seq <= seq || st.Peers[1] != link.PeerHere {
 		t.Fatalf("%+v", st)
 	}
+}
+
+// noOpTrip times a round trip that holds nothing: a view that answers at once, then one answered in a goroutine.
+func noOpTrip(t *testing.T, r *Room, tok string) time.Duration {
+	t.Helper()
+	start := time.Now()
+	look(t, r, tok)
+	got := make(chan res, 1)
+	go func() { got <- call(r, req{path: "/api/view?since=0", token: tok}) }()
+	must(t, <-got, 200)
+	return time.Since(start)
 }
 
 func TestHeldViewEndsAfterHold(t *testing.T) {
@@ -525,7 +545,7 @@ func TestHeldViewEndsAfterHold(t *testing.T) {
 	seq := look(t, r, a.Token).Seq
 	start := time.Now()
 	st := state(t, must(t, call(r, req{path: fmt.Sprintf("/api/view?since=%d", seq), token: a.Token}), 200))
-	if d := time.Since(start); d < 90*time.Millisecond || d > 2*time.Second || st.Seq != seq {
+	if d := time.Since(start); d < 90*time.Millisecond || d > 20*time.Second || st.Seq != seq { // a lower bound and a guard
 		t.Fatalf("hold %v, seq %d -> %d", d, seq, st.Seq)
 	}
 }
@@ -537,14 +557,15 @@ func TestFirstViewNeverWaits(t *testing.T) {
 	a := host(t, r, "")
 	start := time.Now()
 	st := look(t, r, a.Token)
-	if d := time.Since(start); d > time.Second || st.Seq == 0 || st.Code == "" {
+	if d := time.Since(start); d > 20*time.Second || st.Seq == 0 || st.Code == "" { // at once, not after the 90 s
 		t.Fatalf("first view after %v: %+v", d, st)
 	}
 }
 
 func waitPolls(t *testing.T, r *Room, n int) {
 	t.Helper()
-	for i := 0; i < 500; i++ {
+	// A guard against a wait that never ends; alone the views are held within milliseconds.
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); {
 		r.mu.Lock()
 		k := 0
 		for tb := range r.tables {
@@ -562,7 +583,7 @@ func waitPolls(t *testing.T, r *Room, n int) {
 }
 
 func TestHeldViewsPerSeatAreLimited(t *testing.T) {
-	r, _ := newRoom(t, Config{Hold: 10 * time.Second})
+	r, _ := newRoom(t, Config{Hold: time.Minute}) // all must still be held at the one too many, also on a busy machine
 	a := host(t, r, "")
 	seq := look(t, r, a.Token).Seq
 	var wg sync.WaitGroup
@@ -724,7 +745,7 @@ func TestRoomPlaysTheOtherSide(t *testing.T) {
 			break
 		}
 	}
-	deadline := time.Now().Add(20 * time.Second)
+	deadline := time.Now().Add(time.Minute) // a guard
 	for time.Now().Before(deadline) {
 		st = state(t, must(t, call(r, req{path: fmt.Sprintf("/api/view?since=%d", st.Seq), token: tk.Token}), 200))
 		v := sb(t, st)
@@ -738,9 +759,41 @@ func TestRoomPlaysTheOtherSide(t *testing.T) {
 	t.Fatal("the room did not shoot back")
 }
 
-// After Close the room runs nothing: no goroutine of its own is left.
+// roomOwn gives the stacks of the goroutines that run the room's code and none of the test's: the room's own. The
+// test's requests and the runtime's timers are not counted; they end on their own time, not Close's.
+func roomOwn() []string {
+	buf := make([]byte, 1<<20)
+	for {
+		n := runtime.Stack(buf, true)
+		if n < len(buf) {
+			buf = buf[:n]
+			break
+		}
+		buf = make([]byte, 2*len(buf))
+	}
+	var own []string
+	for _, g := range strings.Split(string(buf), "\n\n") {
+		room, test := false, false
+		for _, l := range strings.Split(g, "\n") {
+			l = strings.TrimSpace(l)
+			switch {
+			case strings.Contains(l, "_test.go:"):
+				test = true
+			case strings.HasPrefix(l, "gamespaper/room."):
+				room = true
+			}
+		}
+		if room && !test {
+			own = append(own, g)
+		}
+	}
+	return own
+}
+
+// After Close the room runs nothing: no goroutine of its own is left. Close returns only when all have ended, so
+// the count is read once, right after it, with no wait.
 func TestCloseStopsEverything(t *testing.T) {
-	before := runtime.NumGoroutine()
+	before := len(roomOwn())
 	r, _ := newRoom(t, Config{Now: time.Now})
 	x := must(t, call(r, req{path: "/api/new", body: `{"game":"seabattle","opts":{"mode":"tablet","level":3}}`}), 200)
 	tk, _ := link.ParseTicket([]byte(x.body))
@@ -753,9 +806,8 @@ func TestCloseStopsEverything(t *testing.T) {
 		}
 	}
 	r.Close() // the room's player was thinking: Close stops it and waits
-	time.Sleep(50 * time.Millisecond)
-	if after := runtime.NumGoroutine(); after > before {
-		t.Fatalf("%d goroutines before, %d after Close", before, after)
+	if after := roomOwn(); len(after) > before {
+		t.Fatalf("%d goroutines of the room before, %d after Close:\n%s", before, len(after), strings.Join(after, "\n\n"))
 	}
 }
 

@@ -1,0 +1,7 @@
+# Paintings with 10 or more sitelinks that hold the object id P4610 of a museum.
+SELECT ?w ?wsl ?id WHERE {
+  hint:Query hint:optimizer "None" .
+  ?w wdt:P4610 ?id .
+  ?w wdt:P31 wd:Q3305213 ; wikibase:sitelinks ?wsl .
+  FILTER(?wsl >= 10)
+}

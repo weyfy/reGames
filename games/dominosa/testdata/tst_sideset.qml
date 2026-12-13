@@ -46,7 +46,7 @@ Item {
 
         function check(side, k, least) {
             fake.view = root.view(k)
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const name = side + " double " + k
             const entries = root.all(page, o => o.kd !== undefined && o.visible, []).map(o => root.box(o))
             compare(entries.length, (k + 1) * (k + 2) / 2, name + ": the list shows the whole set")

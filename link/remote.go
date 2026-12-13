@@ -28,6 +28,17 @@ type Settings struct {
 	Label string `json:"label,omitempty"`
 	Name  string `json:"name,omitempty"`
 	Key   string `json:"key,omitempty"`
+	// Near is the way to the room of play nearby (Address NearbyAddress); it is never saved. A pointer, so
+	// Settings stay comparable.
+	Near *NearbyDial `json:"-"`
+}
+
+// NearbyDial opens a connection to the room of play nearby (link/nearby).
+type NearbyDial struct {
+	Dial func(ctx context.Context) (net.Conn, error)
+	// Away is the radio's word: the other tablet has had no channel open for a few seconds (asleep, out of
+	// range). A game then says "Looking for the other tablet…"; nil: a failing request says it.
+	Away func() bool
 }
 
 const settingsFile = "room.json"
@@ -203,6 +214,7 @@ type Remote struct {
 	fail    int
 	note    string // the room's last refusal of an action
 	text    string // why the game ended
+	final   bool   // the helper ended the game (End): text is the whole reason
 }
 
 type startOpts struct {
@@ -248,7 +260,7 @@ func Start(def kit.Def, opts json.RawMessage, set Settings) (*Remote, error) {
 	if set.Address == "" {
 		return nil, kit.Errorf("set the room address first")
 	}
-	cl, err := NewClient(set.Address)
+	cl, err := newClient(set)
 	if err != nil {
 		return nil, err
 	}
@@ -286,17 +298,24 @@ func Load(data []byte, def kit.Def, set Settings) (*Remote, error) {
 		(l.Intent != "host" && l.Intent != "join") || (l.Token != "" && !ValidToken(l.Token)) {
 		return nil, errors.New("bad save of a game through the room")
 	}
-	if _, err := ParseAddress(l.Address); err != nil {
-		return nil, err
+	// A game of play nearby lived in the room inside the helper, which ended with the app: it comes back ended.
+	near := l.Address == NearbyAddress
+	if !near {
+		if _, err := ParseAddress(l.Address); err != nil {
+			return nil, err
+		}
 	}
-	set.Address = l.Address // the table lives in the room that made it
-	cl, err := NewClient(l.Address)
+	set.Address, set.Near = l.Address, nil // the table lives in the room that made it
+	cl, err := newClient(set)
 	if err != nil {
 		return nil, err
 	}
 	r := &Remote{set: set, cl: cl, game: game, check: def.CheckView, intent: l.Intent, seat: l.Seat, token: l.Token,
 		n: l.N, keptN: l.N, phase: phPlay, since0: true}
-	if l.Token == "" {
+	switch {
+	case near:
+		r.phase, r.text, r.final = phEnded, NearClosed, true
+	case l.Token == "":
 		r.phase, r.text = phEnded, "This game did not start."
 	}
 	cl.SetToken(l.Token)
@@ -380,11 +399,33 @@ func roomErr(err error) *RoomError {
 }
 
 func (r *Remote) failed(err error) {
+	if r.set.nearby() { // play nearby never goes offline: the helper ends the session (End)
+		r.fail = min(r.fail+1, len(nearBackoff))
+		return
+	}
 	r.fail++
 	if r.fail >= len(backoff) {
 		r.phase = phOffline
 	}
 	_ = err
+}
+
+// Ended tells whether the game ended (its text says why).
+func (r *Remote) Ended() bool { return r.phase == phEnded }
+
+// Nearby tells whether the game runs in the room of play nearby.
+func (r *Remote) Nearby() bool { return r.set.nearby() }
+
+// Failing tells whether the game's last request failed (play nearby: the other tablet is not reached).
+func (r *Remote) Failing() bool {
+	return r.fail > 0 && r.phase != phEnded && r.phase != phOffline
+}
+
+// End ends the game on this tablet with text: the helper does it when the session of play nearby ends. Nothing
+// goes to the room (it is gone, or goes with the session).
+func (r *Remote) End(text string) {
+	r.phase, r.text, r.final, r.pending, r.leaving = phEnded, text, true, nil, false
+	r.cl.CloseIdle()
 }
 
 // clock and sleep are the link's time; tests replace both with a virtual clock (export_test.go).
@@ -412,7 +453,7 @@ func (r *Remote) Think() func(ctx context.Context) func() {
 	if r.st != nil && r.st.Ended != "" {
 		return nil
 	}
-	wait := backoff[min(r.fail, len(backoff)-1)]
+	wait := retryWait(r.set, r.fail)
 	cl, set := r.cl, r.set
 	switch r.phase {
 	case phHello:
@@ -542,7 +583,7 @@ func (r *Remote) Think() func(ctx context.Context) func() {
 				case re != nil && re.Status == 409: // out of step: fetch the table and its count
 					r.pending, r.since0, r.resync = nil, true, true
 				case re != nil && re.Status < 500 && re.Status != http.StatusTooManyRequests:
-					r.pending, r.phase, r.text = nil, phEnded, "This game is no longer in the room."
+					r.pending, r.phase, r.text = nil, phEnded, r.goneText("This game is no longer in the room.")
 				default:
 					r.failed(err) // the same number goes again: the room applies it once
 				}
@@ -602,7 +643,7 @@ func (r *Remote) Think() func(ctx context.Context) func() {
 				r.fail, r.since0, r.resync = 0, false, false
 				r.take(st)
 			case re != nil && re.Status < 500 && re.Status != http.StatusTooManyRequests:
-				r.phase, r.text = phEnded, "This game is no longer in the room. The room closes tables after 20 minutes without players."
+				r.phase, r.text = phEnded, r.goneText("This game is no longer in the room. The room closes tables after 20 minutes without players.")
 			default:
 				r.failed(err)
 			}
@@ -634,8 +675,16 @@ func (r *Remote) take(st State) {
 	case EndedLeft:
 		r.phase, r.text = phEnded, "The other player ended the game."
 	case EndedClosed:
-		r.phase, r.text = phEnded, "The room closed this game."
+		r.phase, r.text = phEnded, r.goneText("The room closed this game.")
 	}
+}
+
+// goneText: the game is no longer in the room; play nearby says it without a game room.
+func (r *Remote) goneText(room string) string {
+	if r.set.nearby() {
+		return NearEnded
+	}
+	return room
 }
 
 // linkView is the "link" part of the view: what the page shows over the board.
@@ -652,6 +701,7 @@ type linkView struct {
 	Pending bool     `json:"pending"`
 	Trying  bool     `json:"trying"` // a request failed; the helper tries again
 	Start   bool     `json:"start"`  // the helper can start the room itself
+	Near    bool     `json:"near"`   // play nearby: no game room in the words, Trying never set
 }
 
 func (r *Remote) View() any {
@@ -678,6 +728,20 @@ func (r *Remote) View() any {
 	default:
 		lv.State = "play"
 	}
+	if r.set.nearby() {
+		lv.Near, lv.Trying = true, false
+		away := r.Failing()
+		if n := r.set.Near; n != nil && n.Away != nil {
+			// A held request that waits after the other tablet came back is no failure: the radio knows.
+			away = n.Away()
+		}
+		switch {
+		case away && lv.State != "ended":
+			lv.State, lv.Text = "away", NearLooking
+		case lv.State == "connecting":
+			lv.Text = NearConnecting
+		}
+	}
 	out := map[string]json.RawMessage{}
 	if st := r.st; st != nil {
 		lv.Code, lv.Seats, lv.Peers = st.Code, st.Seats, st.Peers
@@ -694,6 +758,9 @@ func (r *Remote) View() any {
 					}
 				case PeerAway:
 					lv.State, lv.Text = "away", "The other player is gone for now."
+					if r.set.nearby() {
+						lv.Text = NearLooking
+					}
 				}
 			}
 		}

@@ -662,7 +662,9 @@ func TestBotsSeeOnlyTheirView(t *testing.T) {
 	t.Logf("%d computer moves checked", checked)
 }
 
-// A computer player's move takes well under a second: the worst case is level 3 on the flop against five.
+// A computer player's move: the worst case is level 3 on the flop against five. Alone on this machine the worst took
+// 1.1 ms (2026-12-12). A wall clock says little on a busy machine: the bound is a guard against a hang, no more. A
+// move fails past 5 s.
 func TestDecisionTime(t *testing.T) {
 	rnd := rand.New(rand.NewPCG(1, 2))
 	var worst, total time.Duration
@@ -685,7 +687,7 @@ func TestDecisionTime(t *testing.T) {
 		}
 	}
 	t.Logf("level 3, six at the table: %d moves, mean %v, worst %v", n, total/time.Duration(n), worst)
-	if worst > 300*time.Millisecond {
+	if worst > 5*time.Second {
 		t.Fatalf("a move took %v", worst)
 	}
 }

@@ -199,7 +199,7 @@ Item {
         spacing: Math.round(16 * page.u)
         Btn { u: page.u; text: "Undo"; enabled: !!page.v && page.v.canUndo; onClicked: page.app.act({ undo: true }) }
         Btn { u: page.u; text: "Hint"; enabled: !!page.v && !page.v.solved; onClicked: { page.chosen = -1; page.app.act({ hint: true }) } }
-        Btn { u: page.u; text: "Clear all"; onClicked: page.app.act({ reset: true }) }
+        Btn { u: page.u; text: "Clear all"; enabled: !!page.v && !page.v.solved; onClicked: page.app.act({ reset: true }) }
     }
 
     EndCard {

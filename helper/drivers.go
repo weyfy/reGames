@@ -10,8 +10,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
+	"gamespaper/games/sprouts"
 	"gamespaper/games/wordlists"
 	"gamespaper/kit/cards"
 	"gamespaper/kit/table"
@@ -27,6 +29,8 @@ type driver struct {
 	cands  func(v view, r *rand.Rand, step int) []string
 	over   func(v view) bool
 	noEnd  bool // random play may never end this game (patience, fifteen): stop after max steps
+	// nextMatch: at the end, Next starts a new match the way Again does (the seated games of pack T6).
+	nextMatch bool
 	// alone: the game needs a second tablet and refuses every action on one (Draw and guess, Folded drawing).
 	// Only then may random play find no action while the game is not over; anywhere else that is a fault.
 	alone func(v view) bool
@@ -36,6 +40,9 @@ type driver struct {
 	// transient fields are not saved on purpose (the mark of the last hint): a loaded game shows them empty.
 	transient []string
 	serial    bool // its tablet subtests run one at a time (one shared engine)
+	// race: the tablet plays beside the person, not in turns (Sudoku race): its job is always ready, so the
+	// tablet moves at one step in four, drawn at random, and the person at the others.
+	race bool
 }
 
 func num(x any) int {
@@ -166,7 +173,7 @@ func drivers() map[string]driver {
 		over: func(v view) bool { return v["solved"] == true }}
 
 	d["bridges"] = driver{transient: []string{"hint"}, opts: []string{`{"size":"small"}`, `{"size":"medium"}`, `{"size":"large"}`},
-		keys: []string{"link", "undo", "reset", "hint"}, max: 600,
+		keys: []string{"link", "undo", "reset", "hint"}, max: 1200, // a large puzzle took 724 steps at seed 4
 		cands: func(v view, r *rand.Rand, step int) []string {
 			n := len(arr(v, "islands"))
 			out := []string{`{"hint":true}`, `{"hint":true}`}
@@ -192,6 +199,10 @@ func drivers() map[string]driver {
 			}
 			return append(out, rare(r, 25, `{"undo":true}`)...)
 		}}
+
+	spo, spt := boardOpts(3, `"dots":2`, `"dots":5`)
+	d["sprouts"] = driver{opts: spo, tablet: spt, keys: []string{"pen", "start", "lift", "done", "draw", "agree", "fits", "show", "undo"}, max: 3000, over: overField,
+		cands: sproutsCands}
 
 	do, dt := boardOpts(3)
 	for _, s := range []int{3, 5, 6} {
@@ -379,10 +390,10 @@ func drivers() map[string]driver {
 			return append(out, rare(r, 30, `{"undo":true}`)...)
 		}}
 
-	dro, drt := boardOpts(4, `"rules":"english"`)
+	dro, drt := boardOpts(4, `"rules":"english"`, `"rules":"international"`, `"rules":"turkish"`)
 	d["draughts"] = driver{transient: []string{"hint"}, opts: dro, tablet: drt, keys: []string{"move", "undo", "hint"}, max: 600, over: overField,
 		cands: func(v view, r *rand.Rand, step int) []string {
-			out := []string{fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(50), r.IntN(50))}
+			out := []string{fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(100), r.IntN(100))}
 			for _, p := range arr(v, "moves") {
 				out = append(out, js(map[string]any{"move": p}))
 			}
@@ -445,6 +456,47 @@ func drivers() map[string]driver {
 				out = append(out, js(map[string]any{"move": m}))
 			}
 			return append(out, rare(r, 30, `{"undo":true}`)...)
+		}}
+
+	// Losing chess (pack G17): the chess move strings; a king is a piece one may promote to.
+	lco, lct := []string{`{"mode":"two"}`}, []string{
+		`{"mode":"tablet","side":"w","level":1}`, `{"mode":"tablet","side":"b","level":1}`,
+		`{"mode":"tablet","side":"w","level":4}`, `{"mode":"tablet","side":"random","level":4}`}
+	d["losingchess"] = driver{opts: lco, tablet: lct, keys: []string{"move", "undo", "resign", "draw"}, max: 1500, over: func(v view) bool { s, _ := v["result"].(string); return s != "" },
+		cands: func(v view, r *rand.Rand, step int) []string {
+			var out []string
+			promo := map[string]bool{}
+			for _, p := range arr(v, "promo") {
+				promo[p.(string)] = true
+			}
+			legal, _ := v["legal"].(map[string]any)
+			for from, tos := range legal {
+				for _, to := range tos.([]any) {
+					m := from + to.(string)
+					if promo[m] {
+						m += string("qrbnk"[r.IntN(5)])
+					}
+					out = append(out, js(map[string]string{"move": m}))
+				}
+			}
+			out = append(out, `{"move":"a1a1"}`, `{"move":"e2e5"}`, `{"move":"e7e8x"}`)
+			out = append(out, rare(r, 40, `{"undo":true}`)...)
+			out = append(out, rare(r, 400, `{"resign":true}`)...)
+			return append(out, rare(r, 300, `{"draw":true}`)...)
+		}}
+
+	// Plakoto (pack G17): the tablet's dice only; a step is [from, to], 0 off the board.
+	pko, pkt := []string{`{"mode":"two"}`}, []string{
+		`{"mode":"tablet","side":"w","level":1}`, `{"mode":"tablet","side":"b","level":1}`,
+		`{"mode":"tablet","side":"w","level":3}`, `{"mode":"tablet","side":"random","level":3}`}
+	d["plakoto"] = driver{opts: pko, tablet: pkt, keys: []string{"roll", "move", "undo", "resign"}, max: 2500, over: overField,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			out := []string{`{"roll":true}`, fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(27)-1, r.IntN(27)-1), `{"move":[1]}`}
+			for _, m := range arr(v, "moves") {
+				out = append(out, js(map[string]any{"move": m}))
+			}
+			out = append(out, rare(r, 30, `{"undo":true}`)...)
+			return append(out, rare(r, 500, `{"resign":true}`)...)
 		}}
 
 	lo := []string{fmt.Sprintf(`{"players":%s,"dice":"real"}`, seats(4, 0)),
@@ -523,7 +575,13 @@ func drivers() map[string]driver {
 					fmt.Sprintf(`{"lift":%d}`, r.IntN(6)), fmt.Sprintf(`{"turn":%d}`, r.IntN(6)))
 				out = append(out, rare(r, 10, `{"clear":true}`)...)
 			case "play":
+				// A few cells at random, and always the first one not shot yet: late in a game few are left.
+				first := -1
 				for i, x := range arr(v, "theirs") {
+					if num(x) == 0 && first < 0 {
+						first = i
+						out = append(out, fmt.Sprintf(`{"shot":%d}`, i))
+					}
 					if num(x) == 0 && r.IntN(4) == 0 {
 						out = append(out, fmt.Sprintf(`{"shot":%d}`, i))
 					}
@@ -608,6 +666,29 @@ func drivers() map[string]driver {
 			return append(out, rare(r, 30, `{"undo":true}`)...)
 		}}
 
+	tfo, tft := boardOpts(3, `"size":7`)
+	d["tafl"] = driver{transient: []string{"hint"}, opts: append(tfo, `{"mode":"two","size":9}`), tablet: tft, keys: []string{"move", "undo", "hint"}, max: 900, over: overField,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			n := num(v["size"])
+			out := []string{fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(n*n+2)-1, r.IntN(n*n+2)-1)}
+			for _, m := range arr(v, "moves") {
+				out = append(out, fmt.Sprintf(`{"move":%s}`, js(m)))
+			}
+			out = append(out, rare(r, 20, `{"hint":true}`)...)
+			return append(out, rare(r, 30, `{"undo":true}`)...)
+		}}
+
+	xqo, xqt := boardOpts(3)
+	d["xiangqi"] = driver{transient: []string{"hint"}, opts: xqo, tablet: xqt, keys: []string{"move", "undo", "hint"}, max: 1500, over: overField,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			out := []string{fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(92)-1, r.IntN(92)-1)}
+			for _, m := range arr(v, "moves") {
+				out = append(out, fmt.Sprintf(`{"move":%s}`, js(m)))
+			}
+			out = append(out, rare(r, 20, `{"hint":true}`)...)
+			return append(out, rare(r, 30, `{"undo":true}`)...)
+		}}
+
 	hco, hct := boardOpts(4, `"size":7`)
 	d["honeycomb"] = driver{transient: []string{"hint"}, opts: append(hco, `{"mode":"two","size":9}`), tablet: hct, keys: []string{"play", "swap", "undo", "hint"}, max: 300, over: overField,
 		cands: func(v view, r *rand.Rand, step int) []string {
@@ -640,8 +721,10 @@ func drivers() map[string]driver {
 	islesAndCup(d)
 	riverDelta(d)
 	raidDriver(d)
+	hallstogetherDriver(d)
 	crossTiles(d)
 	puzzleShelf(d)
+	wordGames(d)
 	return d
 }
 
@@ -737,6 +820,16 @@ func cardGames(d map[string]driver, over func(view) bool) {
 					fmt.Sprintf(`{"turn":true,"card":%d,"side":0}`, c), fmt.Sprintf(`{"turn":true,"card":%d,"side":1}`, c))
 			}
 			return out
+		}}
+
+	// Seventeen and four (pack G16): one person against the dealer, no level. A stack may never run out: stop
+	// after max steps; 0 chips is an end until New stack.
+	d["seventeen"] = driver{opts: []string{`{}`},
+		keys: []string{"deal", "card", "stand", "double", "split", "again"}, max: 400, noEnd: true,
+		over: func(v view) bool { return v["phase"] == "broke" },
+		cands: func(v view, r *rand.Rand, step int) []string {
+			return []string{`{"deal":1}`, `{"deal":5}`, `{"deal":10}`, `{"deal":25}`, `{"deal":7}`, `{"card":true}`,
+				`{"stand":true}`, `{"stand":true}`, `{"double":true}`, `{"split":true}`, `{"again":true}`}
 		}}
 
 	// Harbour market: 2 to 4 seats at one tablet, short games (the long ones are the market's own balance test).
@@ -931,6 +1024,15 @@ func categoriesCands(v view, r *rand.Rand, step int) []string {
 			out = append(out, js(map[string]any{"box": r.IntN(5), "stroke": stroke(r, 1000, 200, r.IntN(3) == 0)}))
 		}
 		out = append(out, js(map[string]any{"box": r.IntN(7) - 1, "stroke": stroke(r, 1000, 200, false)}))
+		// One new line the game must take, in the box with the fewest pieces: at the start of a round every box is
+		// empty, and joined pieces, undos and a box out of range alone would leave the round standing (seed 2).
+		fewest := 0
+		for b := range 5 {
+			if len(arr(obj(arr(v, "mine")[b]), "strokes")) < len(arr(obj(arr(v, "mine")[fewest]), "strokes")) {
+				fewest = b
+			}
+		}
+		out = append(out, js(map[string]any{"box": fewest, "stroke": map[string]any{"c": 0, "w": 0, "p": []int{r.IntN(1000), r.IntN(200)}}}))
 		out = append(out, fmt.Sprintf(`{"box":%d,"undo":true}`, r.IntN(5)))
 		out = append(out, rare(r, 10, fmt.Sprintf(`{"box":%d,"clear":true}`, r.IntN(5)))...)
 		if r.IntN(1+max(0, 200-step)/4) == 0 {
@@ -1021,5 +1123,105 @@ func seatCands() map[string]func(v view, r *rand.Rand, step int) []string {
 	sc["dicesheets"] = dicesheetsCands
 	sc["racetrack"] = racetrackCands
 	sc["folded"] = foldedCands
+	sc["hallstogether"] = hallsSeatCands
 	return sc
+}
+
+// sproutsPlans: the hand's line of sprouts.Hand for each drawing (its dots and lines), kept while its pieces go.
+var sproutsPlans = struct {
+	sync.Mutex
+	m map[string][]string
+}{m: map[string][]string{}}
+
+// sproutsPlan: the pieces of a line that the judge takes on v's drawing (as the page sends them, at most
+// sprouts.MaxPiece points each), from up to five seeds; nil when none gives one.
+func sproutsPlan(v view) []string {
+	ints := func(a []any) []int {
+		out := make([]int, len(a))
+		for i, x := range a {
+			out[i] = num(x)
+		}
+		return out
+	}
+	var lines [][]int
+	for _, l := range arr(v, "lines") {
+		a, _ := l.([]any)
+		lines = append(lines, ints(a))
+	}
+	pts := ints(arr(v, "pts"))
+	key := js([]any{v["dots"], pts, lines}) // pts too: the same lines may hold their new dots elsewhere
+	sproutsPlans.Lock()
+	plan, ok := sproutsPlans.m[key]
+	sproutsPlans.Unlock()
+	if ok {
+		return plan
+	}
+	for seed := range uint64(5) {
+		if raw := sprouts.Hand(num(v["dots"]), pts, lines, seed); raw != nil {
+			for i := 0; i < len(raw); i += 2 * sprouts.MaxPiece {
+				plan = append(plan, js(map[string][]int{"pen": raw[i:min(len(raw), i+2*sprouts.MaxPiece)]}))
+			}
+			break
+		}
+	}
+	sproutsPlans.Lock()
+	if len(sproutsPlans.m) > 512 {
+		clear(sproutsPlans.m)
+	}
+	sproutsPlans.m[key] = plan
+	sproutsPlans.Unlock()
+	return plan
+}
+
+// sproutsCands: the next piece of a line the judge takes (the view counts the pieces sent), then the lift, then
+// the new dot on one of its spots; now and then a wild piece, an early lift, a dot off the line or an undo. When
+// sprouts.Hand finds no line for the drawing, wild pieces and an undo often (it changes the drawing), and the
+// call for a draw where the game offers it; after "A line fits", "Show me a line", and the answer to it. A call,
+// an answer or an ask out of place now and then.
+func sproutsCands(v view, r *rand.Rand, step int) []string {
+	out := []string{`{"pen":[]}`, `{"done":[-1,-1]}`}
+	for _, a := range []string{`{"draw":true}`, `{"agree":true}`, `{"fits":true}`, `{"show":true}`} {
+		out = append(out, rare(r, 50, a)...)
+	}
+	if v["over"] == true {
+		return append(out, `{"lift":true}`, `{"pen":[500,500]}`, `{"undo":true}`)
+	}
+	if pend := arr(v, "pend"); len(pend) > 0 {
+		for range 2 {
+			if sp := arr(v, "spots"); len(sp) > 0 {
+				k := num(sp[r.IntN(len(sp))])
+				out = append(out, fmt.Sprintf(`{"done":[%d,%d]}`, num(pend[2*k]), num(pend[2*k+1])))
+			}
+		}
+		out = append(out, rare(r, 40, `{"undo":true}`)...)
+		return append(out, `{"pen":[500,500]}`, `{"done":[0,0]}`)
+	}
+	plan, drawn := sproutsPlan(v), num(v["drawn"])
+	switch {
+	case drawn < len(plan):
+		out = append(out, plan[drawn])
+	case drawn > 0:
+		out = append(out, `{"lift":true}`)
+	}
+	wild, undo := 40, 60
+	if plan == nil {
+		wild, undo = 1, 4
+		switch {
+		case v["canCall"] == true:
+			out = append(out, `{"draw":true}`)
+		case v["show"] == true:
+			out = append(out, `{"agree":true}`)
+		case v["fits"] == true:
+			out = append(out, `{"show":true}`)
+		}
+	}
+	if r.IntN(wild) == 0 {
+		x, y := r.IntN(1000), r.IntN(1000)
+		out = append(out, fmt.Sprintf(`{"pen":[%d,%d,%d,%d]}`, x, y, r.IntN(1000), r.IntN(1000)))
+	}
+	out = append(out, rare(r, undo, `{"undo":true}`)...)
+	if drawn > 0 {
+		out = append(out, rare(r, 60, `{"lift":true}`)...)
+	}
+	return out
 }

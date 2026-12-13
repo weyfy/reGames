@@ -1,23 +1,34 @@
 import QtQuick
 import "../../shell"
+import "look.js" as Look
 
 // One tile of Deep halls, drawn from its four-letter code (see View in deephalls.go): ground, light, thing,
 // and the mark where a foe stood before. Every drawing has a black outline, so the shape alone names the thing
 // when colour is off. The canvas paints again only when its look (code, hero, colour, size) changes: one step
 // repaints a few tiles.
-//   ground: wall (dark grey), floor (white; light grey when only remembered), door (wood), open door (two posts),
+//   ground: wall (dark grey; Dark: bricks), floor (white; light grey when only remembered), door (wood), open door (two posts),
 //           stairs (steps going down), water (blue with waves), trap (spikes, violet with colour)
 //   foes:   mite, moth, lump, hound, beetle, eel, owl, keeper; rose with colour, the keeper red. Asleep: "z".
 //   hero:   soldier (crested helmet), scout (pointed hood), healer (a plus on the chest); blue with colour
 //   things: on a gold disc: draught (red flask), spark scroll (bolt), light scroll (sun), blade, shield,
 //           gold (coins), heart stone (a red heart gem). '&' draws a heart alone, for the health line.
 //   mark:   where a foe stood before your last action: yellow with colour, and a dashed ring
+// `dark` (the map in the Dark look, Settings): the ground takes its role from look.js; `around` holds the grounds
+// of the four neighbours (north, east, south, west; ' ' off the map), for the outline and the face of a wall and
+// the shadow a wall casts on the floor below it; `step` is the hero's light on the tile (the view's `lit`).
+// Light and shadow, still: a seen wall has a lighter top and a darker face, the floor below a wall a dark strip,
+// the hero, a foe and a thing stand on a small ground shadow (dungeonShade: two greys darker than the ground).
+// In the Light look none of these enters the look string, so the tile is drawn as in 0.7.9.
 Canvas {
     id: c
     property string code: "    "
     property string hero: "soldier"
     readonly property bool colour: Theme.on
+    property bool dark: false
+    property string around: "    "
+    property int step: 0
     readonly property string look: "[" + code + "] " + hero + (colour ? " colour " : " grey ") + width + "x" + height
+        + (dark ? " dark [" + around + "] " + step : "")
     onLookChanged: requestPaint()
     antialiasing: true
 
@@ -30,14 +41,51 @@ Canvas {
         const seenNow = light !== "r"
         // The ground fills the whole tile on whole pixels.
         let fill = ""
-        if (ground === "#") fill = seenNow ? Theme.grey3 : Theme.grey2
-        else if (ground === "~") fill = colour ? Theme.sky : Theme.paper
-        else if (ground !== " ") fill = seenNow ? Theme.paper : Theme.grey1
-        if (mark === "x") fill = Theme.lastFill
-        if (fill !== "") { g.fillStyle = fill; g.fillRect(0, 0, width, height) }
-        if (ground !== " " && ground !== "#") { // a thin frame on whole pixels, so known floor reads as tiles
-            g.lineWidth = 1; g.strokeStyle = seenNow ? Theme.grey1 : Theme.grey2
-            g.strokeRect(0.5, 0.5, width - 1, height - 1)
+        let lineInk = Theme.ink // a line drawn straight on the ground: waves, the stairs' arrow, the sleep sign
+        let ring = false        // a thing on dark ground gets a white ring
+        if (!dark) {
+            if (ground === "#") fill = seenNow ? Theme.grey3 : Theme.grey2
+            else if (ground === "~") fill = colour ? Theme.sky : Theme.paper
+            else if (ground !== " ") fill = seenNow ? Theme.paper : Theme.grey1
+            if (mark === "x") fill = Theme.lastFill
+            if (fill !== "") { g.fillStyle = fill; g.fillRect(0, 0, width, height) }
+            if (ground !== " " && ground !== "#") { // a thin frame on whole pixels, so known floor reads as tiles
+                g.lineWidth = 1; g.strokeStyle = seenNow ? Theme.grey1 : Theme.grey2
+                g.strokeRect(0.5, 0.5, width - 1, height - 1)
+            }
+        } else {
+            const role = Look.ground(code, colour, step)
+            fill = Theme[role]
+            g.fillStyle = fill; g.fillRect(0, 0, width, height)
+            if (Look.onDark(role)) { lineInk = Theme.dungeonOnDark; ring = true }
+            const w = Theme.line
+            const bricks = (joint) => { // joints of a brick course, two courses to a tile
+                g.fillStyle = joint
+                const h2 = Math.round(height / 2), w2 = Math.round(width / 2)
+                g.fillRect(0, 0, width, w); g.fillRect(0, h2, width, w)
+                g.fillRect(w2, 0, w, h2); g.fillRect(0, h2, w, height - h2)
+            }
+            if (role === "dungeonWallKept") { // dark stone: dark grey joints on black
+                bricks(Theme.dungeonJoint)
+            } else if (role === "dungeonWallTop") { // lit stone: ink joints; an ink outline where it meets a non-wall
+                bricks(Theme.ink)
+                if (around.charAt(2) !== "#") { // the face, below the top, toward the viewer
+                    const top = Math.round(height * 0.64)
+                    g.fillStyle = Theme.dungeonWallFace; g.fillRect(0, top, width, height - top)
+                    g.fillStyle = Theme.ink; g.fillRect(0, top - Math.floor(w / 2), width, w)
+                }
+                g.fillStyle = Theme.ink
+                if (around.charAt(0) !== "#") g.fillRect(0, 0, width, w)
+                if (around.charAt(1) !== "#") g.fillRect(width - w, 0, w, height)
+                if (around.charAt(2) !== "#") g.fillRect(0, height - w, width, w)
+                if (around.charAt(3) !== "#") g.fillRect(0, 0, w, height)
+            } else if (ground !== " ") { // a thin frame one grey darker, so known floor reads as tiles
+                g.lineWidth = 1; g.strokeStyle = Theme.dungeonDarker(fill)
+                g.strokeRect(0.5, 0.5, width - 1, height - 1)
+                if (around.charAt(0) === "#") { // the shadow of the wall above: a dark strip along it
+                    g.fillStyle = Theme.dungeonShade(fill); g.fillRect(0, 0, width, Math.round(height * 0.16))
+                }
+            }
         }
 
         g.save()
@@ -64,10 +112,12 @@ Canvas {
         } else if (ground === ">") { // stairs: steps going down to the right
             g.fillStyle = Theme.grey1
             poly([0.1, 0.9, 0.1, 0.22, 0.32, 0.22, 0.32, 0.44, 0.54, 0.44, 0.54, 0.66, 0.76, 0.66, 0.76, 0.9]); fs()
-            g.fillStyle = Theme.ink
+            g.fillStyle = lineInk; g.strokeStyle = lineInk
             poly([0.62, 0.12, 0.9, 0.12, 0.9, 0.4]); g.fill()
             g.beginPath(); g.moveTo(0.62, 0.4); g.lineTo(0.88, 0.14); g.stroke()
+            g.strokeStyle = Theme.ink
         } else if (ground === "~") { // water: two waves
+            g.strokeStyle = lineInk
             for (const y of [0.36, 0.66]) {
                 g.beginPath(); g.moveTo(0.1, y)
                 g.bezierCurveTo(0.22, y - 0.1, 0.32, y - 0.1, 0.4, y)
@@ -75,6 +125,7 @@ Canvas {
                 g.bezierCurveTo(0.74, y - 0.1, 0.84, y - 0.1, 0.9, y)
                 g.stroke()
             }
+            g.strokeStyle = Theme.ink
         } else if (ground === "^") { // a found trap: spikes from a plate
             g.fillStyle = colour ? Theme.violet : Theme.paper
             g.beginPath(); g.rect(0.12, 0.7, 0.76, 0.14); fs()
@@ -84,13 +135,18 @@ Canvas {
         }
         if (mark === "x" && thing === " ") { // where a foe stood: a dashed ring
             // Drawn as twelve short arcs: the canvas dash pattern does not scale with the tile.
+            g.save(); g.strokeStyle = lineInk // white on a square that is black in the Dark look
             for (let i = 0; i < 12; i++) {
                 const a = i * Math.PI / 6
                 g.beginPath(); g.arc(0.5, 0.5, 0.28, a, a + Math.PI / 10, false); g.stroke()
             }
+            g.restore()
         }
 
         // ---- things ----
+        if (dark && thing !== " " && thing !== "&") { // the ground shadow, a flat oval at the feet
+            g.fillStyle = Theme.dungeonShade(fill); ellipse(0.5, 0.91, 0.45, 0.08); g.fill()
+        }
         const foeFill = colour ? Theme.rose : Theme.paper
         const eyes = (x1, x2, y, r, shut) => {
             if (shut) {
@@ -101,7 +157,7 @@ Canvas {
             g.fillStyle = Theme.ink; circle(x1, y, r * 0.45); g.fill(); circle(x2, y, r * 0.45); g.fill()
         }
         const sleepSign = () => {
-            g.save(); g.lineWidth = Math.max(0.03, 2 / s)
+            g.save(); g.lineWidth = Math.max(0.03, 2 / s); g.strokeStyle = lineInk
             for (const [x, y, k] of [[0.72, 0.2, 0.12], [0.86, 0.06, 0.09]]) {
                 g.beginPath(); g.moveTo(x, y); g.lineTo(x + k, y); g.lineTo(x, y + k); g.lineTo(x + k, y + k); g.stroke()
             }
@@ -207,7 +263,11 @@ Canvas {
             }
         }
 
-        const disc = () => { g.fillStyle = colour ? Theme.yellow : Theme.paper; circle(0.5, 0.5, 0.44); fs() }
+        const halo = (x, y, r) => { // on dark ground: a white ring round the thing's outline
+            if (!ring) return
+            g.save(); g.strokeStyle = Theme.dungeonOnDark; g.lineWidth = 3 * g.lineWidth; circle(x, y, r); g.stroke(); g.restore()
+        }
+        const disc = () => { halo(0.5, 0.5, 0.44); g.fillStyle = colour ? Theme.yellow : Theme.paper; circle(0.5, 0.5, 0.44); fs() }
         const heart = (x, y, k, fillColour) => {
             g.fillStyle = fillColour
             g.beginPath(); g.moveTo(x, y + 0.36 * k)
@@ -253,6 +313,8 @@ Canvas {
             g.beginPath(); g.moveTo(0.5, 0.3); g.lineTo(0.5, 0.74); g.moveTo(0.34, 0.44); g.lineTo(0.66, 0.44); g.stroke()
             g.strokeStyle = Theme.ink
         } else if (thing === "$") { // gold: a pile of three coins
+            g.fillStyle = colour ? Theme.yellow : Theme.paper
+            for (const [x, y] of [[0.36, 0.64], [0.64, 0.64], [0.5, 0.4]]) halo(x, y, 0.18)
             g.fillStyle = colour ? Theme.yellow : Theme.paper
             for (const [x, y] of [[0.36, 0.64], [0.64, 0.64], [0.5, 0.4]]) {
                 ellipse(x, y, 0.18, 0.18); fs()

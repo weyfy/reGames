@@ -433,3 +433,49 @@ func TestCategoryLists(t *testing.T) {
 		}
 	}
 }
+
+// The long play test stopped at the start of round 2 against the tablet (level 3, five rounds, seed 2): every
+// box empty, and the random player had offered only joined pieces, an undo and a box that does not exist. The
+// game was not at fault: a new line in any box and Stop are taken there, also after a save and a load. This
+// walks into that state and checks every way on, and the same once the tablet has called stop and no line
+// is left.
+func TestRoundStartLeadsOn(t *testing.T) {
+	g := newG(t, `{"mode":"tablet","level":3,"rounds":5}`, 2)
+	act(t, g, 0, stroke(0, 1, 0, false))
+	act(t, g, 0, `{"stop":true}`)
+	act(t, g, 0, `{"done":true}`)
+	act(t, g, 0, `{"next":true}`)
+	if v, _ := viewOf(t, g, 0); v.Phase != phWrite || v.Round != 2 || v.Stopped != "" {
+		t.Fatalf("want round 2 writing, got %+v", v)
+	}
+	// What the random player tried there is refused, and rightly so.
+	for b := range Boxes {
+		refuse(t, g, 0, stroke(0, b, 0, true))
+		refuse(t, g, 0, fmt.Sprintf(`{"box":%d,"undo":true}`, b))
+	}
+	refuse(t, g, 0, fmt.Sprintf(`{"box":%d,"stroke":{"c":0,"w":0,"p":[1,1]}}`, Boxes))
+	// A person's way on: a new line in each box, or Stop.
+	for b := range Boxes {
+		x := saved(t, g)
+		act(t, x, 0, stroke(0, b, 0, false))
+		act(t, x, 0, stroke(0, b, 1, true))
+	}
+	x := saved(t, g)
+	act(t, x, 0, `{"stop":true}`)
+	if x.Phase != phMark {
+		t.Fatal(x.Phase)
+	}
+	// The tablet calls stop after its lines; when the grace is used up, Done (the same stop) still ends the writing.
+	for k := 0; g.Stopped < 0; k++ {
+		act(t, g, 0, stroke(0, k%Boxes, k, false))
+	}
+	for k := 0; g.Grace > 0; k++ {
+		act(t, g, 0, stroke(0, k%Boxes, k, false))
+	}
+	refuse(t, g, 0, stroke(0, 0, 0, false))
+	x = saved(t, g)
+	act(t, x, 0, `{"stop":true}`)
+	if x.Phase != phMark {
+		t.Fatal(x.Phase)
+	}
+}

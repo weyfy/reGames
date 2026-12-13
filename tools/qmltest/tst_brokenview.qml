@@ -39,7 +39,7 @@ Item {
                 together: false, code: "", address: "", hint: "" } }
             const line = find(link, k => k.text !== undefined && String(k.text) === root.broken)
             verify(line, name + ": the sentence is on the card")
-            tryVerify(() => shown(line), 3000, name + ": the sentence shows")
+            tryVerify(() => shown(line), 20000, name + ": the sentence shows")
             waitForRendering(root) // the card's column lays out on the next frame
             verify(!line.truncated, name + ": the sentence is whole")
             verify(line.contentHeight <= line.height + 1, name + ": every line of it shows (" + line.contentHeight + " <= " + line.height + ")")

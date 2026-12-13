@@ -79,7 +79,8 @@ Item {
                     font.bold: true; font.pixelSize: Math.round(Theme.title * lc.app.u)
                     text: lc.st === "waiting" ? "Waiting for the second player"
                         : lc.st === "away" ? (lc.together ? lc.lk.text : "The other player is away")
-                        : lc.st === "offline" ? "No game room" : lc.st === "ended" ? "The game ended" : "Game room"
+                        : lc.st === "offline" ? "No game room" : lc.st === "ended" ? "The game ended"
+                        : lc.lk && lc.lk.near ? "Play nearby" : "Game room"
                 }
                 Label {
                     width: parent.width; wrapMode: Text.Wrap

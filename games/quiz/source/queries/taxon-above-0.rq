@@ -1,0 +1,7 @@
+# The kingdoms, classes and orders above a batch of taxa, with their scientific names.
+SELECT ?t ?a ?ar ?aname WHERE {
+  VALUES ?t { wd:Q140 wd:Q160 wd:Q266 wd:Q430 wd:Q434 wd:Q500 wd:Q549 wd:Q726 wd:Q729 wd:Q745 wd:Q756 wd:Q764 wd:Q780 wd:Q787 wd:Q808 wd:Q1357 wd:Q1358 wd:Q1359 wd:Q1360 wd:Q1380 wd:Q1390 wd:Q1493 wd:Q2934 wd:Q3384 wd:Q3406 wd:Q4388 wd:Q4468 wd:Q4504 wd:Q4610 wd:Q4758 wd:Q4764 wd:Q5113 wd:Q5171 wd:Q5174 wd:Q5185 wd:Q5186 wd:Q5191 wd:Q5194 wd:Q6120 wd:Q6145 wd:Q6408 wd:Q6573 wd:Q7367 wd:Q7372 wd:Q7375 wd:Q7377 wd:Q7378 wd:Q7380 wd:Q7386 wd:Q7533 wd:Q7537 wd:Q7540 wd:Q7556 wd:Q7609 wd:Q8314 wd:Q8316 wd:Q8327 wd:Q8332 wd:Q9147 wd:Q9394 wd:Q9482 wd:Q9490 wd:Q10798 wd:Q10811 wd:Q10850 wd:Q10856 wd:Q10867 wd:Q10872 wd:Q10876 wd:Q10908 wd:Q10915 wd:Q10998 wd:Q11006 wd:Q11575 wd:Q11577 wd:Q11788 wd:Q12004 wd:Q12024 wd:Q12099 wd:Q12104 wd:Q12111 wd:Q13158 wd:Q13181 wd:Q13182 wd:Q13187 wd:Q13188 wd:Q13189 wd:Q13676 wd:Q13710 wd:Q14080 wd:Q14334 wd:Q14560 wd:Q14677 wd:Q14683 wd:Q14959 wd:Q15083 wd:Q15343 wd:Q15872 wd:Q15879 wd:Q16528 }
+  ?t wdt:P171+ ?a . hint:Prior hint:gearing "forward" .
+  ?a wdt:P105 ?ar . FILTER(?ar IN (wd:Q36732, wd:Q37517, wd:Q36602))
+  OPTIONAL { ?a wdt:P225 ?aname }
+}

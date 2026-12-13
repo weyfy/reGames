@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<!-- Word chain: three words of letter tiles, each beginning with the last letter of the one before. -->
+<g fill="#fff">
+<rect x="10" y="10" width="24" height="24" rx="6"/>
+<rect x="36" y="10" width="24" height="24" rx="6"/>
+<rect x="62" y="36" width="24" height="24" rx="6"/>
+<rect x="36" y="62" width="24" height="24" rx="6"/>
+<rect x="10" y="62" width="24" height="24" rx="6"/>
+</g>
+<g fill="#a1d87d">
+<rect x="62" y="10" width="24" height="24" rx="6"/>
+<rect x="62" y="62" width="24" height="24" rx="6"/>
+</g>
+<path stroke="#a0a0a0" d="M16 26H28M42 26H54M68 52H80M42 78H54M16 78H28"/>
+<path stroke-width="5" d="M68 17H80M74 17V28M80 68H68V80H80M68 74H77"/>
+</svg>

@@ -61,7 +61,7 @@ Item {
         function layout(side, lang, name) {
             const tag = side + " " + lang + " " + name
             fake.view = root.viewOf(lang, name)
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const v = fake.view
             if (v.cover) {
                 const show = root.button("Show " + fake.records.pair[v.turn] + "'s tiles")
@@ -120,7 +120,7 @@ Item {
             turn(false)
             fake.acts = []
             fake.view = root.viewOf("en", "start")
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const ts = root.tiles(), sq = root.squares()
             const i = fake.view.rack.findIndex(x => x >= 0)
             mouseClick(ts[i])
@@ -141,11 +141,11 @@ Item {
             turn(false)
             fake.acts = []
             fake.view = root.viewOf("en", "check")
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             verify(page.checkText.indexOf("Check: ") === 0, "the Check line: " + page.checkText)
             const lay = root.button("Lay")
             verify(lay.enabled, "Lay is on for a move that counts")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(lay)
             compare(JSON.stringify(root.lastAct()), JSON.stringify({ lay: true }))
             // The game refuses the Lay: the helper's notice shows on the Check line, marked bad, and not at the
@@ -172,7 +172,7 @@ Item {
             mouseClick(root.button("Clear"))
             compare(JSON.stringify(root.lastAct()), JSON.stringify({ clear: true }))
             fake.view = root.viewOf("en", "refused")
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             verify(page.checkText.indexOf("is not in the word list") > 0, "the refused word: " + page.checkText)
             verify(page.checkBad, "the refused line is marked bad")
         }
@@ -182,7 +182,7 @@ Item {
                 turn(land)
                 fake.acts = []
                 fake.view = root.viewOf(land ? "de" : "en", "blank")
-                wait(80)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const ts = root.tiles(), sq = root.squares()
                 const b = fake.view.rack.indexOf(-1)
                 verify(b >= 0, "a blank on the rack")
@@ -192,7 +192,7 @@ Item {
                 compare(fake.acts.length, 0, "the blank waits for its letter")
                 compare(page.blankSq, free, "the letter panel waits for the square")
                 compare(page.checkText, "Choose the blank's letter.", "the line under the board names the choice")
-                wait(100)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const letters = root.all(page, o => o.strong !== undefined && o.text.length === 1 && o.text !== o.text.toLowerCase(), [])
                 compare(letters.length, fake.view.letters.length, "a button for each letter")
                 for (const l of letters) {
@@ -211,17 +211,17 @@ Item {
             turn(false)
             fake.acts = []
             fake.view = root.viewOf("en", "start")
-            wait(150)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.button("Swap or pass"))
             verify(page.swapping, "Swap or pass starts the swap")
             const ts = root.tiles()
             mouseClick(ts[1]); mouseClick(ts[5])
             verify(ts[1].chosen && ts[5].chosen, "both tiles marked")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.button("Swap"))
             compare(JSON.stringify(root.lastAct()), JSON.stringify({ swap: [1, 5] }))
             mouseClick(root.button("Swap or pass"))
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.button("Pass"))
             compare(JSON.stringify(root.lastAct()), JSON.stringify({ pass: true }))
             // The swap's question keeps a margin from its buttons: on its side above them, upright beside them.
@@ -229,11 +229,11 @@ Item {
                 turn(land)
                 for (const lang of ["de", "en"]) {
                     fake.view = root.viewOf(lang, "start")
-                    wait(100)
+                    wait(0); waitForPolish(root.Window.window, 20000)
                     mouseClick(root.button("Swap or pass"))
                     const rack = root.tiles()
                     mouseClick(rack[0]); mouseClick(rack[3])
-                    wait(100)
+                    wait(0); waitForPolish(root.Window.window, 20000)
                     const side = land ? "side" : "upright", tag = side + " " + lang + " swap"
                     const q = root.find(page, o => o.text === "Swap 2 tiles?" && o.wrapMode === Text.Wrap)
                     verify(q, tag + ": the question shows")
@@ -255,7 +255,7 @@ Item {
             turn(false)
             fake.acts = []
             fake.view = root.viewOf("en", "cover")
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             compare(root.tiles().length, 0, "the rack is hidden")
             const show = root.find(page, o => o.strong !== undefined && /^Show .+'s tiles$/.test(o.text))
             verify(show, "the cover's button")
@@ -268,10 +268,13 @@ Item {
             for (const lang of ["de", "en"]) {
                 for (const name of ["over", "idle"]) {
                     fake.view = root.viewOf(lang, "start") // a running game: the card forgets the last end
-                    wait(80)
+                    wait(0); waitForPolish(root.Window.window, 20000)
                     const v = root.viewOf(lang, name)
                     fake.view = v
-                    wait(900) // the card waits a moment for the helper's reading of the end
+                    // the card waits a moment for the helper's reading of the end (shell/EndCard.qml); 20 s is a guard
+                    tryVerify(() => all(page, o => o.winWord !== undefined && o.looked !== undefined, []).length > 0, 20000,
+                        lang + " " + name + ": the end card comes")
+                    waitForPolish(root.Window.window, 20000) // and its box is laid out (no item waits for its layout)
                     const want = { out: "The bag and a rack are empty.", last: "The last turns are played.",
                                    idle: v.rules.passes + " turns in a row went by without a tile." }[v.ended]
                     verify(want, lang + " " + name + ": ended is " + v.ended)
@@ -301,7 +304,7 @@ Item {
                         for (const name of root.scenes) {
                             const tag = (colour ? "colour " : "no colour ") + side + " " + lang + " " + name
                             fake.view = root.viewOf(lang, name)
-                            wait(60)
+                            wait(0); waitForPolish(root.Window.window, 20000)
                             if (fake.view.cover) continue
                             for (const s of root.squares()) {
                                 if (s.mine) continue
@@ -347,7 +350,7 @@ Item {
             const v = root.viewOf("en", "start")
             v.myTurn = false; v.turn = 1
             fake.view = v
-            wait(80)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.tiles()[0]); mouseClick(root.squares()[84])
             compare(fake.acts.length, 0, "nothing sent out of turn")
         }

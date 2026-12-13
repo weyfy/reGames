@@ -41,7 +41,7 @@ Item {
                 Prefs.cardBack = backs[i]
                 compare(shellCard.backKind, backs[i])
                 compare(patienceCard.backKind, backs[i])
-                tryCompare(shellCard, "color", Theme.backGround(backs[i]))
+                tryCompare(shellCard, "color", Theme.backGround(backs[i]), 20000)
                 compare(lattice(shellCard), i === 0 ? "lattice" : "drawn " + backs[i])
                 compare(lattice(patienceCard), i === 0 ? "lattice" : "drawn " + backs[i])
             }

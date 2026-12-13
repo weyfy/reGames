@@ -298,16 +298,19 @@ func (g *state) roll(n int) int {
 
 // visible marks the tiles the hero sees now: within the sight, along a straight line that no wall or closed
 // door breaks.
-func (g *state) visible() []bool {
+func (g *state) visible() []bool { return Sight(g.Map, g.me(), g.sight()) }
+
+// Sight marks the tiles seen from p on the map m (W*H tiles) with a sight of r: within the circle
+// dx²+dy² ≤ r²+r, along a straight line that no wall or closed door breaks.
+func Sight(m string, p Pos, r int) []bool {
 	v := make([]bool, W*H)
-	me, r := g.me(), g.sight()
-	for y := max(0, me.Y-r); y <= min(H-1, me.Y+r); y++ {
-		for x := max(0, me.X-r); x <= min(W-1, me.X+r); x++ {
-			dx, dy := x-me.X, y-me.Y
+	for y := max(0, p.Y-r); y <= min(H-1, p.Y+r); y++ {
+		for x := max(0, p.X-r); x <= min(W-1, p.X+r); x++ {
+			dx, dy := x-p.X, y-p.Y
 			if dx*dx+dy*dy > r*r+r {
 				continue
 			}
-			if g.line(me, pos{x, y}) || g.line(pos{x, y}, me) {
+			if line(m, p, pos{x, y}) || line(m, pos{x, y}, p) {
 				v[pos{x, y}.i()] = true
 			}
 		}
@@ -316,13 +319,13 @@ func (g *state) visible() []bool {
 }
 
 // line: the tiles between a and b (not the ends) let the sight through.
-func (g *state) line(a, b pos) bool {
+func line(m string, a, b pos) bool {
 	dx, dy := abs(b.X-a.X), -abs(b.Y-a.Y)
 	sx, sy := sign(b.X-a.X), sign(b.Y-a.Y)
 	e := dx + dy
 	p := a
 	for p != b {
-		if p != a && !clear(g.Map[p.i()]) {
+		if p != a && !clear(m[p.i()]) {
 			return false
 		}
 		e2 := 2 * e
@@ -514,15 +517,27 @@ func (g *state) mapBytes() []byte { return []byte(g.Map) }
 
 // path is the shortest known way to p over remembered tiles, round known traps and seen foes if it can.
 func (g *state) path(p pos, v []bool) []pos {
+	var block []pos
+	for _, f := range g.Foes {
+		if q := (pos{f.X, f.Y}); v[q.i()] {
+			block = append(block, q)
+		}
+	}
+	return Path(g.Map, g.Seen, g.me(), p, block)
+}
+
+// Path is the shortest known way from a to b over the remembered tiles (seen: W*H of 0 or 1), round known
+// traps if it can, never over a tile of block but b. It holds the tiles after a, up to b; nil: no way known.
+func Path(m, seen string, a, b Pos, block []Pos) []Pos {
 	for _, careful := range []bool{true, false} {
-		t := []byte(g.Map)
+		t := []byte(m)
 		for i := range t {
-			if g.Seen[i] != '1' || careful && t[i] == tFoundTrap && at(i) != p {
+			if seen[i] != '1' || careful && t[i] == tFoundTrap && at(i) != b {
 				t[i] = tWall
 			}
 		}
-		for _, f := range g.Foes {
-			if q := (pos{f.X, f.Y}); v[q.i()] && q != p {
+		for _, q := range block {
+			if q != b {
 				t[q.i()] = tWall
 			}
 		}
@@ -530,10 +545,9 @@ func (g *state) path(p pos, v []bool) []pos {
 		for i := range prev {
 			prev[i] = -1
 		}
-		start := g.me()
-		prev[start.i()] = start.i()
-		q := []pos{start}
-		for len(q) > 0 && prev[p.i()] < 0 {
+		prev[a.i()] = a.i()
+		q := []pos{a}
+		for len(q) > 0 && prev[b.i()] < 0 {
 			c := q[0]
 			q = q[1:]
 			for _, n := range around(c) {
@@ -543,11 +557,11 @@ func (g *state) path(p pos, v []bool) []pos {
 				}
 			}
 		}
-		if prev[p.i()] < 0 {
+		if prev[b.i()] < 0 {
 			continue
 		}
 		var way []pos
-		for c := p; c != start; c = at(prev[c.i()]) {
+		for c := b; c != a; c = at(prev[c.i()]) {
 			way = append([]pos{c}, way...)
 		}
 		return way
@@ -603,7 +617,7 @@ func (g *state) step(p pos) {
 	switch g.Map[p.i()] {
 	case tTrap, tFoundTrap:
 		g.setTile(p, tFoundTrap)
-		harm := 1 + (g.Depth+1)/2
+		harm := TrapHarm(g.Depth)
 		g.HP -= harm
 		g.say("Spikes spring from the floor: −" + strconv.Itoa(harm) + ".")
 		if g.HP <= 0 {
@@ -651,7 +665,11 @@ func (g *state) pickUp(k int) {
 
 // hits rolls one die for a strike: 1 misses, 6 hits hard, else the die and the might must beat the guard.
 func (g *state) hits(might, guard int) (hit, hard bool) {
-	d := g.roll(6)
+	return Hits(g.roll(6), might, guard)
+}
+
+// Hits reads the die d of a strike: 1 misses, 6 hits hard, else the die and the might must beat the guard.
+func Hits(d, might, guard int) (hit, hard bool) {
 	switch d {
 	case 1:
 		return false, false
@@ -736,7 +754,7 @@ func (g *state) rest() error {
 			return nil
 		}
 	}
-	g.say("You rest for " + strconv.Itoa(g.Turn-start) + " turns.")
+	g.say("You rest for " + plural(g.Turn-start, "turn", "turns") + ".")
 	return nil
 }
 
@@ -942,15 +960,13 @@ func load(data []byte) (kit.Game, error) {
 
 func (g *state) check() error {
 	bad := func(what string) error { return kit.Errorf("bad save: %s", what) }
-	if g.Seed < 1 || g.Seed > maxSeed || g.Diff < 0 || g.Diff > 2 || g.Depth < 1 || g.Depth > Depths {
-		return bad("dungeon")
+	if err := CheckParts(Parts{Seed: g.Seed, Diff: g.Diff, Depth: g.Depth, Turn: g.Turn, LevelTurn: g.LevelTurn,
+		Rolls: g.Rolls, Map: g.Map, Seen: g.Seen, Items: g.Items, Foes: g.Foes}, maxTurns, maxFoes+4, foeMax); err != nil {
+		return err
 	}
 	h, ok := heroOf(g.Hero)
 	if !ok {
 		return bad("hero")
-	}
-	if g.Turn < 0 || g.Turn > maxTurns || g.LevelTurn < 0 || g.LevelTurn > g.Turn || g.Rolls < 0 || g.Rolls > 1<<30 {
-		return bad("turns")
 	}
 	if g.MaxHP < 1 || g.MaxHP > 99 || g.HP < 0 || g.HP > g.MaxHP || g.Might < 0 || g.Might > 9 ||
 		g.Guard < 0 || g.Guard > 12 || g.Harm < 1 || g.Harm > 9 || g.Mend < 0 || g.Mend >= max(h.Mend, 1) ||
@@ -960,41 +976,15 @@ func (g *state) check() error {
 	if g.Over != "" && g.Over != "win" && g.Over != "loss" || g.Over == "" && (g.HP == 0 || g.Cause != "") || len(g.Cause) > 60 {
 		return bad("end")
 	}
-	if len(g.Map) != W*H || len(g.Seen) != W*H {
-		return bad("map size")
-	}
-	for i := 0; i < W*H; i++ {
-		c := g.Map[i]
-		if !strings.ContainsRune("#.+'>~T^", rune(c)) {
-			return bad("tile")
-		}
-		p := at(i)
-		if (p.X == 0 || p.Y == 0 || p.X == W-1 || p.Y == H-1) && c != tWall {
-			return bad("edge")
-		}
-		if g.Seen[i] != '0' && g.Seen[i] != '1' {
-			return bad("seen")
-		}
-	}
 	me := g.me()
 	if !me.in() || !walkable(g.Map[me.i()]) || g.Map[me.i()] == tDoor {
 		return bad("hero place")
 	}
-	if len(g.Items) > maxItems || len(g.Foes) > maxFoes+4 || len(g.Pack) > packMax || len(g.Log) > maxLog || len(g.Hall) > maxHall {
+	if len(g.Pack) > packMax || len(g.Log) > maxLog || len(g.Hall) > maxHall {
 		return bad("lists")
 	}
-	stand := func(p pos) bool { return p.in() && walkable(g.Map[p.i()]) && g.Map[p.i()] != tDoor }
-	for k, it := range g.Items {
-		if _, ok := itemNames[it.Kind]; !ok || !stand(pos{it.X, it.Y}) || g.itemAt(pos{it.X, it.Y}) != k {
-			return bad("thing")
-		}
-	}
-	for k, f := range g.Foes {
-		p := pos{f.X, f.Y}
-		if f.Kind < 0 || f.Kind >= len(foeKinds) || !stand(p) || p == me || g.foeAt(p) != k ||
-			f.HP < 1 || f.HP > foeMax(f.Kind, g.Diff) || !(f.FX == -1 && f.FY == -1 || (pos{f.FX, f.FY}).in()) {
-			return bad("foe")
-		}
+	if g.foeAt(me) >= 0 {
+		return bad("foe")
 	}
 	for _, p := range g.Pack {
 		if !packKind(p) {
@@ -1018,7 +1008,80 @@ func (g *state) check() error {
 			return bad("hall")
 		}
 	}
-	if g.Items == nil || g.Foes == nil || g.Pack == nil || g.Hall == nil {
+	if g.Pack == nil || g.Hall == nil {
+		return bad("missing list")
+	}
+	return nil
+}
+
+// Parts is what a save of the game alone and of the game of two share: the dungeon, the clock and the level.
+type Parts struct {
+	Seed, Diff, Depth, Turn, LevelTurn, Rolls int
+	Map, Seen                                 string
+	Items                                     []Item
+	Foes                                      []Foe
+}
+
+// CheckParts checks the shared parts of a save: the dungeon, the clock up to maxTurns, the map and the seen
+// map, the things, and at most foeBound foes, each at most foeMax(kind, diff) health. A foe on a hero is the
+// caller's to check.
+func CheckParts(g Parts, maxTurns, foeBound int, foeMax func(kind, diff int) int) error {
+	bad := func(what string) error { return kit.Errorf("bad save: %s", what) }
+	if g.Seed < 1 || g.Seed > maxSeed || g.Diff < 0 || g.Diff > 2 || g.Depth < 1 || g.Depth > Depths {
+		return bad("dungeon")
+	}
+	if g.Turn < 0 || g.Turn > maxTurns || g.LevelTurn < 0 || g.LevelTurn > g.Turn || g.Rolls < 0 || g.Rolls > 1<<30 {
+		return bad("turns")
+	}
+	if len(g.Map) != W*H || len(g.Seen) != W*H {
+		return bad("map size")
+	}
+	for i := 0; i < W*H; i++ {
+		c := g.Map[i]
+		if !strings.ContainsRune(Tiles, rune(c)) {
+			return bad("tile")
+		}
+		p := at(i)
+		if (p.X == 0 || p.Y == 0 || p.X == W-1 || p.Y == H-1) && c != tWall {
+			return bad("edge")
+		}
+		if g.Seen[i] != '0' && g.Seen[i] != '1' {
+			return bad("seen")
+		}
+	}
+	if len(g.Items) > maxItems || len(g.Foes) > foeBound {
+		return bad("lists")
+	}
+	stand := func(p pos) bool { return p.in() && walkable(g.Map[p.i()]) && g.Map[p.i()] != tDoor }
+	itemAt := func(p pos) int {
+		for k, it := range g.Items {
+			if it.X == p.X && it.Y == p.Y {
+				return k
+			}
+		}
+		return -1
+	}
+	foeAt := func(p pos) int {
+		for k, f := range g.Foes {
+			if f.X == p.X && f.Y == p.Y {
+				return k
+			}
+		}
+		return -1
+	}
+	for k, it := range g.Items {
+		if _, ok := itemNames[it.Kind]; !ok || !stand(pos{it.X, it.Y}) || itemAt(pos{it.X, it.Y}) != k {
+			return bad("thing")
+		}
+	}
+	for k, f := range g.Foes {
+		p := pos{f.X, f.Y}
+		if f.Kind < 0 || f.Kind >= len(foeKinds) || !stand(p) || foeAt(p) != k ||
+			f.HP < 1 || f.HP > foeMax(f.Kind, g.Diff) || !(f.FX == -1 && f.FY == -1 || (pos{f.FX, f.FY}).in()) {
+			return bad("foe")
+		}
+	}
+	if g.Items == nil || g.Foes == nil {
 		return bad("missing list")
 	}
 	return nil
@@ -1033,6 +1096,9 @@ func (g *state) check() error {
 //	2 thing:  ' ' none, '@' the hero, 'a'.. a sleeping foe by kind, 'A'.. an awake one (seen now only), or a thing: '!' draught,
 //	          '?' spark scroll, '=' light scroll, '/' blade, ']' shield, '$' gold, '*' heart stone
 //	3 mark:   'x' a foe in sight stood here before the last action, else ' '
+//
+// Lit: one digit per tile, the hero's light for the Dark look (drawing only, no rule reads it): '0' on a tile
+// not seen now, else its distance step from lightStep. The light scroll's tiles are remembered, so they stay '0'.
 var itemCode = map[string]byte{"potion": '!', "spark": '?', "light": '=', "blade": '/', "shield": ']', "gold": '$', "stone": '*'}
 
 type foeView struct {
@@ -1077,6 +1143,7 @@ type view struct {
 	X        int        `json:"x"`
 	Y        int        `json:"y"`
 	Cells    []string   `json:"cells"`
+	Lit      string     `json:"lit"`
 	Foes     []foeView  `json:"foes"`
 	Pack     []packView `json:"pack"`
 	PackN    int        `json:"packN"`
@@ -1096,6 +1163,20 @@ type heroView struct {
 	About string `json:"about"`
 }
 
+// lightStep is the step of the hero's light on a tile seen now at (dx, dy) from the hero, in a sight of radius
+// r (the circle of visible: dx²+dy² ≤ r²+r): 1 next to the hero, 2 the middle, 3 the edge of the sight. A wider
+// sight gives a wider light: the steps are shares of the circle's area (1/8, 2/5, the rest).
+func lightStep(dx, dy, r int) byte {
+	d2, l := dx*dx+dy*dy, r*r+r
+	switch {
+	case 8*d2 <= l:
+		return 1
+	case 5*d2 <= 2*l:
+		return 2
+	}
+	return 3
+}
+
 func (g *state) View() any {
 	v := g.visible()
 	h := g.hero()
@@ -1104,7 +1185,7 @@ func (g *state) View() any {
 		Harm: g.Harm, Gold: g.Gold, Kills: g.Kills, W: W, H: H, X: g.X, Y: g.Y, Foes: []foeView{},
 		Pack: []packView{}, PackN: len(g.Pack), OnStairs: g.Map[g.me().i()] == tStairs, Log: append([]string{}, g.Log...),
 		Over: g.Over, Hall: g.Hall}
-	cells := make([][]byte, W*H)
+	cells, lit := make([][]byte, W*H), []byte(strings.Repeat("0", W*H))
 	for i := range cells {
 		c := []byte("    ")
 		if g.Seen[i] == '1' {
@@ -1115,6 +1196,8 @@ func (g *state) View() any {
 			c[1] = 'r'
 			if v[i] {
 				c[1] = 'v'
+				p := at(i)
+				lit[i] = '0' + lightStep(p.X-g.X, p.Y-g.Y, g.sight())
 			}
 		}
 		cells[i] = c
@@ -1143,6 +1226,7 @@ func (g *state) View() any {
 		out.Foes = append(out.Foes, fv)
 	}
 	cells[g.me().i()][2] = '@'
+	out.Lit = string(lit)
 	out.Cells = make([]string, W*H)
 	for i, c := range cells {
 		out.Cells[i] = string(c)
@@ -1167,14 +1251,22 @@ func (g *state) View() any {
 	tail := " Dungeon " + strconv.Itoa(g.Seed) + ", " + diffNames[g.Diff] + "."
 	switch g.Over {
 	case "win":
-		out.Story = "You lifted the heart stone on depth " + strconv.Itoa(Depths) + " after " + strconv.Itoa(g.Turn) +
-			" turns. You slew " + strconv.Itoa(g.Kills) + " foes and found " + strconv.Itoa(g.Gold) + " gold." + tail
+		out.Story = "You lifted the heart stone on depth " + strconv.Itoa(Depths) + " after " + plural(g.Turn, "turn", "turns") +
+			". You slew " + plural(g.Kills, "foe", "foes") + " and found " + strconv.Itoa(g.Gold) + " gold." + tail
 		out.Status = "You won." + tail
 	case "loss":
 		out.Story = "Your " + strings.ToLower(h.Name) + " fell on depth " + strconv.Itoa(g.Depth) + " of " + strconv.Itoa(Depths) +
-			" after " + strconv.Itoa(g.Turn) + " turns. Cause: " + g.Cause + ". You slew " + strconv.Itoa(g.Kills) +
-			" foes and found " + strconv.Itoa(g.Gold) + " gold." + tail
+			" after " + plural(g.Turn, "turn", "turns") + ". Cause: " + g.Cause + ". You slew " + plural(g.Kills, "foe", "foes") +
+			" and found " + strconv.Itoa(g.Gold) + " gold." + tail
 		out.Status = "The run is over." + tail
 	}
 	return out
+}
+
+// plural says n things: "1 foe", "0 foes", "3 foes".
+func plural(n int, one, more string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + more
 }

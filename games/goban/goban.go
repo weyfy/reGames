@@ -120,7 +120,7 @@ func load(data []byte) (kit.Game, error) {
 	if err := kit.Decode(data, g); err != nil {
 		return nil, err
 	}
-	if (g.Size != 9 && g.Size != 13) || len(g.Moves) > 4*g.Size*g.Size || (g.Phase != "play" && g.Phase != "count" && g.Phase != "over") ||
+	if (g.Size != 9 && g.Size != 13) || len(g.Moves) > g.maxMoves()+2 || (g.Phase != "play" && g.Phase != "count" && g.Phase != "over") ||
 		g.Resigned < 0 || g.Resigned > 2 || len(g.Dead) > g.Size*g.Size {
 		return nil, kit.Errorf("bad file")
 	}
@@ -289,6 +289,14 @@ func (g *state) play(m int) error {
 	return nil
 }
 
+// maxMoves: the most moves a game of this build makes. A new stone needs room for two passes after it, so a long
+// game (many captures) can still be counted and saved. A save of an older build may hold this many moves and end
+// on a stone; its two passes come on top, so load takes two more.
+func (g *state) maxMoves() int { return 4 * g.Size * g.Size }
+
+// longEnough: no new stone; only passes, then the count.
+func (g *state) longEnough() bool { return len(g.Moves) >= g.maxMoves()-2 }
+
 func (g *state) twoPasses() bool {
 	n := len(g.Moves)
 	return n >= 2 && g.Moves[n-1] == pass && g.Moves[n-2] == pass
@@ -419,6 +427,12 @@ func (g *state) Act(raw json.RawMessage) error {
 	case a.Pass:
 		g.passTurn(nil)
 	case a.Play != nil:
+		if *a.Play == pass { // a pass is its own action: it starts the count after the second one
+			return kit.Errorf("not a point of the board")
+		}
+		if g.longEnough() {
+			return kit.Errorf("the game is long enough: pass to count")
+		}
 		return g.play(*a.Play)
 	default:
 		return kit.Errorf("unknown action")

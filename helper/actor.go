@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"io"
 	"math/rand/v2"
+	"net"
 	"os"
 	"os/signal"
 	"regexp"
@@ -36,6 +37,7 @@ import (
 	"gamespaper/kit/cards"
 	"gamespaper/kit/table"
 	"gamespaper/link"
+	"gamespaper/link/nearby"
 )
 
 const (
@@ -65,6 +67,8 @@ type actorOpts struct {
 	stdout   io.Writer
 	stderr   io.Writer
 	stop     <-chan struct{} // closed: stop clean, as on a signal
+	nearby   bool            // host and guest: play nearby over the radio with the code of --code (nearby.go)
+	radio    nearby.Radio    // tests: the stand-in radio (nil: the tablet's)
 }
 
 // actorPlans: the plans, for the usage texts.
@@ -92,6 +96,7 @@ func actorMain(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.StringVar(&o.name, "name", "", "the base of the lobby name (the name in room.json if empty); -actor is added")
 	fs.StringVar(&o.code, "code", "", "code plan: play at the table with this code; - reads lines \"code <game> <code>\" from stdin")
 	fs.StringVar(&o.with, "with", "", "the asking actor: the other actor's lobby name")
+	fs.BoolVar(&o.nearby, "nearby", false, "two devices: play nearby over the radio instead of a game room, with the code of --code")
 	calm := fs.Bool("calm", false, "two devices: skip the unhappy paths (both sides must agree)")
 	seed := fs.Uint64("seed", 0, "the random seed of the moves (0: from the clock)")
 	fs.BoolVar(&o.realPace, "real-pace", false, "solo: the tablet players wait as on the screen (2.5 s a move at the table games)")
@@ -103,6 +108,10 @@ func actorMain(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "solo", "host", "guest", "code":
 	default:
 		fmt.Fprintln(stderr, usage)
+		return actorUsage
+	}
+	if o.nearby && (o.plan != "host" && o.plan != "guest" || !nearby.ValidCode(o.code)) {
+		fmt.Fprintln(stderr, "games: --nearby is for the two plans of two devices, with --code and six digits")
 		return actorUsage
 	}
 	if *minutes <= 0 || *minutes > 24*60 {
@@ -154,6 +163,10 @@ type actor struct {
 	hall    link.HallView
 	hallN   int
 	opens   []string // outOpenUp: pages to open
+	near    nearbyView
+	nearN   int
+	acts    []time.Duration // nearby: each own move there and back (act)
+	largest atomic.Int64    // nearby: the largest reply that came over the radio, in bytes
 	notices []string
 	list    []listItem
 	secrets map[string]bool // table codes seen: never in the report
@@ -204,6 +217,13 @@ func runActor(o actorOpts) int {
 		defer func() { table.Pause, cards.Pause = tp, cp }()
 	}
 	a.s = newServer(o.defs, dir, a.take)
+	if o.nearby {
+		if o.radio != nil {
+			a.s.radio = o.radio
+		}
+		a.s.nearCode = o.code
+		a.s.nearWrap = func(c net.Conn) net.Conn { return &countConn{Conn: c, max: &a.largest} }
+	}
 	// One seed repeats a run: the actor's moves and every deal, puzzle and throw of the helper come from it.
 	a.s.seed, a.s.fixed = o.seed, true
 	a.s.loadRoom()
@@ -246,6 +266,14 @@ func runActor(o actorOpts) int {
 // name. The key comes from the helper's own connect (a fresh one, never the tablet's).
 func (a *actor) settings() error {
 	set := link.LoadSettings(a.o.data) // read only: O_RDONLY, a hostile file gives empty settings
+	if a.o.nearby {
+		base := a.o.name
+		if base == "" {
+			base = set.Name
+		}
+		a.set = link.Settings{Name: actorName(base)}
+		return link.SaveSettings(a.dir, a.set)
+	}
 	if a.o.room != "" {
 		addr, err := link.ParseAddress(a.o.room)
 		if err != nil {
@@ -325,6 +353,12 @@ func (a *actor) take(typ uint32, v any) {
 		if json.Unmarshal(b, &h) == nil {
 			a.hall = h
 			a.hallN++
+		}
+	case outNearby:
+		var m nearbyView
+		if json.Unmarshal(b, &m) == nil {
+			a.near = m
+			a.nearN++
 		}
 	case outOpenUp:
 		var m struct {
@@ -617,6 +651,14 @@ func (a *actor) mover(id string, together bool) mover {
 	if id == "sudokurace" {
 		m.cands, m.race = sudokuCands, true
 	}
+	if id == "hallstogether" {
+		// The careful pair's move alone, no random play: a run of two takes some 600 actions a seat, and the
+		// actor plays it to its end (won, lost or with Follow), on one tablet as on two.
+		if !together {
+			m.cands = func(v view, r *rand.Rand, step int) []string { return []string{hallsMove(v, true)} }
+		}
+		m.budget = 3000
+	}
 	if m.over == nil {
 		m.over = anyOver
 	}
@@ -802,7 +844,7 @@ func (a *actor) soloVariants(def kit.Def) []string {
 	switch id {
 	case "chess":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","side":"%s","level":%d}`, "wb"[l%2:l%2+1], l) })
-	case "fourrow", "dots", "mill", "draughts", "reversi", "mancala":
+	case "fourrow", "dots", "mill", "draughts", "reversi", "mancala", "sprouts":
 		return lv(board)
 	case "fiverow":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"human":%d,"size":3}`, l, 1+l%2) })
@@ -810,6 +852,12 @@ func (a *actor) soloVariants(def kit.Def) []string {
 		return lv(board)
 	case "konane":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"human":%d,"size":6}`, l, 1+l%2) })
+	case "tafl":
+		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"human":%d,"size":7}`, l, 1+l%2) })
+	case "xiangqi":
+		return lv(board)
+	case "losingchess", "plakoto":
+		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","side":"%s","level":%d}`, "wb"[l%2:l%2+1], l) })
 	case "honeycomb":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"human":%d,"size":7}`, l, 1+l%2) })
 	case "seabattle", "dominoes", "liarsdice", "eights", "sixtysix", "rummy", "gofish", "war",
@@ -821,6 +869,10 @@ func (a *actor) soloVariants(def kit.Def) []string {
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","lang":"en","level":%d,"rounds":2}`, l) })
 	case "crosstiles":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","lang":"en","short":true,"level":%d}`, l) })
+	case "wordchain", "ghost":
+		return lv(func(l int) string {
+			return fmt.Sprintf(`{"mode":"tablet","lang":"%s","level":%d}`, "de en"[l%2*3:l%2*3+2], l)
+		})
 	case "categories":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"rounds":1}`, l) })
 	case "sudokurace":
@@ -853,11 +905,17 @@ func (a *actor) soloVariants(def kit.Def) []string {
 		if dr, ok := drivers()[id]; ok && len(dr.opts) > 0 {
 			return dr.opts[:1]
 		}
-	case "pipes", "galaxies", "dominosa", "tents": // the puzzle shelf (pack G4): each size and level
+	case "pipes", "galaxies", "dominosa", "tents", // the puzzle shelf (pack G4): each size and level
+		"cages", "skyline", "greater", "shade", // and the number squares (pack G18)
+		"lanterns", "plusminus", "neighbours", // and the place puzzles (pack G20)
+		"hedge", "beads", "railway", // and the line puzzles (pack G21)
+		"logicgrid",  // and the logic grid (pack G23)
+		"wordsearch", // and the word square (pack G22)
+		"maze":       // and the maze (pack G24)
 		if dr, ok := drivers()[id]; ok {
 			return dr.opts
 		}
-	case "sudoku", "nonogram", "bridges", "deephalls", "mines", "pegs", "knight", "queens",
+	case "sudoku", "nonogram", "bridges", "deephalls", "hallstogether", "mines", "pegs", "knight", "queens",
 		"spider", "freecells", "golf", "pyramid", "yukon", "clock": // the patience pack: each level (kit/solo)
 		if dr, ok := drivers()[id]; ok {
 			return dr.opts
@@ -1009,6 +1067,8 @@ func roomOpts(id string) json.RawMessage {
 		o["size"] = 9
 	case "konane":
 		o["size"] = 6
+	case "tafl":
+		o["size"] = 7
 	case "honeycomb":
 		o["size"] = 7
 	case "delta":
@@ -1019,6 +1079,8 @@ func roomOpts(id string) json.RawMessage {
 		o["rounds"] = 2
 	case "letterstwo":
 		o["lang"], o["rounds"] = "en", 2
+	case "wordchain", "ghost":
+		o["lang"] = "en"
 	case "crosstiles":
 		o["lang"], o["short"] = "en", true
 	case "draughts":
@@ -1067,6 +1129,9 @@ func (a *actor) roomGames(lobby bool) []string {
 
 // enter: the Together tab's Connect, as main.qml sends it.
 func (a *actor) enter() bool {
+	if a.o.nearby {
+		return a.enterNearby()
+	}
 	t0 := time.Now()
 	a.send(inReady, struct{}{})
 	a.send(inLobby, lobbyMsg{Do: "connect"})
@@ -1296,6 +1361,7 @@ func boardOf(v view) string {
 // act sends one action at a together table and waits for the room's answer: taken, or refused with its note.
 func (a *actor) act(id, c string) (string, bool) {
 	nn := a.noticeCount()
+	t0 := time.Now()
 	a.send(inAct, request{Game: id, Act: json.RawMessage(c)})
 	if a.noticeCount() > nn { // refused here: no move on its way
 		return a.noticesSince(nn), false
@@ -1304,6 +1370,11 @@ func (a *actor) act(id, c string) (string, bool) {
 		sv := a.views[id]
 		return sv != nil && obj(sv.v["link"])["pending"] != true
 	})
+	if a.o.nearby {
+		a.mu.Lock()
+		a.acts = append(a.acts, time.Since(t0))
+		a.mu.Unlock()
+	}
 	lk := obj(a.viewOf(id).v["link"])
 	note, _ := lk["note"].(string)
 	return note, note == "" && lk["pending"] != true
@@ -1599,8 +1670,21 @@ func (a *actor) guest() {
 	firstSeen := map[int]time.Time{}
 	opened := 0
 	wokeLobby := false
+	var gone time.Time // play nearby: since when the other tablet's room does not answer
 	for !a.halted() {
 		h := a.hallNow()
+		// Play nearby: the room lives in the other tablet's helper and ends with it, so its leaving shows as a
+		// room that does not answer (docs/nearby.md, section 7), not as a person who left.
+		if a.o.nearby && hostID != 0 && (h.Trying || h.State == "offline") {
+			if gone.IsZero() {
+				gone = time.Now()
+			} else if time.Since(gone) > 15*time.Second {
+				a.report("", "done", true, a.since(t0), fmt.Sprintf("the other tablet went away after %d tables", tables))
+				break
+			}
+		} else {
+			gone = time.Time{}
+		}
 		if hostID == 0 {
 			if p := a.partner(h); p != nil {
 				hostID, hostName = p.ID, p.Name
@@ -1867,6 +1951,9 @@ func (a *actor) cleanup() {
 		a.send(inLeave, request{Game: id, Back: true})
 	}
 	hallOn := a.hallNow().State
+	if a.o.nearby {
+		a.nearbyNumbers()
+	}
 	a.s.stop() // leaves the lobby (the room hears it within a second) and waits for every request
 	if left > 0 || (hallOn != "" && hallOn != "off" && hallOn != "noroom") {
 		a.report("", "clean stop", true, a.since(t0), fmt.Sprintf("%d tables ended, lobby left", left))

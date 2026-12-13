@@ -26,6 +26,18 @@ this file, `LICENSE-blunder`, `LICENSE-chess-pieces.md`, `LICENSE-scribble.rs`, 
 `LICENSE-scowl`, `Inter-OFL.txt` and `SourceSerif4-OFL.txt`. `./build.sh` copies them from the places named above;
 the paths in the table are those of the source, https://github.com/weyfy/reGames.
 
+The quiz's questions (`games/quiz/bank.tsv`, built into the app) are made from facts of Wikidata, which are under
+CC0 1.0 (https://www.wikidata.org/wiki/Wikidata:Licensing); CC0 asks for no licence text in the zip. The pinned
+answers of the queries are in `games/quiz/source/`, and `games/quiz/source/SOURCES` holds each source's URL, date
+and sha256.
+
+`games/quiz/source/` also holds data from GeoNames (geonames.org), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), taken from its `countryInfo.txt` and changed: the continent code
+of each country in `countries.tsv` (it groups the wrong answers of the bank), the neighbours and capitals GeoNames
+names, as Wikidata ids, in the never lists of `verdicts.tsv`, and in `review.txt` the few capital names and
+continent codes where GeoNames and Wikidata differ. The bank holds no GeoNames text; its wrong answers are chosen
+with these codes and lists.
+
 ## Used to build or test, not shipped
 
 | Part | Licence | How it is used |
@@ -34,11 +46,21 @@ the paths in the table are those of the source, https://github.com/weyfy/reGames
 | Go (image `golang:1.25`, pinned by digest), Qt 6.8 (Debian trixie) | BSD-3-Clause; LGPL-3.0 and others | compiler and `rcc` |
 | Debian `wngerman`, `wamerican` | GPL-2.0-or-later; SCOWL licence | `tools/filter-words.sh` reads them to choose which lines of the word lists stay; none of their text ships |
 | librsvg, ImageMagick | LGPL-2.1-or-later; ImageMagick licence | `tools/make-art.sh` draws the PNG files with them |
+| GeoNames `countryInfo.txt` (https://download.geonames.org/export/dump/countryInfo.txt), GeoNames (geonames.org) | CC BY 4.0 | stage 1 of the quiz bank (`games/quiz/source/tools/make.py`) checks the capitals, borders and continents against it; the file itself does not ship, what of it is in `games/quiz/source/` is said above |
+| PubChem periodic table (NCBI, https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV) | public domain (NCBI's data policy) | stage 1 of the quiz bank checks each element's number and symbol against it; none of its text ships |
+| The Gutenberg catalog (`pg_catalog.csv`, https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv) | public domain | stage 1 of the quiz bank checks the authors of the books against it; none of its text ships |
+| GBIF species match (https://api.gbif.org/v1/species/match), over the GBIF Backbone Taxonomy (GBIF Secretariat, https://doi.org/10.15468/39omei) | CC BY 4.0, as the dataset's own record at api.gbif.org states | stage 1 of the quiz bank checks each animal's group against it; none of its text ships |
+| Art Institute of Chicago API (https://api.artic.edu/api/v1/artworks) | CC0 1.0 for the fields asked (title, artist), as each answer's `license_text` states; only its `description` field, never asked, is CC BY | stage 1 of the quiz bank checks each painting's painter against it; none of its text ships |
+| The Metropolitan Museum of Art Collection API (https://collectionapi.metmuseum.org/public/collection/v1/objects) | CC0 1.0, as its API page (https://metmuseum.github.io/) states | stage 1 of the quiz bank checks each painting's painter against it; none of its text ships |
+| National Gallery of Art open data (https://github.com/NationalGalleryOfArt/opendata, its tables `objects.csv`, `objects_constituents.csv`, `constituents.csv`) | CC0 1.0, as its README.md and LICENSE state | stage 1 of the quiz bank checks each painting's painter against it; none of its text ships |
+| The Cleveland Museum of Art Open Access API (https://openaccess-api.clevelandart.org/api/artworks) | CC0 1.0 for the dataset, as its API page (https://openaccess-api.clevelandart.org/) states | stage 1 of the quiz bank checks each painting's painter against it; none of its text ships |
+| JPL Solar System Dynamics, planetary satellite discovery table (https://ssd.jpl.nasa.gov/sats/discovery.html) | the page states none; its notices page refused the anonymous request (403), so no licence was read | stage 1 of the quiz bank checks each moon's planet against it; none of its text ships |
+| Yale Bright Star Catalog, version 5 (http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz) | its page (http://tdc-www.harvard.edu/catalogs/bsc5.html) states none | stage 1 of the quiz bank checks each star's constellation against it by catalogue number; none of its text ships |
 
 The Go module `gamespaper` has no outside dependencies (`go.mod` has no `require`).
 
 ## Why the whole is GPL-2.0-or-later
 
 The cburnett pieces are GPL-2.0-or-later, and the app ships them. MIT (Blunder), BSD-3-Clause (word lists),
-CC0 (German check list), the SCOWL licence (English check list) and the SIL OFL 1.1 (fonts, which stay in their
+CC0 (German check list, the quiz's facts), the SCOWL licence (English check list) and the SIL OFL 1.1 (fonts, which stay in their
 own files) allow that. The fonts are not changed, so their reserved names do not apply.

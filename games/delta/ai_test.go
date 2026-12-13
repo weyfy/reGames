@@ -86,7 +86,9 @@ func TestTabletWork(t *testing.T) {
 }
 
 // The slowest kind of choice, timed alone: Strong at the busiest positions. DELTA_TIME=1 runs it (the report's
-// figure for the slow arm64 core comes from this test under the emulator).
+// figure for the slow arm64 core comes from this test under the emulator). Alone on this machine the slowest choice
+// took 6 ms (2026-12-12). A wall clock says little on a busy machine: the bound is a guard against a hang, no more.
+// A choice fails past 5 s.
 func TestThinkTime(t *testing.T) {
 	if testing.Short() {
 		t.Skip()
@@ -108,7 +110,7 @@ func TestThinkTime(t *testing.T) {
 		}
 	}
 	t.Logf("Strong on %s/%s: %d choices, mean %v, slowest %v", runtime.GOOS, runtime.GOARCH, n, sum/time.Duration(n), slow)
-	if slow > 3*time.Second {
+	if slow > 5*time.Second {
 		t.Errorf("a choice took %v", slow)
 	}
 }

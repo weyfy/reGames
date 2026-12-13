@@ -98,6 +98,51 @@ Contrast is the WCAG ratio ([W3C](https://www.w3.org/TR/WCAG21/#dfn-contrast-rat
 
 These sizes are a choice, not a measured limit. Below 4 px, a colour line on Gallery 3 may show as grey or black.
 
+## The dungeon look
+
+Deep halls and Torch and deck have a second look, **Dungeon look: Dark / Light** (Settings and both New sheets,
+kept like Colour, Dark when nothing is kept). Light is the look of 0.7.9, pixel for pixel. Dark uses only the clean
+greys (ink, grey 3, grey 2, grey 1, paper), each through a role in `shell/Theme.qml`; nothing in it moves, fades or
+waits on a timer. The light is still: a square is drawn again only when its code, its neighbours' grounds or its
+light step change.
+
+Deep halls, the map. The light step of a square seen now comes from the helper (the view's `lit`): with sight r
+(soldier and healer 4, scout 6) and distance d to the hero, step 1 when 8 d² ≤ r² + r, step 2 when 5 d² ≤ 2 (r² + r),
+else step 3. A square not seen now has no step and no light tone. Colour on and off give the same greys; Colour on
+adds only the colours the drawings already had (water sky, doors wood, the mark of a foe's last place yellow).
+
+| State | Dark | Light (0.7.9) |
+|---|---|---|
+| unknown | ink (`dungeonUnknown`) | paper |
+| floor seen now, step 1 (next to the hero) | paper (`dungeonFloorNear`) | paper |
+| floor seen now, step 2 | grey 1 (`dungeonFloorMid`) | paper |
+| floor seen now, step 3 (edge of the sight) | grey 2 (`dungeonFloorFar`) | paper |
+| floor remembered | grey 3 with an ink frame (`dungeonFloorKept`) | grey 1 |
+| wall seen now | top grey 2 with ink joints (`dungeonWallTop`), face grey 3 (`dungeonWallFace`), ink outline | grey 3 |
+| wall remembered | ink with grey 3 joints (`dungeonWallKept`, `dungeonJoint`) | grey 2 |
+| strip on the floor below a wall | two greys darker than the floor (`dungeonShade`) | none |
+| ground shadow under hero, foe, thing | two greys darker than the floor (`dungeonShade`) | none |
+| line or ring on black ground | paper (`dungeonOnDark`) | ink |
+
+The light scroll shows the whole level as remembered: grey 3 floor and black walls, between the black of the
+unknown and the light tones, so that no square out of sight carries a light tone.
+
+Torch and deck, the table. The cards, their badges and their words stay as in Light. The table under the hand and
+the room is ink (`dungeonTable`); the hand's three words are white on a black plate. The torch's pool of light lies
+round its drawing in three bands, grey 1, grey 2, grey 3 (`dungeonPoolNear`, `dungeonPoolMid`, `dungeonPoolFar`),
+then the black table. Its radius has four sizes by the torch's marks: 20 to 16 reach past the room's farthest card,
+15 to 11 three quarters of that, 10 to 6 half, 5 to 1 a quarter; at 0 there is no pool. A card whose middle lies in
+the pool casts an ink shadow (`dungeonCardShadow`) 7 % of its width away from the torch. The torch's flame
+(`dungeonFlame`, paper with an ink outline) has the same four sizes; a picked card has a white ring and a black line
+outside it.
+
+The screen's cost, measured over a walk of 200 steps with one step down a stair (`screencost_test.go`): squares
+drawn again per step, Light 13.8 on average (largest step 243, the stair), Dark without distance tones 18.7 (300),
+Dark with 3 tones 29.2 (300), with 2 tones 24.1 (300). Dark with 3 tones is 2.1 times Light, under the limit of 3,
+so the map keeps 3 tones. Share of the page that turns between black and light (`tst_page.qml`, test_screenCost):
+an ordinary step 2.5 % upright and 1.6 % on the side in Dark (Light 0.7 % and 0.5 %), the step down a stair 12.4 %
+and 9.2 % (Light 7.5 % and 6.0 %).
+
 ## Not proven
 
 - Nobody has seen this version on a Paper Pro. Every picture comes from the PC emulator, which shows exact colours.
@@ -105,6 +150,8 @@ These sizes are a choice, not a measured limit. Below 4 px, a colour line on Gal
 - Whether AppLoad's areas in the normal mode draw colour, as the quill test suggests for the system's modes.
 - How long the step from the black touch answer to the colour mark takes, and whether it flashes.
 - Whether a 4 px coloured line shows its colour, or only grey.
+- Whether the dungeon look's Dark leaves grey traces where many squares turn from light to black at once (a new
+  level, the light scroll), and whether its three floor greys read apart on the panel.
 - The contrast numbers are for a screen. On e-ink they are lower; the order between colours should stay.
 - Whether the pen works like a finger. Qt turns unhandled pen events into mouse events
   ([Qt](https://doc.qt.io/qt-6/qt.html#ApplicationAttribute-enum), `AA_SynthesizeMouseForUnhandledTabletEvents`).

@@ -2,39 +2,42 @@
 
 ## Goal
 
-Take all pieces of the other side, or leave them without a move.
+Take all opposing pieces, or leave them no move.
 
 ## Setup
 
-Play on the dark squares of an 8 by 8 board. Each side starts with twelve pieces.
+- English and German rules: twelve each on the dark squares of 8 by 8.
+- 10 by 10: twenty each. Turkish: sixteen each, filling the second and third rows.
+- English rules: black moves first. Otherwise white.
+- Source: the old public rules of each kind.
 
 ## Your turn
 
-- With English rules, black moves first. With German rules, white moves first.
-- A plain piece moves one square diagonally forward.
-- To capture, jump over a piece of the other side to the free square behind.
-- Plain pieces capture only forward.
-- If you can capture, you must.
-- Keep jumping while the same piece can capture again.
-- A piece reaching the far row becomes a king, and its move ends.
-- English rules: a king steps one square in any diagonal direction. You may choose any capture.
-- German rules: a king moves and captures along a free diagonal at any distance.
-- German rules: take the most pieces you can. At equal count, a king takes first.
+- A plain piece steps one square forward diagonally; in Turkish straight or sideways.
+- Capture by jumping an opposing piece to the square behind.
+- Plain pieces capture forward, on 10 by 10 also backward, in Turkish also sideways.
+- Capturing is a must and goes on while possible.
+- English rules: kings step one square; you may choose any capture.
+- Other kings fly any distance. German kings land right behind the piece taken, others on any free square behind.
+- Others take the most pieces; German: at equal count, a king first.
+- A plain piece ending on the far row becomes a king.
+- English and German: one reaching it in a capture stops there.
+- On 10 by 10 it captures on, crowned only if it ends there.
+- Turkish: it captures on, crowned after the move.
+- Taken pieces leave after the move; none is jumped twice.
+- Turkish: taken pieces leave at once; a capture never turns straight back.
 
 ## End of the game
 
-- You win when the other side has no pieces or no move left.
-- A position coming three times is a draw.
-- 40 moves each without a capture or a plain piece moving is a draw.
+- Turkish: one piece against a king loses. King against king is a draw.
+- The same position three times, same side to move: a draw.
+- Only kings moving, no capture: a draw after 40 moves each (English, German), else 25.
 
 ## On this tablet
 
 - Tap your piece, then the square it goes to.
-- For several captures, tap each stop, or only the end when one way leads there.
-- Pieces that must capture get a frame.
-- Tap New game to choose German or English rules, and the tablet or two players.
+- For several captures, tap each stop, or just the end.
+- New game: choose the board and who plays.
 - Two tablets: New, then Two tablets or With a code.
-- On two devices, each game won is counted, and the sides swap for the next game.
-- Against the tablet, choose a level. Level 1 is for children, level 4 is strongest.
-- For two players across the table, choose Yes: the far player's text turns round.
+- Level 1 suits children; 4 is strongest.
 - Undo takes back your last move. Hint shows a good move.

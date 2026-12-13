@@ -48,6 +48,11 @@ the answers (Scribble.rs lines, spelling lists, `deny.txt`, the CC0 list for Ger
   lists stayed byte for byte, `tiles-en.txt` lost 160 words, and a following `--check` gave all ten byte for byte.
 - Third run on 2026-12-09 (one more product name in `deny.txt`, in its turned form): the nine other lists
   stayed byte for byte, `tiles-en.txt` lost one word, and a following `--check` gave all ten byte for byte.
+- Fourth run on 2026-12-10 (nine more lines in `deny.txt`: six product names in their turned form, four German
+  and two English, and three dark words, one German and two English): the four lists of four and five letters
+  stayed byte for byte. `de.txt` lost 5 words (4456 now) and `en.txt` 4 (4479 now), `check-de-six.txt` and
+  `check-en-six.txt` one each, `tiles-de.txt` 5 and `tiles-en.txt` 4. A following `--check` gave all ten byte
+  for byte.
 
 ## Check lists (Hidden word)
 
@@ -68,12 +73,12 @@ makes all six the same way, from the same two sources.
     `LICENSE-scowl` (the package's `copyright` file). It allows a public copy with the notice.
   - Cut: kept only lines of exactly five lowercase letters a to z (this drops names, which start with a capital,
     and words with signs); sorted, doubles dropped; words of `deny.txt` dropped.
-- `check-de-four.txt`: 3476 words, 17,930 bytes. `check-de-six.txt`: 20,864 words, 149,841 bytes. Same source
+- `check-de-four.txt`: 3476 words, 17,930 bytes. `check-de-six.txt`: 20,863 words, 149,834 bytes. Same source
   and cut as `check-de.txt`, with four or six letters.
-- `check-en-four.txt`: 3459 words, 17,295 bytes. `check-en-six.txt`: 11,177 words, 78,239 bytes. Same source and
+- `check-en-four.txt`: 3459 words, 17,295 bytes. `check-en-six.txt`: 11,176 words, 78,232 bytes. Same source and
   cut as `check-en.txt`, with four or six letters.
-- All six lists ship in the app (embedded in the helper): together 363,257 bytes (the five-letter lists 99,952;
-  the lists of four and six letters added 263,305 in 0.7.0).
+- All six lists ship in the app (embedded in the helper): together 363,243 bytes (the five-letter lists 99,952;
+  the lists of four and six letters add 263,291; they came in 0.7.0).
 - Foreign words: the German list keeps the words from other languages that German dictionaries take in, such as
   "cover", "lady" and "fake" and their German forms; nothing is dropped for being foreign.
 - The tablet's words below Strong: Gentle and Fair lay only everyday words, never the whole list. They are the
@@ -95,7 +100,7 @@ its header (the `#` lines at its top: the source, its licence file, and what was
 changed copy; the game reads the words after the header. The English check lists above are cut from SCOWL the same
 way (lines of one length kept, doubles and `deny.txt` words dropped); this README is their note of the change.
 
-- `tiles-de.txt`: 505,750 words of 2 to 13 letters, 5,599,235 bytes with its header.
+- `tiles-de.txt`: 505,745 words of 2 to 13 letters, 5,599,193 bytes with its header.
   - Source and licence: `german-wordlist` (CC0), as for `check-de.txt`.
   - Cut: every word lowercased, then ß written ss; kept only words of 2 to 13 letters of a to z, ä, ö, ü; sorted,
     doubles dropped; words of `deny.txt` dropped.
@@ -107,7 +112,7 @@ way (lines of one length kept, doubles and `deny.txt` words dropped); this READM
     such as "fischer", "braun"). No entry is all capitals. Nothing more is dropped: a rule that drops names would
     drop those words too.
   - Ä, Ö and Ü are letters of their own (own tiles). Two-letter words: 78.
-- `tiles-en.txt`: 109,323 words of 2 to 13 letters, 1,038,219 bytes with its header.
+- `tiles-en.txt`: 109,319 words of 2 to 13 letters, 1,038,185 bytes with its header.
   - Source and licence: `american-english-large` and `american-english` (SCOWL), as for `check-en.txt`.
   - Cut: lines of 2 to 13 lowercase letters a to z of `american-english-large` (this drops names and signs).
   - Two and three letters: both SCOWL lists are full of abbreviations and units at these lengths (kg, km, bd).
@@ -122,9 +127,9 @@ way (lines of one length kept, doubles and `deny.txt` words dropped); this READM
     "dept", "approx", "misc", written by hand from the list (the sources write them in lowercase without a mark,
     so no rule finds them); a shortened form that is also a word ("admin", "math", "temp") stays. 160 in all.
   - Then sorted, doubles dropped, words of `deny.txt` dropped.
-- Words per length (2 to 13): German 78, 724, 3434, 9534, 20697, 36360, 56927, 83785, 83450, 80626, 71217, 58918;
-  English 58, 581, 3346, 6714, 11163, 15843, 17835, 17152, 14372, 10659, 7175, 4426.
-- In the app: both lists are embedded in the helper as text (gzip -9: 1,216,928 and 297,355 bytes). The game
+- Words per length (2 to 13): German 78, 724, 3434, 9534, 20696, 36358, 56926, 83784, 83450, 80626, 71217, 58918;
+  English 58, 581, 3346, 6714, 11162, 15842, 17834, 17150, 14372, 10659, 7175, 4426.
+- In the app: both lists are embedded in the helper as text (gzip -9: 1,216,919 and 297,345 bytes). The game
   builds a search tree (a trie in flat arrays) from a language's list only when a game in that language starts.
 - Rude words: the lists keep the rude words the sources hold (a person may lay them). The tablet seat never lays
   a word that a stem of `rude.txt` catches (`Barred`), unless `rude-allow.txt` holds it: German 1,806 words, English

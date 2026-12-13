@@ -32,10 +32,13 @@ var openGames = map[string]bool{"chess": true, "fourrow": true, "dots": true, "g
 
 // The old boards of pack G3 show their whole board too.
 func init() {
-	for _, id := range []string{"foxgeese", "konane", "honeycomb"} {
+	for _, id := range []string{"foxgeese", "konane", "honeycomb", "tafl", "xiangqi", "losingchess", "plakoto"} {
 		openGames[id] = true
 	}
 	openGames["conquest"] = true // Isles (pack G5): both tablets see the whole map
+	// Pack G22: the chain and the row show on both.
+	openGames["wordchain"], openGames["ghost"] = true, true
+	openGames["sprouts"] = true // Pack G25: the drawing shows on both, the line in hand too
 }
 
 type hiddenCase struct {
@@ -385,6 +388,10 @@ func hiddenCases() map[string]hiddenCase {
 	// Night raid (pack G6a): the other side's ranks until a meeting in the open or a light shows one; the other
 	// set-up until the end (raid_secrecy_test.go replays the moves from the save).
 	cs["raid"] = hiddenCase{opts: []string{`{"mode":"linked","level":1}`}, cands: d["raid"].cands, steps: 1200, hidden: raidHidden}
+	// Deep halls together (pack G26): the dungeon number, the dice, the tiles nobody saw, the traps nobody found and
+	// the foes out of the shared sight until the end (halls_secrecy_test.go works the sight out from the save).
+	cs["hallstogether"] = hiddenCase{opts: []string{`{"mode":"linked","diff":0}`, `{"mode":"linked","diff":2}`},
+		setup: [][2]any{{1, `{"hero":"scout"}`}}, cands: d["hallstogether"].cands, steps: 3000, hidden: hallsHidden}
 	cs["letterstwo"] = hiddenCase{opts: []string{`{"mode":"linked","lang":"en","level":1,"rounds":2}`}, steps: 600,
 		cands: sc["letterstwo"],
 		hidden: func(save, v view, seat int) ([]string, []string) {
@@ -470,6 +477,51 @@ func hiddenCases() map[string]hiddenCase {
 				}
 			}
 			return never, nil
+		}}
+	// The quiz on two tablets (pack G27): while a question is asked neither the right answer nor the other's
+	// pick is in a view; both show under the key, after both have answered. During the question the view has
+	// exactly the known keys (the right place under another name would be a leak), and the right answer is not
+	// always the first choice (the choices in the bank's order would give it away): of the questions seen under
+	// the key, the right place is 0 for all of twelve at most by chance once in 4^12 (the seeds are fixed).
+	quizKeys := map[string]bool{}
+	for _, k := range []string{"mode", "lang", "level", "vs", "seat", "number", "total", "scores", "question", "mine",
+		"otherDone", "phase", "next", "theyNext", "again", "theyAgain", "result", "record", "bank"} {
+		quizKeys[k] = true
+	}
+	quizQuestion := map[string]bool{"id": true, "prompt": true, "subject": true, "choices": true}
+	quizRight := map[string]float64{} // a question seen under the key -> its right place
+	cs["quiz"] = hiddenCase{opts: []string{`{"mode":"linked","lang":"en","level":1}`, `{"mode":"linked","lang":"de","level":3}`},
+		steps: 600, cands: d["quiz"].cands,
+		hidden: func(save, v view, seat int) ([]string, []string) {
+			if save["phase"] != "ask" {
+				if r, ok := v["right"].(float64); ok {
+					quizRight[fmt.Sprint(save["seed"], save["lang"], save["level"], save["number"])] = r
+				}
+				first := 0
+				for _, r := range quizRight {
+					if r == 0 {
+						first++
+					}
+				}
+				if len(quizRight) >= 12 && first == len(quizRight) {
+					return []string{fmt.Sprintf("a mark of the bank's order: the right answer first in all %d questions", first)}, nil
+				}
+				return nil, nil
+			}
+			for k := range v {
+				if !quizKeys[k] {
+					return []string{fmt.Sprintf("a mark of a leak: the key %q during the question", k)}, nil
+				}
+			}
+			for k := range obj(v["question"]) {
+				if !quizQuestion[k] {
+					return []string{fmt.Sprintf("a mark of a leak: the question's key %q during the question", k)}, nil
+				}
+			}
+			if len(v) != len(quizKeys) || len(obj(v["question"])) != len(quizQuestion) {
+				return []string{fmt.Sprintf("a mark of a changed view: %d keys, %d in the question", len(v), len(obj(v["question"])))}, nil
+			}
+			return []string{`"right":`, `"other":`}, []string{`"phase":"ask"`}
 		}}
 	// Folded drawing: while the figures are drawn, no stroke of a part other than the seat's own part of now is
 	// in its view (the strip holds its join marks cut and moved, never a stroke as saved), and no figure shows.

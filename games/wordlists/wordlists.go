@@ -257,6 +257,77 @@ func Barred(lang, word string) bool {
 	return false
 }
 
+// BarredStep is Barred for a word read letter by letter, as a game walks a tree of words: hit says whether a
+// stem that begins or stands anywhere caught the word less its last letter; it gives Barred for word and hit
+// for word. It reads only the stems that end at the last letter, so a walk costs a few lookups a letter.
+func BarredStep(lang, word string, hit bool) (isBarred, nowHit bool) {
+	loadRude()
+	b := barred[lang]
+	word = strings.ReplaceAll(word, "ß", "ss")
+	if b == nil || word == "" {
+		return false, false
+	}
+	nowHit = hit || b.begins[word]
+	for i := max(0, len(word)-b.longest); i < len(word) && !nowHit; i++ {
+		nowHit = b.anywhere[word[i:]]
+	}
+	return !b.allow[word] && (nowHit || b.whole[word]), nowHit
+}
+
+//go:embed deny.txt
+var deny string
+
+var (
+	denyOnce sync.Once
+	denySet  map[string]bool
+)
+
+// DenyLine reads a line of deny.txt: "de:word", or "de:rot13:word" with each letter turned by 13 places.
+func DenyLine(line string) (lang, word string, ok bool) {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "#") {
+		return "", "", false
+	}
+	lang, word, ok = strings.Cut(line, ":")
+	if !ok || word == "" {
+		return "", "", false
+	}
+	if t, turned := strings.CutPrefix(word, "rot13:"); turned {
+		word = strings.Map(func(r rune) rune {
+			if r >= 'a' && r <= 'z' {
+				return 'a' + (r-'a'+13)%26
+			}
+			return r
+		}, t)
+	}
+	return lang, word, word != ""
+}
+
+// Denied reports whether deny.txt holds word itself (ß counts as ss): a rude or dark word or a product name
+// that no list holds. A game that shows parts of words, as Ghost shows a row, asks this for each part.
+func Denied(lang, word string) bool {
+	denyOnce.Do(func() {
+		denySet = map[string]bool{}
+		for _, line := range strings.Split(deny, "\n") {
+			if l, w, ok := DenyLine(line); ok {
+				denySet[l+":"+strings.ReplaceAll(w, "ß", "ss")] = true
+			}
+		}
+	})
+	return denySet[lang+":"+strings.ReplaceAll(word, "ß", "ss")]
+}
+
+// Deny gives the words of deny.txt of one language, turned lines read back: for the tests of the games.
+func Deny(lang string) []string {
+	var out []string
+	for _, line := range strings.Split(deny, "\n") {
+		if l, w, ok := DenyLine(line); ok && l == lang {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
 // Allowed reports whether rude-allow.txt holds word: a harmless word a stem would catch.
 func Allowed(lang, word string) bool {
 	loadRude()

@@ -293,7 +293,7 @@ func TestQuestionLimits(t *testing.T) {
 }
 
 func TestHeldLobbyRequestsPerDeviceAreLimited(t *testing.T) {
-	r, _ := lobbyRoom(t, Config{Hold: 5 * time.Second})
+	r, _ := lobbyRoom(t, Config{Hold: time.Minute}) // the three must still be held at the fourth, also on a busy machine
 	anna := enter(t, r, "Anna", 1)
 	seq := now(t, r, anna).Seq
 	done := make(chan int, 3)
@@ -312,7 +312,8 @@ func TestHeldLobbyRequestsPerDeviceAreLimited(t *testing.T) {
 
 func waitLobbyPolls(t *testing.T, r *Room, n int) {
 	t.Helper()
-	for range 500 {
+	// A guard against a wait that never ends; alone the requests are held within milliseconds.
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); {
 		r.mu.Lock()
 		k := 0
 		for _, d := range r.lob.devs {
@@ -369,14 +370,15 @@ func TestQuestionRunsOut(t *testing.T) {
 
 // A held request ends at the next expiry of a question it concerns, not at the end of the 90 s.
 func TestHeldRequestEndsWhenItsQuestionRunsOut(t *testing.T) {
-	r, c := lobbyRoom(t, Config{Hold: 20 * time.Second})
+	r, c := lobbyRoom(t, Config{Hold: time.Minute})
 	anna, ben := enter(t, r, "Anna", 1), enter(t, r, "Ben", 2)
 	askFor(t, r, ben, anna, "coin", `{}`, link.FirstMe, 200)
 	l := now(t, r, anna) // shown now
 	c.add(askWait - 200*time.Millisecond)
 	start := time.Now()
 	x := lob(t, must(t, lget(r, ben, l.Seq), 200))
-	if d := time.Since(start); d > 5*time.Second {
+	// The question runs out 200 ms on; the hold is a minute. 20 s tell the two apart on a busy machine too.
+	if d := time.Since(start); d > 20*time.Second {
 		t.Fatalf("held %v", d)
 	}
 	_ = x
@@ -592,7 +594,7 @@ func TestAwayAndGone(t *testing.T) {
 }
 
 func TestRoomCloseAnswersHeldLobbyRequests(t *testing.T) {
-	r, _ := lobbyRoom(t, Config{Hold: 20 * time.Second})
+	r, _ := lobbyRoom(t, Config{Hold: time.Minute})
 	anna := enter(t, r, "Anna", 1)
 	seq := now(t, r, anna).Seq
 	done := make(chan int)
@@ -600,7 +602,7 @@ func TestRoomCloseAnswersHeldLobbyRequests(t *testing.T) {
 	waitLobbyPolls(t, r, 1)
 	start := time.Now()
 	r.Close()
-	if c := <-done; c != 200 || time.Since(start) > 5*time.Second {
+	if c := <-done; c != 200 || time.Since(start) > 20*time.Second { // at once, not after the minute's hold
 		t.Fatalf("answered %d after %v", c, time.Since(start))
 	}
 	b, _ := json.Marshal(link.EnterReq{Name: "Ben", Key: newKey(), Proto: 1, Games: []string{}})
@@ -640,7 +642,7 @@ func TestLobbyLeavesNoGoroutine(t *testing.T) {
 	}
 	l := lob(t, askFor(t, r, ben, anna, "coin", `{}`, link.FirstMe, 200))
 	must(t, lpost(r, anna, "answer", link.AnswerReq{Ask: l.Asked.ID, Yes: true}), 200)
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second) // a guard
 	defer cancel()
 	for ctx.Err() == nil && runtime.NumGoroutine() > before {
 		time.Sleep(10 * time.Millisecond)

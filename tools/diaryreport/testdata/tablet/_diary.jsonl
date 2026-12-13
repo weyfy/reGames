@@ -1,0 +1,14 @@
+{"v":1,"t":"2026-12-02T18:00:00","k":"open","app":"0.7.9","diary":true,"side":true}
+{"v":1,"t":"2026-12-02T18:00:05","k":"setting","key":"colour","value":"off"}
+{"v":1,"t":"2026-12-02T18:01:00","k":"start","game":"chess","opts":{"mode":"tablet","level":4},"seats":["person","tablet"],"levels":[4],"link":"one","resumed":false}
+{"v":1,"t":"2026-12-02T18:31:00","k":"end","game":"chess","secs":1800,"result":"win","winner":0,"seats":["person","tablet"],"link":"one","resumed":false,"acts":50,"replies":50,"redraws":4,"rules":1,"undos":0,"refused":6,"turns":1,"waitMs":90000,"waitMaxMs":7400}
+{"v":1,"t":"2026-12-02T18:32:00","k":"start","game":"sudoku","opts":{"level":1},"seats":["person"],"link":"one","resumed":false}
+{"v":1,"t":"2026-12-02T18:32:20","k":"error","what":"save","game":"sudoku"}
+{"v":1,"t":"2026-12-02T18:32:40","k":"left","game":"sudoku","secs":40,"saved":false,"by":"back","link":"one","resumed":false,"acts":2,"replies":0,"redraws":3,"rules":2,"undos":0,"refused":9,"turns":0,"waitMs":0,"waitMaxMs":0}
+{"v":1,"t":"2026-12-02T18:33:00","k":"start","game":"ludo","seats":["person","person"],"link":"room","resumed":false}
+{"v":1,"t":"2026-12-02T18:33:00","k":"room","what":"joined","secs":120}
+{"v":1,"t":"2026-12-02T18:48:00","k":"end","game":"ludo","secs":900,"result":"none","winner":1,"seats":["person","person"],"link":"room","resumed":false,"acts":30,"replies":31,"redraws":0,"rules":0,"undos":0,"refused":0,"turns":0,"waitMs":0,"waitMaxMs":0}
+{"v":1,"t":"2026-12-02T18:50:00","k":"start","game":"sudoku","link":"one","resumed":true}
+{"v":1,"t":"2026-12-02T19:10:00","k":"left","game":"sudoku","secs":1200,"saved":true,"by":"close","link":"one","resumed":true,"acts":80,"replies":0,"redraws":2,"rules":0,"undos":5,"refused":2,"turns":0,"waitMs":0,"waitMaxMs":0}
+{"v":1,"t":"2026-12-02T19:10:00","k":"close","app":"0.7.9","side":true,"secs":4200,"fails":1,"dropped":0}
+not a line of the diary

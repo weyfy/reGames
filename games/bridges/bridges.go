@@ -237,6 +237,9 @@ func (g *state) act(raw json.RawMessage) error {
 		g.Links = g.Undo[len(g.Undo)-1]
 		g.Undo = g.Undo[:len(g.Undo)-1]
 	case a.Reset:
+		if g.solvedBy(g.Links) { // a solved puzzle stays as it is; Again gives a new one
+			return kit.Errorf("the puzzle is solved")
+		}
 		g.push()
 		g.Links = []Link{}
 	case a.Link != nil:

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"gamespaper/kit"
+	"gamespaper/kit/latetest"
 )
 
 func two(t *testing.T, opts string, plies ...[2]int) *state {
@@ -245,10 +246,21 @@ func TestHint(t *testing.T) {
 	}
 }
 
+// testDepth: the depths the tests search to ([0]: the hint), with no time limit. A time limit ends a search
+// earlier the busier the machine is, and a test that asks what it found then fails on a busy machine; a depth
+// ends at the same move on any machine.
+var testDepth = [levels + 1]int{0, 1, 2, 4, 5}
+
+// atDepth gives the levels the depths d and takes their time limits away for one test.
+func atDepth(t *testing.T, d [levels + 1]int) {
+	t.Helper()
+	oldD, oldB := depth, budget
+	depth, budget = d, [levels + 1]time.Duration{}
+	t.Cleanup(func() { depth, budget = oldD, oldB })
+}
+
 func TestTabletBlocksAMill(t *testing.T) {
-	old := budget
-	defer func() { budget = old }()
-	budget[levels] = 300 * time.Millisecond
+	atDepth(t, testDepth)
 	for lv := 3; lv <= levels; lv++ {
 		// Black threatens 0-1-2; white must place on 2.
 		s := two(t, `{"mode":"two"}`, P(0), P(4), P(1))
@@ -320,12 +332,10 @@ func playOut(lvA, lvB int, seed uint64) int8 {
 	return s.winner
 }
 
-// The top level beats the lowest in most games, from both sides. The time is cut to keep the test short;
-// on the tablet (several times slower) the full time gives about the same depth.
+// The top level beats the lowest in most games, from both sides. The depth is cut to keep the test short
+// (testDepth).
 func TestTopBeatsLowest(t *testing.T) {
-	old := budget
-	defer func() { budget = old }()
-	budget[levels] = 150 * time.Millisecond
+	atDepth(t, testDepth)
 	wins, games := 0, 8
 	for k := 0; k < games; k++ {
 		top := int8(k%2 + 1)
@@ -345,14 +355,20 @@ func TestTopBeatsLowest(t *testing.T) {
 	}
 }
 
-// TestSpeed shows the time of each level's move in the opening and the moving phase, on this machine.
+// TestSpeed: each level's move in the opening and the moving phase, with the real limits. A search ends at its
+// limit and the move it is in (it reads the clock every 1,024 nodes, under a millisecond alone). How late it may
+// end is bounded by a reference loop that spins to a deadline of its own beside it, under the same load
+// (kit/latetest): a search 3 s past its limit fails on a busy machine as on an idle one.
 func TestSpeed(t *testing.T) {
 	mid := moving(t, true)
 	for lv := 1; lv <= levels; lv++ {
-		for name, p := range map[string]pos{"start": newPos(true), "moving": mid.p} {
-			start := time.Now()
-			m := bestMove(context.Background(), p, lv, budget[lv], kit.Rand(1, 1))
-			t.Logf("level %d, %s: %+v in %v", lv, name, m, time.Since(start).Round(time.Millisecond))
+		for _, name := range []string{"start", "moving"} {
+			p := map[string]pos{"start": newPos(true), "moving": mid.p}[name]
+			var m mv
+			latetest.Check(t, fmt.Sprintf("level %d, %s", lv, name), budget[lv], latetest.Spin, func() {
+				m = bestMove(context.Background(), p, lv, budget[lv], kit.Rand(1, 1))
+			})
+			t.Logf("level %d, %s: %+v", lv, name, m)
 			if m.t < 0 {
 				t.Fatal("no move")
 			}

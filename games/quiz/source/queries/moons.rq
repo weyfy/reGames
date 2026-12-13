@@ -1,0 +1,11 @@
+# Items whose parent body is one of the planets, any rank: types, sitelinks, labels (en, de, mul).
+SELECT ?m ?p ?rank ?end ?type ?sl ?en ?de ?mul WHERE {
+  VALUES ?p { wd:Q2 wd:Q111 wd:Q193 wd:Q308 wd:Q313 wd:Q319 wd:Q324 wd:Q332 wd:Q1053432 }
+  ?m p:P397 ?st . ?st ps:P397 ?p ; wikibase:rank ?rank .
+  OPTIONAL { ?st pq:P582 ?end }
+  OPTIONAL { ?m wdt:P31 ?type }
+  OPTIONAL { ?m wikibase:sitelinks ?sl }
+  OPTIONAL { ?m rdfs:label ?en FILTER(lang(?en) = "en") }
+  OPTIONAL { ?m rdfs:label ?de FILTER(lang(?de) = "de") }
+  OPTIONAL { ?m rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+}

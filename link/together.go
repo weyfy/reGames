@@ -181,7 +181,7 @@ func (h *Hall) Connect() error {
 	if h.phase != hOff && h.phase != hOffline {
 		return nil
 	}
-	cl, err := NewClient(h.set.Address)
+	cl, err := newClient(h.set)
 	if err != nil {
 		return err
 	}
@@ -532,7 +532,7 @@ func (h *Hall) Fault() {
 }
 
 func (h *Hall) think() (job func(ctx context.Context) func(), held bool) {
-	wait := backoff[min(h.fail, len(backoff)-1)]
+	wait := retryWait(h.set, h.fail)
 	cl, set := h.cl, h.set
 	switch h.phase {
 	case hOff, hOffline:
@@ -738,6 +738,10 @@ func sameLobby(a, b *Lobby) bool {
 }
 
 func (h *Hall) failed() {
+	if h.set.nearby() { // play nearby never goes offline: the helper ends the session
+		h.fail = min(h.fail+1, len(nearBackoff))
+		return
+	}
 	h.fail++
 	if h.fail >= len(backoff) {
 		h.phase = hOffline
@@ -812,7 +816,7 @@ func (h *Hall) View() HallView {
 		label = DefaultLabel
 	}
 	v := HallView{State: h.phase, Label: label, Name: h.set.Name, People: []HallPerson{}, Asks: []HallAsk{}, Note: h.note,
-		Last: h.last, Games: append([]string{}, h.games...), Trying: h.fail > 0 && h.phase != hOffline}
+		Last: h.last, Games: append([]string{}, h.games...), Trying: h.fail > 0 && h.phase != hOffline && !h.set.nearby()}
 	switch h.phase {
 	case hOff:
 		if h.set.Address == "" {
@@ -820,6 +824,9 @@ func (h *Hall) View() HallView {
 		}
 	case hHello, hEnter:
 		v.State, v.Text = "connecting", "Connecting to "+label+" …"
+		if h.set.nearby() {
+			v.Text = NearConnecting
+		}
 	case hStart:
 		v.State, v.Text = "starting", "Starting "+label+" …"
 	case hOffline:
@@ -898,7 +905,7 @@ func Seat(def kit.Def, set Settings, t Table) (*Paired, error) {
 	if def.CheckView == nil || def.ID != t.Game || t.Ticket == nil {
 		return nil, kit.Errorf("this game can not be played on two tablets")
 	}
-	cl, err := NewClient(set.Address)
+	cl, err := newClient(set)
 	if err != nil {
 		return nil, err
 	}
@@ -1047,11 +1054,15 @@ func (p *Paired) View() any {
 	}
 	lv["why"] = why
 	lv["over"] = p.over() // the round has its result (kit.Ender): New and the band follow it in every game
+	near := p.set.nearby()
 	switch lv["state"] {
 	case "away":
 		lv["text"], lv["hint"] = other+" is away", "Ask "+other+" to wake the tablet"
+		if near {
+			lv["text"], lv["hint"] = NearLooking, NearClose
+		}
 	case "ended":
-		if p.st != nil && p.st.Ended != "" {
+		if p.st != nil && p.st.Ended != "" && !p.final {
 			switch why {
 			case WhyLeft:
 				lv["text"] = other + " ended the game."
@@ -1061,8 +1072,14 @@ func (p *Paired) View() any {
 				lv["text"] = "Both tablets slept more than 20 minutes. The game ended."
 			case WhyAge:
 				lv["text"] = "This game ran for 4 hours. The room ends a game after 4 hours."
+				if near {
+					lv["text"] = NearAge
+				}
 			case WhyClosed:
 				lv["text"] = "The game room stopped."
+				if near {
+					lv["text"] = NearStopped
+				}
 			case WhyAgain:
 				lv["text"] = "The next round starts."
 			}

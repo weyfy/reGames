@@ -147,7 +147,7 @@ func safeStep(t *testing.T, h *link.Hall) {
 	if job == nil {
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second) // a guard: a step takes milliseconds alone
 	defer cancel()
 	safeApply(t, job(ctx))
 }

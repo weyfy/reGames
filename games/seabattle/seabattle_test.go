@@ -280,7 +280,12 @@ func TestAgainstTheTablet(t *testing.T) {
 	}
 }
 
+// A job whose player left gives no shot and ends at once: before the aim's answer and before the pause. Alone on
+// this machine it took well under 1 ms (2026-12-12); the bound of 5 s is a guard against a hang, no more (a wall
+// clock says little on a busy machine). The pause is a minute here, so a job that waits it out fails the guard.
 func TestThinkStopsWhenThePlayerLeaves(t *testing.T) {
+	defer func(p time.Duration) { shotPause = p }(shotPause)
+	shotPause = time.Minute
 	g := mk(t, `{"mode":"tablet","level":3}`, 2)
 	act(t, g, 0, `{"random":true}`)
 	act(t, g, 0, `{"ready":true}`)
@@ -300,8 +305,8 @@ func TestThinkStopsWhenThePlayerLeaves(t *testing.T) {
 	if job(ctx) != nil {
 		t.Fatal("a cancelled job gave a shot")
 	}
-	if time.Since(t0) > 100*time.Millisecond {
-		t.Fatal("a cancelled job took long")
+	if d := time.Since(t0); d > 5*time.Second {
+		t.Fatalf("a cancelled job took %v", d)
 	}
 }
 

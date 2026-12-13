@@ -1,0 +1,8 @@
+# Literary works with 30 or more sitelinks that have an author statement.
+SELECT ?w ?wsl WHERE {
+  hint:Query hint:optimizer "None" .
+  ?w wikibase:sitelinks ?wsl . hint:Prior hint:rangeSafe true .
+  FILTER(?wsl >= 30)
+  ?w wdt:P31 wd:Q7725634 .
+  FILTER EXISTS { ?w p:P50 ?st }
+}

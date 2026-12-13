@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"gamespaper/kit"
+	"gamespaper/kit/latetest"
 )
 
 func newState(t *testing.T, opts string) *state {
@@ -211,8 +212,21 @@ func TestEnds(t *testing.T) {
 	}
 }
 
+// testDepth: the depths the tests search to ([0]: the hint), with no time limit. A time limit ends a search
+// earlier the busier the machine is, and a test that asks what it found then fails on a busy machine; a depth
+// ends at the same move on any machine.
+var testDepth = [levels + 1]int{8, 1, 3, 7, 10}
+
+// atDepth gives the levels the depths d and takes their time limits away for one test.
+func atDepth(t *testing.T, d [levels + 1]int) {
+	t.Helper()
+	oldD, oldB := depth, budget
+	depth, budget = d, [levels + 1]time.Duration{}
+	t.Cleanup(func() { depth, budget = oldD, oldB })
+}
+
 func TestUndoAndTablet(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 50 * time.Millisecond, 50 * time.Millisecond, 50 * time.Millisecond, 50 * time.Millisecond}
+	atDepth(t, testDepth)
 	g := newState(t, `{"mode":"tablet","human":1,"level":3}`)
 	if g.Think() != nil {
 		t.Fatal("the tablet thinks on the player's turn")
@@ -383,13 +397,13 @@ func playOut(t *testing.T, first, second int, seed uint64) (int8, int) {
 }
 
 func TestFullGame(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond}
+	atDepth(t, testDepth)
 	w, n := playOut(t, 2, 2, 3)
 	t.Logf("level 2 against itself: winner %d after %d sowings", w, n)
 }
 
 func TestTopBeatsLowest(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 100 * time.Millisecond, 100 * time.Millisecond, 100 * time.Millisecond, 150 * time.Millisecond}
+	atDepth(t, testDepth)
 	wins := 0
 	for i := 0; i < 6; i++ {
 		top := int8(1 + i%2)
@@ -409,7 +423,9 @@ func TestTopBeatsLowest(t *testing.T) {
 	}
 }
 
-// TestSpeed logs the time of one tablet move per level from the opening, with the real limits.
+// TestSpeed logs the time of one tablet move per level from the opening, with the real limits. A search ends at
+// its limit and the move it is in. A wall clock says little on a busy machine, so a search fails only 5 s past its
+// limit: a guard against a search that does not stop, no more.
 func TestSpeed(t *testing.T) {
 	budget = [levels + 1]time.Duration{0, time.Second / 2, time.Second / 2, time.Second, 2 * time.Second}
 	g := newState(t, `{"mode":"two"}`)
@@ -422,12 +438,10 @@ func TestSpeed(t *testing.T) {
 	h := bestMove(context.Background(), g.p, 0, 0, kit.Rand(1, 1))
 	t.Logf("hint: %v (pit %d)", time.Since(start), h)
 	for lv := 1; lv <= levels; lv++ {
-		start := time.Now()
-		i := bestMove(context.Background(), g.p, lv, budget[lv], kit.Rand(1, uint64(lv)))
-		el := time.Since(start)
-		t.Logf("level %d: %v (pit %d)", lv, el, i)
-		if el > budget[lv]+200*time.Millisecond {
-			t.Fatalf("level %d took %v", lv, el)
-		}
+		var i int8
+		latetest.Check(t, fmt.Sprintf("level %d", lv), budget[lv], latetest.Spin, func() {
+			i = bestMove(context.Background(), g.p, lv, budget[lv], kit.Rand(1, uint64(lv)))
+		})
+		t.Logf("level %d: pit %d", lv, i)
 	}
 }

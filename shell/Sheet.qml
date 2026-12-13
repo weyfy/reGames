@@ -41,6 +41,7 @@ Rectangle {
     Item { id: keyStop; Keys.onPressed: (e) => e.accepted = true }
     MouseArea { anchors.fill: parent }
     Rectangle {
+        objectName: "panel" // page tests measure it (tools/qmltest/tst_diary.qml)
         x: Math.floor((parent.width - width) / 2); y: Math.floor((parent.height - height) / 2)
         width: Math.round(Math.min(parent.width - 80 * s.app.u, 1400 * s.app.u))
         height: Math.round(Math.max(s.tallest, col.implicitHeight) + 136 * s.app.u + buttons.height)

@@ -39,6 +39,19 @@ Item {
         name: "DeltaPage"
         when: windowShown
 
+        // The page settles: its layout is done and no cleaning step (shell/Clean.qml, 300 ms of black) runs.
+        // 20 s are a guard; alone this takes the 300 ms of one step.
+        function settle() {
+            const cleaning = it => {
+                if (it.blackEnd !== undefined && it.look !== undefined && it.visible && !it.black) return true
+                for (let k = 0; k < it.children.length; k++) if (cleaning(it.children[k])) return true
+                return false
+            }
+            wait(0); waitForPolish(root.Window.window, 20000)
+            tryVerify(() => !cleaning(root), 20000, "the cleaning steps end")
+            waitForPolish(root.Window.window, 20000)
+        }
+
         // The blocks of the page as boxes.
         function blocks() {
             return [
@@ -52,7 +65,7 @@ Item {
             ]
         }
         function layout(side) {
-            show("autumn"); wait(50)
+            show("autumn"); wait(0); waitForPolish(root.Window.window, 20000)
             const bs = blocks()
             for (const b of bs) {
                 verify(b.x >= 0 && b.y >= 0 && b.x + b.w <= root.width + 0.5 && b.y + b.h <= root.height + 0.5, side + ": " + b.n + " off the screen: " + JSON.stringify(b))
@@ -95,7 +108,7 @@ Item {
             return 2 * best
         }
         function taps(side) {
-            show("autumn"); wait(50)
+            show("autumn"); wait(0); waitForPolish(root.Window.window, 20000)
             let tile = 1e9, edge = 1e9
             for (const t of [0, 10, 21]) tile = Math.min(tile, room("tile", t, page.tcx(t), page.tcy(t)))
             for (const e of [0, 15, page.v.edges.length - 1]) {
@@ -111,7 +124,7 @@ Item {
         }
         function texts(side) {
             for (const n of root.names) {
-                show(n); wait(30)
+                show(n); wait(0); waitForPolish(root.Window.window, 20000)
                 const cut = root.find(page, o => o.visible && o.truncated === true && o.text !== undefined && o.text !== "", [])
                 for (const c of cut) console.log(side + " " + n + ": cut: " + c.text)
                 verify(cut.length === 0, side + " " + n + ": " + cut.length + " texts are cut")
@@ -122,7 +135,7 @@ Item {
             const t = v.tiles.findIndex(x => x.open && !x.wet && x.owner < 0)
             verify(t >= 0, "a tile for a hut")
             v.tiles[t].hut = "" // the goods are there
-            fake.view = v; wait(30)
+            fake.view = v; wait(0); waitForPolish(root.Window.window, 20000)
             fake.acts = []
             mouseClick(root, page.tcx(t), page.tcy(t))
             compare(page.selTile, t)
@@ -148,7 +161,7 @@ Item {
                 for (let e = 0; e < page.v.edges.length; e++) sel.push(["edge", e])
                 for (const [kind, i] of sel) {
                     page.selKind = kind; page.selI = i
-                    wait(1)
+                    wait(0); waitForPolish(root.Window.window, 20000)
                     const btns = root.find(choices, o => typeof o.clicked === "function" && o.strong !== undefined && shown(o), [])
                     for (const b of btns) {
                         const p = b.mapToItem(choices, 0, 0)
@@ -175,13 +188,13 @@ Item {
             const wheel = root.find(page, o => o.look !== undefined && o.d !== undefined && o.season !== undefined, [])[0]
             verify(!!wheel, "the season wheel")
             for (const n of ["start", "summer", "autumn", "winter"]) {
-                show(n); wait(300)
+                show(n); settle()
                 const q = wheel.season, d = wheel.d, word = page.seasonShort[q]
                 const lab = root.find(wheel, o => o.text === word, [])[0]
                 verify(!!lab, "the word " + word)
-                lab.visible = false; wait(100)
+                lab.visible = false; wait(0); waitForPolish(root.Window.window, 20000)
                 const bare = grabImage(root)
-                lab.visible = true; wait(100)
+                lab.visible = true; wait(0); waitForPolish(root.Window.window, 20000)
                 const im = grabImage(root)
                 const o = wheel.mapToItem(root, 0, 0), cx = o.x + d / 2, cy = o.y + d / 2, r = d / 2 - 3
                 const am = -Math.PI / 2 + (q + 0.5) * Math.PI / 2, len = r * wheel.hand, lw = Math.max(4, d * 0.04)
@@ -208,13 +221,16 @@ Item {
                     if (n === "boat") { const e = page.v.events.find(x => x.kind === "boat"); if (e) page.choose("edge", e.tile) }
                     if (n === "autumn") { const t = page.tiles.findIndex(x => x.warn); if (t >= 0) page.choose("tile", t) }
                     const ends = n === "end" || n === "sameEnd"
-                    wait(ends ? 900 : 600) // the end card waits 700 ms for the helper's word
+                    if (ends) // the end card waits 700 ms for the helper's word (shell/EndCard.qml); 20 s is a guard
+                        tryVerify(() => root.find(page, o => o.winWord !== undefined && o.looked !== undefined && o.visible, []).length > 0,
+                            20000, "the end card comes")
+                    wait(600) // a changed place is black for 300 ms first (shell/Clean.qml): for the picture
                     const tag = "/shots/delta-" + side + "-" + n + (colour ? "" : "-nocolour")
                     try { grabImage(root).save(tag + ".png") } catch (e) { }
                     if (ends && colour) {
                         const card = root.find(page, o => o.winWord !== undefined && o.looked !== undefined, [])[0]
                         verify(!!card && card.visible, "the end card shows")
-                        card.looked = true; wait(100)
+                        card.looked = true; wait(0); waitForPolish(root.Window.window, 20000)
                         try { grabImage(root).save(tag + "-looked.png") } catch (e) { }
                         card.looked = false
                     }
@@ -223,10 +239,10 @@ Item {
                 }
             }
             Prefs.colour = true
-            show("start"); wait(30); page.openTold = false; offerSheetShot(side)
+            show("start"); wait(0); waitForPolish(root.Window.window, 20000); page.openTold = false; offerSheetShot(side)
         }
         function offerSheetShot(side) {
-            show("summer"); wait(30)
+            show("summer"); wait(0); waitForPolish(root.Window.window, 20000)
             const sheet = root.find(page, o => o.title !== undefined && String(o.title).startsWith("An offer"), [])[0]
             verify(!!sheet, "the offer sheet")
             sheet.openNew()
@@ -251,7 +267,7 @@ Item {
                 const t = page.tiles.findIndex(x => x.warn)
                 verify(t >= 0, "a tile the next flood takes")
                 if (chosen) page.choose("tile", t)
-                wait(300)
+                settle()
                 const im = grabImage(root), R = page.rad, cx = page.tcx(t), cy = page.tcy(t)
                 const dark = (x, y) => { const c = im.pixel(Math.round(x), Math.round(y)); return (c.r + c.g + c.b) / 3 < 80 / 255 }
                 const white = (x, y) => { const c = im.pixel(Math.round(x), Math.round(y)); return c.r >= 250 / 255 && c.g >= 250 / 255 && c.b >= 250 / 255 }
@@ -274,11 +290,11 @@ Item {
         function each(side) { layout(side); taps(side); texts(side); build(side); fit(side); wheelHand(side); warnMark(side); shoot(side) }
 
         function test_upright() {
-            fake.landscape = false; root.width = 1620; root.height = 2160; wait(50)
+            fake.landscape = false; root.width = 1620; root.height = 2160; wait(0); waitForPolish(root.Window.window, 20000)
             each("upright")
         }
         function test_side() {
-            fake.landscape = true; root.width = 2160; root.height = 1620; wait(50)
+            fake.landscape = true; root.width = 2160; root.height = 1620; wait(0); waitForPolish(root.Window.window, 20000)
             each("side")
             fake.landscape = false; root.width = 1620; root.height = 2160
         }

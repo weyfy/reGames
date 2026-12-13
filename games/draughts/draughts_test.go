@@ -25,7 +25,7 @@ func newState(t *testing.T, opts string) *state {
 func setup(t *testing.T, rules string, turn int8, pieces map[int]int8) *state {
 	t.Helper()
 	g := newState(t, `{"mode":"two","rules":"`+rules+`"}`)
-	g.p.b = [64]int8{}
+	g.p.b = [100]int8{}
 	for q, v := range pieces {
 		if !dark(q) {
 			t.Fatalf("square %d is light", q)
@@ -262,7 +262,7 @@ func TestDraws(t *testing.T) {
 	// The flying kings stand off each other's lines.
 	g = setup(t, "german", 1, map[int]int8{sq(7, 2): 3, sq(0, 1): 4})
 	walk := [][2]int{{58, 51}, {1, 8}, {51, 58}, {8, 1}}
-	for i := 0; i < quietLimit && !g.over(); i++ {
+	for i := 0; i < g.p.vt().quiet && !g.over(); i++ {
 		w := walk[i%len(walk)]
 		g.reps = map[string]int{} // only the quiet count here
 		if err := g.play([]int{w[0], w[1]}); err != nil {
@@ -350,11 +350,22 @@ func TestSaveAndHostileFiles(t *testing.T) {
 	}
 }
 
+// testDepth: the depths the tests search to ([0]: the hint), with no time limit. A time limit ends a search
+// earlier the busier the machine is, and a test that asks what it found then fails on a busy machine; a depth
+// ends at the same move on any machine.
+var testDepth = [levels + 1]int{4, 1, 3, 6, 6}
+
+// atDepth gives the levels the depths d and takes their time limits away for one test.
+func atDepth(t *testing.T, d [levels + 1]int) {
+	t.Helper()
+	oldD, oldB := depth, budget
+	depth, budget = d, [levels + 1]time.Duration{}
+	t.Cleanup(func() { depth, budget = oldD, oldB })
+}
+
 // A full game, the tablet against itself; the save of the end loads to the same end.
 func TestFullGame(t *testing.T) {
-	old := budget
-	defer func() { budget = old }()
-	budget = [levels + 1]time.Duration{0, 30 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond}
+	atDepth(t, testDepth)
 	for _, rules := range []string{"german", "english"} {
 		g := newState(t, `{"mode":"two","rules":"`+rules+`"}`)
 		rnd := kit.Rand(7, 7)
@@ -378,9 +389,7 @@ func TestFullGame(t *testing.T) {
 
 // The strongest level beats the lowest in most games.
 func TestTopBeatsLowest(t *testing.T) {
-	old := budget
-	defer func() { budget = old }()
-	budget = [levels + 1]time.Duration{0, 100 * time.Millisecond, 100 * time.Millisecond, 100 * time.Millisecond, 150 * time.Millisecond}
+	atDepth(t, testDepth)
 	for _, rules := range []string{"german", "english"} {
 		wins, games := 0, 6
 		for i := 0; i < games; i++ {

@@ -1,0 +1,120 @@
+# fact id	mark (child: an everyday element, the only elements for children; surprising: never a question for children)	reason
+animal:Q140:mammal	child	an animal every child knows: the lion
+animal:Q144:mammal	child	an animal every child knows: the dog
+animal:Q146:mammal	child	an animal every child knows: the cat
+animal:Q780:bird	child	an animal every child knows: the chicken
+animal:Q787:mammal	child	an animal every child knows: the pig
+animal:Q830:mammal	child	an animal every child knows: cattle: the cow
+animal:Q1367:mammal	child	an animal every child knows: the monkey
+animal:Q2102:reptile	child	an animal every child knows: the snake
+animal:Q4388:mammal	child	an animal every child knows: the squirrel
+animal:Q4504:reptile	child	an animal every child knows: the Komodo dragon
+animal:Q6145:mammal	child	an animal every child knows: the hedgehog
+animal:Q7367:insect	child	an animal every child knows: the mosquito
+animal:Q7368:mammal	child	an animal every child knows: the sheep
+animal:Q7369:mammal	child	a classic of school: the dolphin is a mammal, not a fish
+animal:Q7378:mammal	child	an animal every child knows: the elephant
+animal:Q8331:mammal	child	an animal every child knows: the fox
+animal:Q9394:mammal	child	an animal every child knows: the rabbit
+animal:Q14683:bird	child	an animal every child knows: the sparrow
+animal:Q15872:reptile	child	an animal every child knows: the gecko
+animal:Q17592:bird	child	an animal every child knows: the ostrich
+animal:Q19939:mammal	child	an animal every child knows: the tiger
+animal:Q22718:amphibian	child	a classic of school: the axolotl is an amphibian, not a reptile
+animal:Q25317:bird	child	an animal every child knows: the barn owl
+animal:Q25334:bird	child	an animal every child knows: the robin
+animal:Q25348:bird	child	an animal every child knows: the duck of every pond
+animal:Q25352:bird	child	an animal every child knows: the stork
+animal:Q25402:bird	child	an animal every child knows: the swan of every park
+animal:Q26395:amphibian	child	a classic of school: the salamander is an amphibian, not a reptile
+animal:Q26838:mammal	child	an animal every child knows: the hare
+animal:Q26843:mammal	child	a classic of school: the orca is a mammal, not a fish
+animal:Q27465:amphibian	child	an animal every child knows: the frog
+animal:Q30034:insect	child	an animal every child knows: the honey bee
+animal:Q30258:insect	child	an animal every child knows: the hornet
+animal:Q33602:mammal	child	an animal every child knows: the giant panda
+animal:Q33609:mammal	child	an animal every child knows: the polar bear
+animal:Q34505:mammal	child	an animal every child knows: the hippopotamus
+animal:Q34718:mammal	child	an animal every child knows: the rhinoceros
+animal:Q36101:mammal	child	an animal every child knows: the koala
+animal:Q37686:reptile	child	an animal every child knows: the chameleon
+animal:Q41050:mammal	child	an animal every child knows: the orangutan
+animal:Q42196:mammal	child	a classic of school: the blue whale is a mammal, not a fish
+animal:Q42569:mammal	child	an animal every child knows: the llama
+animal:Q48186:reptile	child	an animal every child knows: the king cobra
+animal:Q61865:bird	child	an animal every child knows: the peacock
+animal:Q80378:fish	child	an animal every child knows: the whale shark
+animal:Q81110:fish	child	an animal every child knows: the carp
+animal:Q120043:reptile	child	a classic of school: the sea turtle is a reptile, not an amphibian
+animal:Q121221:bird	child	an animal every child knows: the budgie
+animal:Q127216:bird	child	an animal every child knows: the bald eagle
+animal:Q129026:fish	child	an animal every child knows: the great white shark
+animal:Q134015:mammal	child	an animal every child knows: the meerkat
+animal:Q146375:amphibian	child	an animal every child knows: the toad
+animal:Q159543:insect	child	an animal every child knows: the ladybird
+animal:Q161829:bird	child	a classic of school: the emperor penguin is a bird, not a fish
+animal:Q165278:fish	child	an animal every child knows: the pike
+animal:Q166111:insect	child	an animal every child knows: the house fly
+animal:Q168745:reptile	child	a classic of school: the crocodile is a reptile, not an amphibian
+animal:Q170177:bird	child	an animal every child knows: the snowy owl
+animal:Q178202:fish	child	an animal every child knows: the guppy
+animal:Q179863:bird	child	an animal every child knows: the flamingo
+animal:Q187986:fish	child	an animal every child knows: the trout
+animal:Q188879:fish	child	an animal every child knows: the salmon
+animal:Q207347:reptile	child	an animal every child knows: the anaconda
+animal:Q268319:insect	child	an animal every child knows: the praying mantis
+animal:Q862089:mammal	child	an animal every child knows: the giraffe
+animal:Q4126704:mammal	child	an animal every child knows: the chimpanzee
+animal:Q5070208:mammal	child	an animal every child knows: the kangaroo
+element:Q556	child	an everyday element: in water; the lightest gas
+element:Q560	child	an everyday element: the gas of balloons that float
+element:Q623	child	an everyday element: coal, pencils and diamonds
+element:Q627	child	an everyday element: most of the air
+element:Q629	child	an everyday element: the air we breathe
+element:Q658	child	an everyday element: half of table salt
+element:Q663	child	an everyday element: foil and drink cans
+element:Q670	child	an everyday element: sand and computer chips
+element:Q677	child	an everyday element: nails, tools and steel
+element:Q682	child	an everyday element: the yellow stone of volcanoes and matches
+element:Q688	child	an everyday element: the smell of swimming pools; half of table salt
+element:Q706	child	an everyday element: bones, teeth and milk
+element:Q708	child	an everyday element: old pipes and fishing weights
+element:Q753	child	an everyday element: wires and old coins
+element:Q758	child	an everyday element: on nails against rust; in sun cream
+element:Q897	child	an everyday element: rings, coins and medals
+element:Q925	child	an everyday element: the silver liquid of old thermometers
+element:Q1090	child	an everyday element: coins, jewellery and medals
+element:Q1096	child	an everyday element: tin cans and tin soldiers
+element:Q1098	child	an everyday element: the fuel of nuclear power plants
+animal:Q9147:bird	surprising	often taken for a fish
+animal:Q15343:mammal	surprising	often taken for a bird
+animal:Q17134:reptile	surprising	often taken for an amphibian
+animal:Q26387:fish	surprising	often taken for a reptile
+animal:Q81207:reptile	surprising	often taken for an amphibian
+animal:Q81214:mammal	surprising	often taken for a fish
+animal:Q192095:reptile	surprising	often taken for an amphibian
+animal:Q193327:reptile	surprising	often taken for an amphibian
+animal:Q203538:reptile	surprising	often taken for an amphibian
+animal:Q1865281:mammal	surprising	often taken for a fish
+border:Q27:Q145	surprising	the border lies on the smaller island only
+border:Q36:Q159	surprising	the border exists only at a part of the larger country that lies apart from its main land
+border:Q37:Q159	surprising	the border exists only at a part of the larger country that lies apart from its main land
+border:Q41:Q43	surprising	a border between continents: Greece and Turkey
+border:Q43:Q219	surprising	a border between continents: Turkey and Bulgaria
+border:Q43:Q227	surprising	the border exists only at a part of the second country that lies apart from its main land, a few kilometres long
+border:Q79:Q801	surprising	a border between continents: Egypt and Israel
+border:Q148:Q159	surprising	a border between continents: China and Russia
+border:Q148:Q843	surprising	the border runs through land that states dispute
+border:Q148:Q889	surprising	the border is a short line at the end of a narrow mountain strip
+border:Q159:Q227	surprising	a border between continents: Russia and Azerbaijan
+border:Q159:Q230	surprising	a border between continents: Russia and Georgia
+border:Q159:Q232	surprising	a border between continents: Russia and Kazakhstan
+border:Q159:Q423	surprising	a border between continents: Russia and North Korea
+border:Q159:Q711	surprising	a border between continents: Russia and Mongolia
+border:Q252:Q574	surprising	a border between continents: Indonesia and Timor-Leste
+border:Q252:Q691	surprising	a border between continents: Indonesia and Papua New Guinea
+border:Q252:Q833	surprising	the border lies on one shared island only
+border:Q739:Q804	surprising	a border between continents: Colombia and Panama
+border:Q801:Q858	surprising	the border runs through land that states dispute
+continent:Q229:Q46	surprising	the island lies in Asia by its place; both sources say Europe
+continent:Q754:Q49	surprising	the islands lie off South America; both sources say North America

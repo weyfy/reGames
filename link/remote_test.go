@@ -196,10 +196,11 @@ func TestTwoRemotesPlayAWholeGame(t *testing.T) {
 
 // A player who stops asking is shown as away; when it asks again, the other screen hears it.
 func TestSlowPeerShowsAway(t *testing.T) {
-	addr, _ := startRoom(t, room.Config{Hold: 200 * time.Millisecond, Away: 300 * time.Millisecond})
+	// The away time is wide, so b's one step keeps it here until a sees it, also on a busy machine. a's held
+	// requests last 200 ms each: it steps until the away comes (about 15 steps alone), not for a fixed time.
+	addr, _ := startRoom(t, room.Config{Hold: 200 * time.Millisecond, Away: 3 * time.Second})
 	a, b := pair(t, addr)
-	time.Sleep(400 * time.Millisecond)
-	until(t, a, 10, func(v gview) bool { return v.Link.State == "away" })
+	until(t, a, 200, func(v gview) bool { return v.Link.State == "away" })
 	step(t, b)
 	until(t, a, 10, func(v gview) bool { return v.Link.State == "play" })
 	// One player ends the game: the other screen says so.

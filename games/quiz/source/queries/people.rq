@@ -1,0 +1,10 @@
+# Painters and composers with 40 or more sitelinks: occupation, birth, death, MusicBrainz id.
+SELECT ?a ?asl ?occ ?birth ?death ?mba WHERE {
+  hint:Query hint:optimizer "None" .
+  ?a wikibase:sitelinks ?asl . hint:Prior hint:rangeSafe true .
+  FILTER(?asl >= 40)
+  ?a wdt:P106 ?occ . FILTER(?occ IN (wd:Q1028181, wd:Q36834))
+  OPTIONAL { ?a wdt:P569 ?birth }
+  OPTIONAL { ?a wdt:P570 ?death }
+  OPTIONAL { ?a wdt:P434 ?mba }
+}

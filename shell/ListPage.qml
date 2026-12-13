@@ -13,20 +13,27 @@ Item {
     readonly property var kinds: ({ chess: "board", goban: "board", fourrow: "board", dots: "board",
         mill: "board", draughts: "board", reversi: "board", mancala: "board", fiverow: "board",
         backgammon: "board", seabattle: "board", codebreaker: "board",
-        foxgeese: "board", konane: "board", honeycomb: "board",
+        foxgeese: "board", konane: "board", honeycomb: "board", tafl: "board", xiangqi: "board",
+        losingchess: "board", plakoto: "board",
         patience: "cards", ludo: "dice", yacht: "dice", snakes: "dice", dominoes: "dice", liarsdice: "dice",
         sudoku: "puzzle", nonogram: "puzzle", bridges: "puzzle", fifteen: "puzzle", pairs: "puzzle",
-        sudokurace: "puzzle", deephalls: "puzzle",
+        sudokurace: "puzzle", deephalls: "puzzle", hallstogether: "puzzle",
         mines: "puzzle", pegs: "puzzle", knight: "puzzle", queens: "puzzle",
-        pipes: "puzzle", galaxies: "puzzle", dominosa: "puzzle", tents: "puzzle",
-        eights: "cards", sixtysix: "cards", rummy: "cards", gofish: "cards", war: "cards", torchdeck: "cards",
+        pipes: "puzzle", maze: "puzzle", galaxies: "puzzle", dominosa: "puzzle", tents: "puzzle",
+        lanterns: "puzzle", plusminus: "puzzle",
+        neighbours: "puzzle",
+        cages: "puzzle", skyline: "puzzle", greater: "puzzle", shade: "puzzle",
+        hedge: "puzzle", beads: "puzzle", railway: "puzzle",
+        logicgrid: "puzzle",
+        eights: "cards", sixtysix: "cards", rummy: "cards", gofish: "cards", war: "cards", seventeen: "cards", torchdeck: "cards",
         oldmaid: "cards", cribbage: "cards", spite: "cards", hearts: "cards", skat: "cards", doppelkopf: "cards",
         canasta: "cards", mystery: "cards",
         market: "dice", poker: "cards",
         spider: "cards", freecells: "cards", golf: "cards", pyramid: "cards", yukon: "cards", clock: "cards",
         tenthousand: "dice", pig: "dice", hundred: "dice", ship: "dice", shutbox: "dice",
         words: "words", letters: "words", letterstwo: "words", crosstiles: "words", drawguess: "words", categories: "words",
-        wordsteps: "words", folded: "words", dicesheets: "dice", racetrack: "board",
+        wordsteps: "words", folded: "words", dicesheets: "dice", racetrack: "board", sprouts: "board",
+        wordchain: "words", ghost: "words", wordsearch: "words", quiz: "words",
         conquest: "board", delta: "board", raid: "board", dicecup: "dice",
         pentest: "tool" })
     // Older kind names: a kind and its tab. "table" was the tab of table games, later "Cards and dice", now two
@@ -103,17 +110,39 @@ Item {
             }
         }
     }
+    // Upright the lobby and play nearby share one frame, a line between them: two frames, their padding and the
+    // gap cost a row of tiles (G9e: at rest five rows upright, the 49 games for two on five pages).
+    readonly property bool oneFrame: !app.landscape
+    Rectangle {
+        visible: page.tab === "together" && page.oneFrame
+        x: page.m; y: lobbyCard.y; width: page.width - 2 * page.m; height: lobbyCard.height + nearbyCard.height
+        radius: Math.round(20 * page.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
+        Rectangle { y: lobbyCard.height - Math.round(Theme.line / 2); width: parent.width; height: Theme.line; color: Theme.ink }
+    }
     LobbyCard {
         id: lobbyCard
         app: page.app
         visible: page.tab === "together"
+        framed: !page.oneFrame; padY: page.oneFrame ? Math.round(20 * page.u) : Math.round(36 * page.u)
         x: page.m; y: tabRow.y + tabRow.height + page.m
-        width: page.width - 2 * page.m
+        width: page.app.landscape ? Math.round((page.width - 3 * page.m) / 2) : page.width - 2 * page.m
+    }
+    // Play nearby (docs/nearby.md): two tablets over the radio; under the lobby, beside it on the side.
+    NearbyCard {
+        id: nearbyCard
+        app: page.app
+        visible: page.tab === "together"
+        framed: !page.oneFrame; padY: page.oneFrame ? Math.round(20 * page.u) : Math.round(36 * page.u)
+        x: page.app.landscape ? lobbyCard.x + lobbyCard.width + page.m : page.m
+        y: page.app.landscape ? lobbyCard.y : lobbyCard.y + lobbyCard.height
+        width: page.app.landscape ? page.width - x - page.m : page.width - 2 * page.m
     }
     // The tiles of the open tab: as many rows as fit, then pages.
     Item {
         id: field
-        x: page.m; y: (lobbyCard.visible ? lobbyCard.y + lobbyCard.height : tabRow.y + tabRow.height) + page.m
+        objectName: "listField"
+        x: page.m; y: (nearbyCard.visible ? Math.max(lobbyCard.y + lobbyCard.height, nearbyCard.y + nearbyCard.height) : tabRow.y + tabRow.height) + page.m
         width: page.width - 2 * page.m; height: page.height - y - page.m
         readonly property int cols: page.app.landscape ? 3 : 2
         readonly property int tileH: Math.round(230 * page.u)
@@ -130,8 +159,20 @@ Item {
         readonly property int pagerH: Math.round(Theme.touch * page.u) + gap
         function rowsIn(h) { return rowsWith(h, gap) }
         readonly property bool paged: page.shown.length > cols * rowsIn(height)
-        readonly property int perPage: cols * rowsIn(paged ? height - pagerH : height)
-        readonly property int pages: Math.max(1, Math.ceil(page.shown.length / perPage))
+        // fit: the most tiles one page holds. The pages share the rows of tiles evenly, the fuller pages first,
+        // so the last page is never one tile alone: 25 games on three pages are 10, 8 and 7 upright. When a
+        // part-filled last row would leave the last page under half the first (55 on the side: 9, 9, 9, 9, 9, 6
+        // and 4), the last page takes one of the extra rows: 9, 9, 9, 9, 6, 6 and 7.
+        readonly property int fit: cols * rowsIn(paged ? height - pagerH : height)
+        readonly property int pages: Math.max(1, Math.ceil(page.shown.length / fit))
+        readonly property int rows: Math.ceil(page.shown.length / cols)
+        function firstOf(k) { // page k's first tile
+            const n = page.shown.length, base = Math.floor(rows / pages), extra = rows % pages
+            const even = j => Math.min(n, cols * (j * base + Math.min(j, extra)))
+            if (k >= pages) return n
+            const late = extra > 0 && pages > 1 && 2 * (n - even(pages - 1)) < even(1) ? 1 : 0
+            return Math.min(n, cols * (k * base + Math.min(k, extra - late)))
+        }
         readonly property int at: Math.min(page.pageNo, pages - 1)
 
         Label {
@@ -141,7 +182,7 @@ Item {
             text: page.tab === "together" ? "No game here plays on both tablets. Update Games on both." : "No games of this kind in this copy of the app."
         }
         Repeater {
-            model: page.shown.slice(field.at * field.perPage, (field.at + 1) * field.perPage)
+            model: page.shown.slice(field.firstOf(field.at), field.firstOf(field.at + 1))
             Rectangle {
                 id: tile
                 readonly property string kind: page.kindOf(modelData)

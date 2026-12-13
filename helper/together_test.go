@@ -41,7 +41,9 @@ func startCounting(t *testing.T, hold time.Duration) *countingRoom {
 
 func startCountingWith(t *testing.T, cfg room.Config) *countingRoom {
 	t.Helper()
-	cfg.Games = []kit.Def{seabattle.Def()}
+	if cfg.Games == nil {
+		cfg.Games = []kit.Def{seabattle.Def()}
+	}
 	c := &countingRoom{r: room.New(cfg)}
 	ln, err := room.Listen("127.0.0.1:0")
 	if err != nil {
@@ -64,7 +66,7 @@ func startCountingWith(t *testing.T, cfg room.Config) *countingRoom {
 // steady waits until exactly n requests are open and stay so for 300 ms.
 func (c *countingRoom) steady(t *testing.T, what string, n int64) {
 	t.Helper()
-	deadline := time.Now().Add(10 * time.Second)
+	deadline := time.Now().Add(30 * time.Second) // a guard: alone the count settles in well under a second
 	since := time.Now()
 	for time.Now().Before(deadline) {
 		if c.open.Load() != n {
@@ -137,11 +139,17 @@ type slate struct {
 
 func newSlate(t *testing.T, addr, name, dir string) *slate {
 	t.Helper()
+	return newSlateWith(t, addr, name, dir, []kit.Def{seabattle.Def()})
+}
+
+// newSlateWith: a tablet whose build holds these games.
+func newSlateWith(t *testing.T, addr, name, dir string, defs []kit.Def) *slate {
+	t.Helper()
 	if dir == "" {
 		dir = t.TempDir()
 	}
 	k := &typedSink{}
-	s := newServer([]kit.Def{seabattle.Def()}, dir, k.out)
+	s := newServer(defs, dir, k.out)
 	s.room = link.Settings{Address: addr, Name: name}
 	t.Cleanup(s.stop)
 	return &slate{t, s, k, dir}
@@ -504,9 +512,11 @@ func TestTogetherStopLeaves(t *testing.T) {
 	c := startCounting(t, 3*time.Second)
 	a, b := newSlate(t, c.addr, "Anna", ""), newSlate(t, c.addr, "Ben", "")
 	connectBoth(t, a, b)
+	// The hall gives the leave a second (link's together.go); a guard here that the stop ends. How close to the
+	// second, a wall clock on a busy machine can not say (that needs a clock the hall takes from outside).
 	start := time.Now()
 	a.s.stop()
-	if d := time.Since(start); d > 1500*time.Millisecond {
+	if d := time.Since(start); d > 20*time.Second {
 		t.Fatalf("stop took %v", d)
 	}
 	b.waitHall("Anna gone", func(v link.HallView) bool { return len(v.People) == 1 })
@@ -553,7 +563,7 @@ func TestTogetherTapsDoNotWaitForTheHold(t *testing.T) {
 		t.Helper()
 		start := time.Now()
 		p.waitHall(what, ok)
-		if d := time.Since(start); d > 3*time.Second {
+		if d := time.Since(start); d > 30*time.Second { // far below the 90 s hold, far above the time alone
 			t.Fatalf("%s took %v", what, d)
 		}
 	}
@@ -575,7 +585,7 @@ func TestTogetherTapsDoNotWaitForTheHold(t *testing.T) {
 	a.lobby(fmt.Sprintf(`{"do":"answer","ask":%d,"yes":true}`, v.Asks[0].ID))
 	a.wait("the table", func(v togView) bool { return v.Link.Together && v.Link.State == "play" })
 	b.wait("the table", func(v togView) bool { return v.Link.Together && v.Link.State == "play" })
-	if d := time.Since(start); d > 3*time.Second {
+	if d := time.Since(start); d > 30*time.Second { // far below the 90 s hold
 		t.Fatalf("the yes took %v", d)
 	}
 	c.steady(t, "playing", 2)

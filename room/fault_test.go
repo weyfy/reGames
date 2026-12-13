@@ -80,19 +80,19 @@ func answers(t *testing.T, r *Room) {
 		if c != 200 {
 			t.Fatalf("the next request got %d", c)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(20 * time.Second): // a guard: alone it answers within milliseconds
 		t.Fatal("the room no longer answers")
 	}
 }
 
-// closes fails the test unless Close returns within 2 s.
+// closes fails the test unless Close returns within 20 s: a guard, alone it returns within milliseconds.
 func closes(t *testing.T, r *Room) {
 	t.Helper()
 	done := make(chan struct{})
 	go func() { r.Close(); close(done) }()
 	select {
 	case <-done:
-	case <-time.After(2 * time.Second):
+	case <-time.After(20 * time.Second):
 		t.Fatal("Close does not return")
 	}
 }
@@ -115,7 +115,7 @@ func TestGameFaultEndsOnlyItsTable(t *testing.T) {
 				if at == "act" {
 					must(t, call(r, req{path: "/api/act", body: `{"n":1,"act":{"win":true}}`, token: tk.Token, remote: addrN(1)}), 200)
 				}
-				deadline := time.Now().Add(2 * time.Second)
+				deadline := time.Now().Add(20 * time.Second) // a guard
 				for {
 					st := state(t, must(t, call(r, req{path: "/api/view?since=0", token: tk.Token, remote: addrN(1)}), 200))
 					if st.Ended == link.EndedClosed {

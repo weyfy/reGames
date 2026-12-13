@@ -95,7 +95,7 @@ Item {
         function init() {
             const v = root.view(4); v.myTurn = false; v.turn = 1
             fake.view = v; fake.acts = []; fake.noticeText = ""
-            wait(20)
+            wait(0); waitForPolish(root.Window.window, 20000)
         }
         function shoot(name) {
             wait(400)
@@ -109,7 +109,7 @@ Item {
         }
         function check(side, places) {
             fake.view = root.view(places)
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const cs = root.cells()
             compare(cs.length, 19 * places, side + " " + places + ": a cell per card and seat")
             const finger = Math.max(80, Theme.touch * fake.u * 0.85)
@@ -159,7 +159,7 @@ Item {
         }
         // the buttons of the bottom line lie whole on the page, apart from each other and from the line beside them
         function buttonsFit(what) {
-            wait(50) // the row lays out a button that just turned visible in the next frame
+            wait(0); waitForPolish(root.Window.window, 20000) // the row lays out a button that just turned visible in the next frame
             const bs = ["Lantern", "Ask", "Answer", "Clear"].map(n => root.button(n)).filter(b => b && b.visible)
             const mine = root.find(page, it => it.visible && it.text === page.myText && it.text !== "")
             for (let i = 0; i < bs.length; i++) {
@@ -186,7 +186,7 @@ Item {
             fake.landscape = true; root.width = 2160; root.height = 1620
             check("side", 4); shoot("mystery-sheet-side")
             check("side", 3); shoot("mystery-sheet-side-3")
-            fake.view = root.view(3, "show"); wait(100)
+            fake.view = root.view(3, "show"); wait(0); waitForPolish(root.Window.window, 20000)
             for (const h of root.handCards()) cardNameWhole(h, "side 3, show step")
             shoot("mystery-show-side-3")
             fake.landscape = false; root.width = 1620; root.height = 2160
@@ -194,7 +194,7 @@ Item {
 
         function test_cAsk() {
             fake.view = root.view(4); fake.acts = []
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.nameBox(0)); mouseClick(root.nameBox(13))
             compare(JSON.stringify(page.picked), JSON.stringify([0, 13]), "two cards picked")
             mouseClick(root.seat(2))
@@ -205,7 +205,7 @@ Item {
             mouseClick(ask)
             compare(root.last(), JSON.stringify({ ask: [0, 13], to: 2, lantern: false }))
             // the turn passes and comes back: with a lantern, three cards
-            init(); fake.view = root.view(4); wait(20)
+            init(); fake.view = root.view(4); wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.nameBox(5)); mouseClick(root.nameBox(2)); mouseClick(root.nameBox(9)); mouseClick(root.seat(1))
             const lantern = root.button("Lantern")
             verify(lantern && lantern.visible, "Lantern shows")
@@ -213,7 +213,7 @@ Item {
             mouseClick(root.button("Ask"))
             compare(root.last(), JSON.stringify({ ask: [2, 5, 9], to: 1, lantern: true }))
             // a fourth card is refused with a notice; my own seat is no target
-            init(); fake.view = root.view(4); wait(20)
+            init(); fake.view = root.view(4); wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.nameBox(0)); mouseClick(root.nameBox(1)); mouseClick(root.nameBox(2)); mouseClick(root.nameBox(3))
             compare(page.picked.length, 3, "three cards at most")
             verify(fake.noticeText.length > 0, "a notice says why")
@@ -230,7 +230,7 @@ Item {
                 fake.landscape = side; root.width = side ? 2160 : 1620; root.height = side ? 1620 : 2160
                 const what = side ? "side" : "upright"
                 // one of each picked: Lantern and Answer stand together, with Ask and Clear
-                init(); fake.view = root.view(4); wait(50)
+                init(); fake.view = root.view(4); wait(0); waitForPolish(root.Window.window, 20000)
                 mouseClick(root.nameBox(0)); mouseClick(root.nameBox(5)); mouseClick(root.nameBox(11))
                 verify(page.oneOfEach, what + ": one of each kind")
                 const l1 = root.button("Lantern")
@@ -239,7 +239,7 @@ Item {
                 compare(buttonsFit(what + ", one of each"), 4, what + ": Lantern, Ask, Answer and Clear stand in the row")
                 if (!side) shoot("mystery-lantern")
                 // Lantern on with two cards, then a third card that makes one of each: still on, and Ask sends it
-                init(); fake.view = root.view(4); wait(50)
+                init(); fake.view = root.view(4); wait(0); waitForPolish(root.Window.window, 20000)
                 mouseClick(root.nameBox(0)); mouseClick(root.nameBox(11)); mouseClick(root.seat(2))
                 mouseClick(root.button("Lantern"))
                 verify(root.button("Lantern").on, what + ": Lantern is on")
@@ -249,7 +249,7 @@ Item {
                 page.askNow() // what Ask runs
                 compare(root.last(), JSON.stringify({ ask: [0, 5, 11], to: 2, lantern: true }))
                 // Lantern off: Ask sends no lantern
-                init(); fake.view = root.view(4); wait(50)
+                init(); fake.view = root.view(4); wait(0); waitForPolish(root.Window.window, 20000)
                 mouseClick(root.nameBox(0)); mouseClick(root.nameBox(11)); mouseClick(root.seat(2))
                 mouseClick(root.button("Lantern")); mouseClick(root.button("Lantern"))
                 mouseClick(root.nameBox(5))
@@ -257,7 +257,7 @@ Item {
                 page.askNow()
                 compare(root.last(), JSON.stringify({ ask: [0, 5, 11], to: 2, lantern: false }))
                 // at three seats the row fits too
-                init(); fake.view = root.view(3); wait(50)
+                init(); fake.view = root.view(3); wait(0); waitForPolish(root.Window.window, 20000)
                 mouseClick(root.nameBox(0)); mouseClick(root.nameBox(5)); mouseClick(root.nameBox(11)); mouseClick(root.seat(1))
                 compare(buttonsFit(what + ", three seats"), 4, what + ": four buttons at three seats")
             }
@@ -266,7 +266,7 @@ Item {
 
         function test_dAnswer() {
             fake.view = root.view(4); fake.acts = []
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(root.nameBox(3)); mouseClick(root.nameBox(10)); mouseClick(root.nameBox(14))
             verify(page.oneOfEach, "one of each kind")
             mouseClick(root.button("Answer"))
@@ -285,7 +285,7 @@ Item {
 
         function test_eMarks() {
             fake.view = root.view(3); fake.acts = []; fake.noticeText = ""
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             // card 2 at the second seat: (2 + 1) % 6 = 3, maybe; the next mark wraps to empty
             mouseClick(root.cell(2, 1))
             compare(root.last(), JSON.stringify({ mark: [2, 1, 0] }))
@@ -307,7 +307,7 @@ Item {
 
         function test_fShow() {
             fake.view = root.view(4, "show"); fake.acts = []; fake.noticeText = ""
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             verify(!root.button("Ask") || !root.button("Ask").visible, "no question in the show step")
             mouseClick(root.nameBox(1))
             compare(fake.acts.length, 0, "a card I may not show sends nothing")
@@ -322,7 +322,7 @@ Item {
         function test_gTeach() {
             const v = root.view(4); v.teach = true
             fake.view = v; fake.acts = []
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const got = root.button("Got it")
             verify(got && got.visible, "the first game's lines show")
             onPage(got, "Got it")
@@ -335,7 +335,7 @@ Item {
             for (const side of [false, true]) {
                 fake.landscape = side; root.width = side ? 2160 : 1620; root.height = side ? 1620 : 2160
                 fake.view = root.overView(4); fake.acts = []
-                wait(100)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const hs = root.handCards()
                 compare(hs.map(h => h.modelData).join(","), "3,10,14", "the answer lies where the hand was")
                 for (let i = 0; i < 4; i++) {

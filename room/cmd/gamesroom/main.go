@@ -42,6 +42,7 @@ import (
 	"gamespaper/games/folded"
 	"gamespaper/games/fourrow"
 	"gamespaper/games/foxgeese"
+	"gamespaper/games/ghost"
 	"gamespaper/games/goban"
 	"gamespaper/games/gofish"
 	"gamespaper/games/hearts"
@@ -50,12 +51,14 @@ import (
 	"gamespaper/games/konane"
 	"gamespaper/games/letterstwo"
 	"gamespaper/games/liarsdice"
+	"gamespaper/games/losingchess"
 	"gamespaper/games/mancala"
 	"gamespaper/games/market"
 	"gamespaper/games/mill"
 	"gamespaper/games/mystery"
 	"gamespaper/games/oldmaid"
 	"gamespaper/games/pig"
+	"gamespaper/games/plakoto"
 	"gamespaper/games/poker"
 	"gamespaper/games/racetrack"
 	"gamespaper/games/raid"
@@ -67,10 +70,14 @@ import (
 	"gamespaper/games/sixtysix"
 	"gamespaper/games/skat"
 	"gamespaper/games/spite"
+	"gamespaper/games/sprouts"
 	"gamespaper/games/sudokurace"
+	"gamespaper/games/tafl"
 	"gamespaper/games/tenthousand"
 	"gamespaper/games/war"
+	"gamespaper/games/wordchain"
 	"gamespaper/games/wordsteps"
+	"gamespaper/games/xiangqi"
 	"gamespaper/kit"
 	"gamespaper/room"
 )
@@ -144,11 +151,12 @@ func config() room.Config {
 	return room.Config{
 		Games: []kit.Def{seabattle.Def(), dominoes.Def(), liarsdice.Def(), sudokurace.Def(), drawguess.Def(), categories.Def(),
 			letterstwo.Def(), codebreaker.Def(), fourrow.Def(), reversi.Def(), mill.Def(), draughts.Def(), mancala.Def(),
-			foxgeese.Def(), konane.Def(), honeycomb.Def(),
+			foxgeese.Def(), konane.Def(), honeycomb.Def(), tafl.Def(), xiangqi.Def(), losingchess.Def(), plakoto.Def(),
+			wordchain.Def(), ghost.Def(),
 			fiverow.Def(), dots.Def(), goban.Def(), chess.Def(), eights.Def(), sixtysix.Def(), rummy.Def(), gofish.Def(), war.Def(), market.Def(), poker.Def(),
 			tenthousand.Def(), pig.Def(), hundred.Def(), ship.Def(), shutbox.Def(),
 			oldmaid.Def(), cribbage.Def(), spite.Def(), hearts.Def(), skat.Def(), doppelkopf.Def(), canasta.Def(), mystery.Def(),
-			folded.Def(), wordsteps.Def(), dicesheets.Def(), racetrack.Def(),
+			folded.Def(), wordsteps.Def(), dicesheets.Def(), racetrack.Def(), sprouts.Def(),
 			conquest.Def(), delta.Def(), raid.Def(), crosstiles.Def()},
 		Rules: map[string]string{"seabattle": seabattle.Rules, "dominoes": dominoes.Rules, "liarsdice": liarsdice.Rules,
 			"sudokurace": sudokurace.Rules, "drawguess": drawguess.Rules, "categories": categories.Rules,
@@ -156,8 +164,10 @@ func config() room.Config {
 			"rummy": rummy.Rules, "gofish": gofish.Rules, "war": war.Rules, "market": market.Rules, "poker": poker.Rules,
 			"tenthousand": tenthousand.Rules, "pig": pig.Rules, "hundred": hundred.Rules, "ship": ship.Rules, "shutbox": shutbox.Rules,
 			"oldmaid": oldmaid.Rules, "cribbage": cribbage.Rules, "spite": spite.Rules, "hearts": hearts.Rules, "skat": skat.Rules, "doppelkopf": doppelkopf.Rules,
-			"canasta": canasta.Rules, "mystery": mystery.Rules, "folded": folded.Rules, "wordsteps": wordsteps.Rules, "dicesheets": dicesheets.Rules, "racetrack": racetrack.Rules,
-			"foxgeese": foxgeese.Rules, "konane": konane.Rules, "honeycomb": honeycomb.Rules,
+			"canasta": canasta.Rules, "mystery": mystery.Rules, "folded": folded.Rules, "wordsteps": wordsteps.Rules, "dicesheets": dicesheets.Rules, "racetrack": racetrack.Rules, "sprouts": sprouts.Rules,
+			"foxgeese": foxgeese.Rules, "konane": konane.Rules, "honeycomb": honeycomb.Rules, "tafl": tafl.Rules, "xiangqi": xiangqi.Rules,
+			"losingchess": losingchess.Rules, "plakoto": plakoto.Rules,
+			"wordchain": wordchain.Rules, "ghost": ghost.Rules,
 			"conquest": conquest.Rules, "delta": delta.Rules, "raid": raid.Rules, "crosstiles": crosstiles.Rules},
 	}
 }

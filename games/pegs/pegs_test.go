@@ -276,55 +276,47 @@ func TestHintSaysHowFarBack(t *testing.T) {
 	}
 }
 
-// The hint stays within its time: a desktop core takes it in about 0.2 s at most, the tablet's in about 3 s; the
-// limit here leaves room for a busy test machine. The work of a hint is fixed by its node budget, so a slow hint
-// on a loaded machine is the machine's: the same positions are measured up to three times, and each position
-// counts with its fastest time.
+// The hint's work: the positions 150 hints searched (hintNodes in pegs.go), from the same random positions. The
+// count is the same on any machine, so the bound is sharp: hints that search half again as many positions fail,
+// on a busy machine as on an idle one. Measured 2026-12-12 (mostNodes); a change to the hint that searches more
+// moves it, with a word in its commit. Beside it a guard of 20 s a hint against a hang: a desktop core takes a
+// hint in 0.19 s at most alone, 1.9 s starved (a quarter of a core); the tablet in about 3 s.
 func TestHintTime(t *testing.T) {
-	const limit = 600 * time.Millisecond
-	for _, name := range []string{"cross"} {
-		best := map[int]time.Duration{}
-		var slowest time.Duration
-		for try := 1; try <= 3; try++ {
-			r := kit.Rand(11, 11)
-			found, back, few := 0, 0, 0
-			for k := 0; k < 150; k++ {
-				g := fresh(t, name)
-				for n := r.IntN(28); n > 0 && !vw(g).Over; n-- {
-					js := vw(g).Jumps
-					j := js[r.IntN(len(js))]
-					act(t, g, jumpJS(j[0], j[2]))
-				}
-				if vw(g).Over {
-					continue
-				}
-				start := time.Now()
-				err := g.Act(json.RawMessage(`{"hint":true}`))
-				took := time.Since(start)
-				if old, ok := best[k]; !ok || took < old {
-					best[k] = took
-				}
-				switch {
-				case err == nil:
-					found++
-				case strings.Contains(err.Error(), "a few"):
-					few++
-				default:
-					back++
-				}
-			}
-			slowest = 0
-			for _, d := range best {
-				slowest = max(slowest, d)
-			}
-			t.Logf("%s, try %d: hint jumped %d, named how far back %d, said \"a few\" %d; slowest %v", name, try, found, back, few, slowest)
-			if slowest <= limit {
-				break
-			}
+	const mostNodes = 13_296_362
+	r := kit.Rand(11, 11)
+	found, back, few := 0, 0, 0
+	var slowest time.Duration
+	nodes0 := hintNodes.Load()
+	for k := 0; k < 150; k++ {
+		g := fresh(t, "cross")
+		for n := r.IntN(28); n > 0 && !vw(g).Over; n-- {
+			js := vw(g).Jumps
+			j := js[r.IntN(len(js))]
+			act(t, g, jumpJS(j[0], j[2]))
 		}
-		if slowest > limit {
-			t.Fatalf("%s: a hint took %v in each of three tries", name, slowest)
+		if vw(g).Over {
+			continue
 		}
+		start := time.Now()
+		err := g.Act(json.RawMessage(`{"hint":true}`))
+		slowest = max(slowest, time.Since(start))
+		switch {
+		case err == nil:
+			found++
+		case strings.Contains(err.Error(), "a few"):
+			few++
+		default:
+			back++
+		}
+	}
+	nodes := hintNodes.Load() - nodes0
+	t.Logf("cross: hint jumped %d, named how far back %d, said \"a few\" %d; %d positions searched (at most %d); slowest %v",
+		found, back, few, nodes, mostNodes*3/2, slowest)
+	if nodes > mostNodes*3/2 {
+		t.Errorf("the hints searched %d positions, more than half again the %d measured", nodes, mostNodes)
+	}
+	if slowest > 20*time.Second {
+		t.Errorf("a hint took %v", slowest)
 	}
 }
 

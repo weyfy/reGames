@@ -281,3 +281,40 @@ func TestCardDrawingIsThere(t *testing.T) {
 		t.Fatal("Torch and deck needs patience in games.list: its card drawing comes from there")
 	}
 }
+
+// A number and its noun agree in the end lines: one room, one monster, one card left.
+func TestNumberWords(t *testing.T) {
+	for _, c := range []struct {
+		rooms, kills int
+		want         string
+	}{
+		{1, 1, "after 1 room and 1 monster. Dungeon"},
+		{1, 0, "after 1 room and 0 monsters. Dungeon"},
+		{12, 2, "after 12 rooms and 2 monsters. Dungeon"},
+	} {
+		g := fresh(5, []Run{})
+		g.Over, g.Rooms, g.Kills = "win", c.rooms, c.kills
+		if s := g.View().(view).Story; !strings.Contains(s, c.want) {
+			t.Fatalf("%d rooms, %d kills: %q", c.rooms, c.kills, s)
+		}
+	}
+	for _, c := range []struct {
+		deck []int
+		room []int
+		want string
+	}{
+		{[]int{}, []int{7, noCard, noCard, noCard}, ". 1 card was left. Dungeon"},
+		{[]int{3}, []int{noCard, noCard, noCard, noCard}, ". 1 card was left. Dungeon"},
+		{[]int{3}, []int{7, noCard, noCard, noCard}, ". 2 cards were left. Dungeon"},
+		{[]int{}, []int{noCard, noCard, noCard, noCard}, ". 0 cards were left. Dungeon"},
+	} {
+		g := fresh(5, []Run{})
+		g.Over, g.Cause, g.Deck, g.Room = "loss", "a test", c.deck, c.room
+		if s := g.View().(view).Story; !strings.Contains(s, c.want) {
+			t.Fatalf("deck %v room %v: %q", c.deck, c.room, s)
+		}
+	}
+	if plural(1, "mark", "marks") != "1 mark" || plural(0, "mark", "marks") != "0 marks" || plural(3, "mark", "marks") != "3 marks" {
+		t.Fatal("plural")
+	}
+}

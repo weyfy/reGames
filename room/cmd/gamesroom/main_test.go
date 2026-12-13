@@ -35,7 +35,7 @@ func TestRoomHasTheRulesOfItsGames(t *testing.T) {
 	if !slices.Equal(none, without) {
 		t.Errorf("games without rules: %v, want %v", none, without)
 	}
-	for _, id := range []string{"foxgeese", "konane", "honeycomb"} {
+	for _, id := range []string{"foxgeese", "konane", "honeycomb", "tafl", "xiangqi"} {
 		if cfg.Rules[id] == "" {
 			t.Errorf("%s has no rules in the room", id)
 		}

@@ -1,12 +1,13 @@
 # reGames: games for the reMarkable Paper Pro
 
-Seventy-seven small games for the reMarkable Paper Pro: chess, sudoku, go, backgammon, card games, patience, dice
-games, puzzles, table games for up to six players, and 47 games that two people play on two tablets. One app, one list, made for the colour
-e-ink screen. It works offline, except a game on two tablets or with a browser, and saves each game after every
-move.
+One hundred small games for the reMarkable Paper Pro: chess, sudoku, go, backgammon, card games, patience, dice
+games, puzzles, word games, a quiz, table games for up to six players, and 56 games that two people play on two
+tablets. The tabs of the list hold 24 board games, 23 card games, 13 dice games, 28 puzzles and 12 word games.
+One app, one list, made for the colour e-ink screen. It works offline, except a game on two tablets through a game
+room or with a browser, and saves each game after every move.
 
 <p>
-  <img src="docs/screenshots/list.png" width="49%" alt="The list, tab Board: twelve board games, each card with its picture, the two-tablets sign on most cards">
+  <img src="docs/screenshots/list.png" width="49%" alt="The list, tab Board, page 1 of 2: twelve board games, each card with its picture, eleven with the two-tablets sign; Draughts reads 8 by 8, 10 by 10 or Turkish">
   <img src="docs/screenshots/chess.png" width="49%" alt="Chess against the tablet, level 3">
 </p>
 
@@ -18,7 +19,50 @@ reGames is an app for [AppLoad](https://github.com/asivery/rm-appload); on the t
 The parts by other people are named in [THIRD-PARTY.md](THIRD-PARTY.md). A person set the goals, chose what to
 build and tried the games on their own tablets.
 
-Version: 0.7.9 (the file `VERSION`).
+Version: 0.8.0 (the file `VERSION`).
+
+## New in 0.8.0
+23 new games: 100 in all. The table "The games" below says what you do in each; each has its rules page and
+its picture.
+
+- **New board games.** Xiangqi, Tafl (a small and a large board), Losing chess, Plakoto and Sprouts, each
+  against the tablet, for two at one tablet or on two tablets. Draughts has three boards now: 8 by 8 with
+  English or German rules, 10 by 10, and Turkish draughts along rows and columns.
+- **A new card game.** Seventeen and four: come near 21 against the dealer, for play chips only.
+- **New puzzles.** Maze, Logic grid, Lanterns, Plus and minus, Neighbours, Cages, Skyline, Greater than, Shade,
+  Hedge, Beads and Railway. The Puzzles tab holds 28 games on three pages.
+- **Word games and the quiz.** Word chain and Ghost against the tablet or a friend; Word search alone. The Quiz
+  asks 2,869 questions of 19 kinds in six groups: places, elements, numbers, books and paintings, animals and
+  the sky. For children, Middle or Hard; English or German; alone, against the tablet, two at one tablet or
+  on two tablets.
+- **Two tablets and play nearby.** 56 games play on two tablets, 47 in 0.7.9. **Play nearby** joins two
+  tablets with no game room and no network: on the Together tab one taps **Show a code**, the other taps
+  **Type a code** and types the six digits. The tablets talk over their radio for nearby devices;
+  [docs/nearby.md](docs/nearby.md) has the design and its guards. The end card says why a game ended, as
+  "Ben resigned."
+- **Deep halls.** Deep halls together: two heroes, one dungeon, eight levels down, at one tablet or on two
+  tablets. Settings has **Dungeon look**: Dark, the default, or Light, for Deep halls and Torch and deck.
+- **Records and the diary.** A game ended, taken back by Undo and ended again counts once. The released app
+  keeps no play diary: its code is only in a build made with `DIARY=1` ([docs/diary.md](docs/diary.md)).
+- **Smaller changes.** The pages of a tab share their cards evenly, so no card stands alone on a last page.
+  `install.sh` keeps the two newest old installs on the tablet and deletes older ones after a good install.
+- **Updating to 0.8.0.** Saved games and records of 0.7.9 load. Should a saved quiz hold questions that a later
+  app no longer has, it says "This quiz was made with older questions. A new one starts." and starts a new
+  round. The new games against the tablet, alone or at one tablet need only the tablet. Through a game room,
+  the nine new games for two tablets and Draughts on 10 by 10 or Turkish need a room of 0.8.0: an older room
+  says "This room does not have that game." to a new game and does not start the new boards. The other games
+  play with the room they have. Play nearby needs no room, only 0.8.0 on both tablets. The app grows by about
+  3.3 MB: the app folder on the tablet holds 24.7 MB, 21.4 MB in 0.7.9.
+
+<p>
+  <img src="docs/screenshots/release-080-quiz.png" width="32%" alt="Quiz against the tablet: question 1 of 10, the symbol of Thallium; Tl marked right in green, the tablet picked Tm, You: 1, Tablet: 0">
+  <img src="docs/screenshots/release-080-xiangqi.png" width="32%" alt="Xiangqi against the tablet at Fair, the pieces drawn as pictures; red has moved a cannon and a horse, the tablet's last move is marked">
+  <img src="docs/screenshots/release-080-seventeen.png" width="32%" alt="Seventeen and four: two queens make 20 against the dealer's 6 with one card face down, stake 10; Card, Stand, Double, Split">
+</p>
+<p>
+  <img src="docs/screenshots/release-080-logicgrid.png" width="32%" alt="Logic grid, Gentle: cow, goat and horse with hay, oats and corn and 5, 6 and 7 am; one cross set and the second sentence struck through">
+  <img src="docs/screenshots/release-080-maze.png" width="32%" alt="Maze, Gentle: a way of five steps drawn from the start, the goal at the bottom; the shortest way has 18 steps">
+</p>
 
 ## New in 0.7.9
 - **Crossword tiles.** A word game of this app's own design for two: lay letter tiles on a 13 by 13 board so
@@ -217,9 +261,9 @@ Version: 0.7.9 (the file `VERSION`).
   <img src="docs/screenshots/mines.png" width="32%" alt="Mines on a field of 12 by 12: numbers, one flag, the last hint framed">
 </p>
 <p>
-  <img src="docs/screenshots/list-cards-2.png" width="32%" alt="The tab Cards and dice, page 2 of 3: Harbour market, Poker, the six patience games and four of the dice games">
-  <img src="docs/screenshots/list-puzzles.png" width="32%" alt="The tab Puzzles: eleven games on one page, the four new puzzles at the end">
-  <img src="docs/screenshots/list-together-3.png" width="32%" alt="The tab Together, page 3 of 3: the five dice games with the two-tablets sign">
+  <img src="docs/screenshots/list-cards-2.png" width="32%" alt="The tab Cards as in 0.8.0, page 2 of 2: Doppelkopf, Canasta, Mystery cards, Torch and deck, Poker and the six patience games">
+  <img src="docs/screenshots/list-puzzles.png" width="32%" alt="The tab Puzzles as in 0.8.0, page 1 of 3: Sudoku to Peg solitaire, ten games">
+  <img src="docs/screenshots/list-together-3.png" width="32%" alt="The tab Together as in 0.8.0, page 3 of 6: card games with the two-tablets sign, War to Draw and guess">
 </p>
 
 ## New in 0.5.1
@@ -248,8 +292,8 @@ Version: 0.7.9 (the file `VERSION`).
 - Dots and boxes, level 1, is gentler: a child wins most games.
 
 <p>
-  <img src="docs/screenshots/list-together.png" width="32%" alt="The tab Together: the games that play on two tablets, three pages">
-  <img src="docs/screenshots/list-cards.png" width="32%" alt="The tab Cards and dice, page 1 of 3, as in 0.6.0: Solitaire to Torch and deck, the two-tablets sign on the games for two tablets">
+  <img src="docs/screenshots/list-together.png" width="32%" alt="The tab Together as in 0.8.0, page 1 of 6: Play together and Play nearby at the top, then Chess to Sea battle">
+  <img src="docs/screenshots/list-cards.png" width="32%" alt="The tab Cards as in 0.8.0, page 1 of 2: Solitaire to Skat, the two-tablets sign on the games for two tablets">
   <img src="docs/screenshots/poker-open.png" width="32%" alt="Poker against three seats the tablet plays: the own two cards below, chips only">
 </p>
 <p>
@@ -332,27 +376,32 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Dots and boxes | Draw lines, close boxes. Against the tablet, a friend, or a second tablet. |
 | Go | Go on a small board. Against the tablet at three levels on 9 x 9, for two players on one tablet, or on two tablets. |
 | Mill | Nine pieces each; three in a line takes a piece. Against the tablet at four levels, a friend across the table, or a second tablet. |
-| Draughts | Jump the other side's pieces. German or English rules; against the tablet at four levels, a friend across the table, or a second tablet. |
+| Draughts | Jump the other side's pieces. German or English rules on 8 by 8, international rules on 10 by 10, or Turkish draughts along rows and columns; against the tablet at four levels, a friend across the table, or a second tablet. |
 | Reversi | Enclose discs to turn them your colour. Against the tablet at four levels, a friend across the table, or a second tablet. |
 | Mancala | Sow seeds round the board and fill your store. Against the tablet at four levels, a friend across the table, or a second tablet. |
 | Five in a row | Five in a line wins on a 15 by 15 board; three in a row on 3 by 3 for children. Against the tablet, a friend, or a second tablet. |
 | Backgammon | Race fifteen checkers home and off. Two dice, the tablet at three levels, or a friend across the table. |
 | Sea battle | Hide your fleet, find theirs. Against the tablet at three levels, a second tablet or a browser. |
 | Code breaker | Hide a code of four pegs, find theirs in ten tries; two counts answer each try. On two tablets, or against the tablet. |
+| Racetrack | Steer a car on dot paper: change the speed by one dot a move and do not leave the track. Alone, against the tablet, or a second tablet; six tracks and a new one every day. |
+| Sprouts | Draw a line from dot to dot and set a new dot on it; no line crosses another, and the last line wins. Two to five dots; against the tablet at three levels, a friend across the table, or a second tablet. |
 | Fox and geese | Thirteen geese try to shut in one fox; the fox jumps and takes geese. Play the tablet as fox or geese at four levels, a friend across the table, or a second tablet. |
 | Konane | An old Hawaiian jumping game on a full 6 by 6 or 8 by 8 board; who cannot jump loses. Against the tablet at four levels, a friend across the table, or a second tablet. |
+| Tafl | The king tries to flee to the edge, the attackers try to shut him in. A small board of 7 by 7 or a large one of 9 by 9; play the tablet as attackers or defenders, a friend across the table, or a second tablet. |
+| Xiangqi | The old Chinese game of two generals across a river, with chariots, horses, cannons and elephants. Pieces as pictures or as the old characters; pages in the rules show how each piece moves. Against the tablet at three levels, a friend across the table, or a second tablet. |
+| Losing chess | Chess the other way round: whoever loses all their pieces, or has no move left, wins. A capture is compulsory, the king is an ordinary piece and a pawn may become a king. Against the tablet at four levels, a friend across the table, or a second tablet. |
+| Plakoto | The Greek tables game: fifteen men each start on their own first point and race round in opposite directions. A man that lands on a lone man pins it instead of hitting it, and a pinned mother loses the game at once, double. Against the tablet at three levels, a friend across the table, or a second tablet. |
 | Honeycomb | Link your two edges of a six-sided board (7, 9 or 11 a side) with a chain of stones; a swap after the first stone keeps the start fair. Against the tablet at four levels, a friend across the table, or a second tablet. |
+| Isles | Take regions on seven isles in dice battles; whole isles bring armies, and the player behind gets more. 2 to 4 players, tablet players at three levels, real or tablet dice, a short game of about 20 minutes, or a second tablet. |
+| River delta | Build huts on a river delta, trade at a moving market and fill guild orders; each winter the sea covers bare land. Against the tablet at three levels, a friend at one tablet, or a second tablet; a short game of eight seasons. |
+| Night raid | Hidden ranks on a sea of 8 by 8 with fog: set up 16 boats, meet the other side's boats and reach their lighthouse. A fireship sinks with what it meets, a lantern shows a rank. Against the tablet at three levels, or two tablets. |
 | Solitaire | Klondike patience: sort the cards up from ace to king. "Winnable deals only" gives deals that are proven to come out. |
-| Ludo | A race round the board for 2 to 4 players with one real die. Tablet players at three levels. |
-| Yacht | Five dice and a score sheet for 1 to 6 players. Tablet players at three levels. |
-| Snakes and ladders | Up the ladders, down the snakes, 2 to 6 players. Each game draws a new board. |
-| Dominoes | Double-six, the draw game: match the open ends, empty your hand. Against the tablet at three levels or a second tablet. |
-| Liar's dice | Five hidden dice each: bid on the whole table, or call a lie. Against the tablet at three levels or a second tablet. |
 | Crazy eights | Match suit or rank; an eight names a new suit. Against the tablet at three levels, or a second tablet: each sees only the own hand. |
 | Sixty-six | Tricks with 24 cards, trumps and marriages; first to 66, first to 7 game points. Against the tablet at three levels, or a second tablet. |
 | Rummy | Lay down sets and runs, add to any meld, go out first; first to 100 points. Against the tablet at three levels, or a second tablet. |
 | Go fish | Ask for a rank you hold, fish when the other has none; more books of four win. Against the tablet at three levels, or a second tablet. |
 | War | Three cards in hand, one laid face down at a time; the higher one takes both, equal cards start a war. Against the tablet at three levels, two on one tablet or a second tablet. |
+| Seventeen and four | Come nearer to 21 than the dealer without going over: card, stand, double or split, for play chips only. Alone against the tablet as the dealer. |
 | Old maid | Draw from the other fan, lay down pairs, do not keep the last queen. For children; against the tablet or a second tablet. |
 | Cribbage | Fifteens, pairs and runs in the play and the show, pegged on a drawn board to 121. Against the tablet at three levels, or a second tablet. |
 | Spite and malice | Two packs, kings wild: build up from ace to queen and empty your stock of 20 first. Against the tablet at three levels, or a second tablet. |
@@ -362,7 +411,6 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Canasta | Two packs and four jokers: meld sets of one rank, take the whole pile, build canastas of seven and go out with two. Against the tablet at three levels, or two tablets. Games to 5000, or a shorter 1500 or 3000. |
 | Mystery cards | Find three hidden cards: who, where and in what. Ask a seat how many of two or three cards it holds, spend one of two lanterns to be shown one, and keep a note sheet that can fill itself. A wrong answer costs two turns; the tide ends the game after ten rounds. Three or four seats: against tablet seats at three levels, or two tablets. |
 | Torch and deck | A dungeon in one deck of playing cards for one player. Fight, slip past, keep the torch alight. |
-| Harbour market | Buy quays round a harbour, build, trade and outlast a season clock. 2 to 4 seats, tablet players at three levels, or a second tablet. |
 | Poker | Two own cards, five shared cards, bets with play chips; the best five cards win the pot. 2 to 6 seats: tablets, browsers, and seats the tablet plays at three levels. |
 | Spider | Two packs in ten columns: build runs from king to ace in one suit. One, two or four suits. |
 | Free cells | Every card face up; park cards in the cells and sort the suits home. Four, three or two cells, numbered deals. |
@@ -370,11 +418,19 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Pyramid | Take out pairs that make 13, a king alone, and clear the pyramid. |
 | Yukon | Solitaire without a stock: any face-up card moves with the cards on it. Yukon or Russian patience. |
 | Clock patience | Turn each card to its hour on the clock before the fourth king. Pure luck. |
+| Ludo | A race round the board for 2 to 4 players with one real die. Tablet players at three levels. |
+| Yacht | Five dice and a score sheet for 1 to 6 players. Tablet players at three levels. |
+| Snakes and ladders | Up the ladders, down the snakes, 2 to 6 players. Each game draws a new board. |
+| Dominoes | Double-six, the draw game: match the open ends, empty your hand. Against the tablet at three levels or a second tablet. |
+| Liar's dice | Five hidden dice each: bid on the whole table, or call a lie. Against the tablet at three levels or a second tablet. |
+| Dice sheets | Three dice, one number a round, a 4 x 4 sheet; rows and columns score their best pattern. Alone for a record, against the tablet, or a second tablet. |
+| Harbour market | Buy quays round a harbour, build, trade and outlast a season clock. 2 to 4 seats, tablet players at three levels, or a second tablet. |
 | Ten thousand | Six dice: set aside 1s, 5s and sets, throw the rest or stop and write the turn; after the first to 10000 the others have one last turn. 2 to 4 players, tablet players at three levels, or a second tablet. |
 | Pig | One die: throw as long as you dare, a 1 loses the turn's points; first to 100. 2 to 4 players, tablet players at three levels, or a second tablet. |
 | Hundred | Pig with two dice: a 1 loses the turn, two 1s lose the whole score. 2 to 4 players, tablet players at three levels, or a second tablet. |
 | Ship, captain and crew | Five dice, three throws: load a 6, a 5 and a 4, then the other two dice are the cargo. 2 to 4 players, tablet players at three levels, or a second tablet. |
 | Shut the box | Nine tiles, two dice: shut tiles that add up to the throw; the fewest points left wins. Alone, or 2 to 4 players taking turns, tablet players at three levels, or a second tablet. |
+| Dice cup | One to six drawn dice for a game on the table: tap to throw, tap a die to hold it; the sum and the last five throws. |
 | Sudoku | New puzzles at three levels, with notes. |
 | Nonogram | Fill cells by the numbers to find a picture: 46 drawn pictures that show in colour when solved, or random patterns. |
 | Bridges | Connect the islands: each number tells how many bridges it has. |
@@ -382,28 +438,39 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Pairs | Turn two cards; a pair is yours. 2 to 4 players, tablet players with a memory at three levels. |
 | Sudoku race | One sudoku on both sides: the first correct grid wins. Each side sees only the other's count of filled cells. Against the tablet at three speeds or a second tablet. |
 | Deep halls | A turn-based dungeon crawl for one player: eight levels, three heroes, own monsters. Tap to walk and strike. |
+| Deep halls together | Two heroes walk down eight levels of one dungeon and win or lose together: help a fallen partner up, give things, take the stairs side by side. Three dangers; two people at one tablet or on two tablets. |
 | Mines | Open the field and flag the mines; the numbers always tell the next safe cell, so no guess is needed. Three sizes. |
 | Peg solitaire | Jump pegs off the cross of 33 holes until one is left. Undo, and a hint that knows the way. |
 | Knight's tour | Visit every square once with a knight, on boards of 5, 6 or 8 squares a side. |
 | Eight queens | Set queens so that none attacks another; attacked squares show a dot. Boards of 6 to 10. |
 | Pipes | Turn the pieces until one net of pipes reaches every cell, with no loop and no open end. Boards of 5, 7 or 9, three levels. |
+| Maze | Draw a way from the start to the goal. Three levels, a new maze or today's maze; Show me rings the next cells. |
 | Galaxies | Cut the board into galaxies with walls: each holds one dot and looks the same after a half turn round it. Boards of 7 or 10, two levels. |
 | Dominosa | Find every domino of the set in a grid of numbers. Double three, double four or double six, two levels. |
 | Tents | Put one tent beside each tree; tents never touch, and the numbers say how many tents each row and column holds. Boards of 6, 8 or 10, three levels. |
+| Lanterns | Set lanterns until every white cell is lit; no lantern shines on another, and the numbers count the lanterns beside them. Squares of 6, 8 or 9, three levels. |
+| Plus and minus | Fill the pieces with magnets or leave them empty; equal signs never touch, and the edge numbers count the pluses and minuses. Boards of 6 by 5 or 8 by 7, three levels. |
+| Neighbours | Colour cells black; each number counts the black cells in its small square, itself too. Squares of 5, 8 or 9, three levels. |
+| Cages | Fill the square so every row and column holds each number once and each cage makes its result by its sign. Squares of 4, 5 or 6, three levels. |
+| Skyline | Fill the square with towers of every height once a line; the edge numbers say how many towers you see. Squares of 4, 5 or 6, three levels. |
+| Greater than | Fill the square so every row and column holds each number once; the signs between cells say which is larger. Squares of 4 to 7, three levels. |
+| Shade | Black out repeated numbers: black cells never touch, and the white cells stay in one piece. Squares of 5, 6 or 8, three levels. |
+| Hedge | Plant one closed hedge along the cell sides; each number counts its sides that are hedge. Squares of 5, 7 or 9, three levels. |
+| Beads | Thread one closed string through every bead: it turns at a black bead and runs straight through a white one. Squares of 6, 8 or 9, three levels. |
+| Railway | Lay one track from gate A to gate B; the numbers at the edge count each row's and column's cells with track. Squares of 6, 7 or 8, three levels. |
+| Logic grid | Find which words go together from a few true sentences: cross and tick the cells of a grid. Three levels and today's puzzle, with hints. |
 | Hidden word | Find the word the tablet hides. Four to six letters. |
 | Letters | Find a long word letter by letter. German or English. |
 | Letters for two | Set a word, find theirs; the roles swap each round. On two tablets, or against the tablet at three levels. |
 | Crossword tiles | Lay letter tiles so that rows and columns read words; German or English, whole or short game. Against the tablet at three levels, a friend across the table, or a second tablet. |
 | Draw and guess | One player draws a word with the pen, the other guesses it. Against the tablet or a second tablet. |
-| Categories | One letter, five categories: handwrite a word for each, then mark the answers. Against the tablet or a second tablet. |
 | Folded drawing | Draw a head, a body and legs on two tablets; of the part before you see only the join marks. Both whole figures show at the end. |
-| Dice sheets | Three dice, one number a round, a 4 x 4 sheet; rows and columns score their best pattern. Alone for a record, against the tablet, or a second tablet. |
-| Racetrack | Steer a car on dot paper: change the speed by one dot a move and do not leave the track. Alone, against the tablet, or a second tablet; six tracks and a new one every day. |
+| Categories | One letter, five categories: handwrite a word for each, then mark the answers. Against the tablet or a second tablet. |
 | Word steps | Change one letter a step from the start word to the goal word, in German or English. Alone or on two tablets; fewer steps win. |
-| Isles | Take regions on seven isles in dice battles; whole isles bring armies, and the player behind gets more. 2 to 4 players, tablet players at three levels, real or tablet dice, a short game of about 20 minutes, or a second tablet. |
-| River delta | Build huts on a river delta, trade at a moving market and fill guild orders; each winter the sea covers bare land. Against the tablet at three levels, a friend at one tablet, or a second tablet; a short game of eight seasons. |
-| Night raid | Hidden ranks on a sea of 8 by 8 with fog: set up 16 boats, meet the other side's boats and reach their lighthouse. A fireship sinks with what it meets, a lantern shows a rank. Against the tablet at three levels, or two tablets. |
-| Dice cup | One to six drawn dice for a game on the table: tap to throw, tap a die to hold it; the sum and the last five throws. |
+| Word chain | Each word begins with the last letter of the word before, in German or English; three rounds won win. Against the tablet at three levels, a friend at one tablet, or a second tablet. |
+| Ghost | Add a letter to a shared row; who completes a word of four letters or more gets a letter of GHOST. Doubt a bluff. Against the tablet at three levels, a friend at one tablet, or a second tablet. |
+| Word search | Find the listed words in a square of letters, in German or English. Three levels from 8 by 8 to 12 by 12, a puzzle of the day, hints. |
+| Quiz | Ten questions each, four answers, one right: places, elements, numbers, books, animals, the sky and paintings, in English or German, with questions for children. Alone, against the tablet at three levels, two people at one tablet, or two tablets. |
 
 Two tools sit in Settings: the **pen test** (draw, and read the pen's delay and the screen's refresh mode) and
 the **colour test** (every colour of the app, to check your screen).
@@ -580,8 +647,10 @@ The emulator shows exact colours; the tablet's colour screen shows them softer.
 ## Two tablets together
 
 Two people, each with a tablet, find each other once in the game room and then play game after game.
-Nobody types a code. The 47 games whose card shows the two-tablets sign play this way;
-[docs/play-together.md](docs/play-together.md) has the design.
+Nobody types a code. The 56 games whose card shows the two-tablets sign play this way;
+[docs/play-together.md](docs/play-together.md) has the design. Without a game room or a network, **Play nearby**
+on the Together tab joins two tablets that lie near each other: one taps **Show a code**, the other **Type a code**
+and types the six digits ([docs/nearby.md](docs/nearby.md)).
 
 1. On each tablet: open Games, tap **Together**, then **Connect**. The first time, the tablet asks for its name.
 2. Each tablet shows the other's name. Tap a game: its sheet opens on **Two tablets**. Tap **Invite Anna**.
@@ -769,7 +838,7 @@ reMarkable 1 or 2.
    ssh root@10.11.99.1 /home/root/xovi/exthome/appload/gamespaper/backend/entry --check
    ```
 
-   The last line says `all 78 games ok` (77 games and the pen test).
+   The last line says `all 101 games ok` (100 games and the pen test).
 4. On the tablet open AppLoad, tap its reload button once, then tap **Games**.
 
 To install from a clone of this repository, build the app first (Docker only), then run the install script:
@@ -781,7 +850,7 @@ To install from a clone of this repository, build the app first (Docker only), t
 ```
 
 The script copies the folder and runs the self-check. An older install is not deleted: it moves to
-`/home/root/appload-retired/`.
+`/home/root/appload-retired/`. The two newest old installs stay there; the script deletes older ones.
 
 ## Update and remove
 
@@ -806,7 +875,7 @@ rm -rf /home/root/.local/share/gamespaper /home/root/.config/gamespaper
 Each game is one folder under `games/` and one line in `games.list`.
 
 - **Remove a game:** delete its line in `games.list` and its folder `games/<id>/`, then run `./build.sh`.
-  The folder `games/wordlists/` serves Hidden word, Letters, Letters for two, Word steps and Crossword tiles; remove it only after all five.
+  The folder `games/wordlists/` serves Hidden word, Letters, Letters for two, Word steps, Crossword tiles, Word chain, Ghost and Word search; remove it only after all eight.
 - **Add a game:** write a folder `games/<id>/` with `<id>.go` (the logic), `Page.qml` (the screen),
   `rules.md` (the rules for the player) and `<id>_test.go`, then add `<id>` as a line in `games.list`. [docs/development.md](docs/development.md#add-a-game)
   says what each file holds.

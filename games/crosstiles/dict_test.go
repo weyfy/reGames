@@ -52,8 +52,9 @@ func TestDictHoldsTheList(t *testing.T) {
 	}
 }
 
-// The load of a list: its time and the memory the tree keeps (the limits: 2 s on the tablet, 64 MB more).
-// Logged for the report; the test fails only far beyond the limits on this machine.
+// The load of a list: its time and the memory the tree keeps (the limits: 2 s on the tablet, 64 MB more). Logged for
+// the report; the test fails only far beyond the limits on this machine: 32 MB, or 5 s for a load that took 51 ms
+// alone (2026-12-12). A wall clock says little on a busy machine: the bound is a guard against a hang, no more.
 func TestDictLoad(t *testing.T) {
 	for _, lang := range []string{"de", "en"} {
 		runtime.GC()
@@ -66,7 +67,7 @@ func TestDictLoad(t *testing.T) {
 		runtime.ReadMemStats(&b)
 		t.Logf("%s: %d words, %d nodes, tree %d bytes, heap +%d bytes, built in %v", lang, d.words, len(d.letter),
 			d.bytes(), int64(b.HeapAlloc)-int64(a.HeapAlloc), took)
-		if took > 2*time.Second || d.bytes() > 32<<20 {
+		if took > 5*time.Second || d.bytes() > 32<<20 {
 			t.Fatalf("%s: the load is too slow or too large", lang)
 		}
 		runtime.KeepAlive(d)

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<!-- Quiz: a large question mark beside four answer boxes, the third one ticked. -->
+<path stroke-width="5" d="M12 28C12 18 19 12 27 12C35 12 42 18 42 26C42 34 36 37 31 41C28 44 28 47 28 54"/>
+<circle cx="28" cy="70" r="5" fill="#000" stroke="none"/>
+<rect x="50" y="12" width="38" height="14" rx="2" fill="#fff"/>
+<rect x="50" y="32" width="38" height="14" rx="2" fill="#fff"/>
+<rect x="50" y="52" width="38" height="14" rx="2" fill="#a1d87d"/>
+<rect x="50" y="72" width="38" height="14" rx="2" fill="#fff"/>
+<path stroke="#a0a0a0" d="M58 19H78M58 39H74M58 79H76"/>
+<path d="M56 59L61 63L70 55"/>
+<path stroke="#a0a0a0" d="M76 59H82"/>
+</svg>

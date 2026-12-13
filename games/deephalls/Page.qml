@@ -12,6 +12,7 @@ Item {
     readonly property real u: app.u
     readonly property var v: app.view
     readonly property bool land: app.landscape
+    readonly property bool dark: Theme.dungeonDark // Settings, Dungeon look: the map in the dark (look.js)
     readonly property int cols: v ? v.w : 18
     readonly property int rows: v ? v.h : 20
     readonly property int m: Math.round(24 * u)
@@ -28,7 +29,21 @@ Item {
     property bool looking: false  // Look pressed: the next tap names a tile
     property int lookAt: -1       // the named tile
     property int down: -1         // the pressed tile
-    onVChanged: { lookAt = -1; down = -1 }
+    // The Dark look and e-ink: when a large part of the page turns from black to white or back, the panel keeps
+    // traces. Those moments ask for one full refresh (main.qml, redrawLater): a sheet or the end card closes, a
+    // stair, the light scroll shows the map, the run ends, a new dungeon. A step changes little and stays partial.
+    property int wasDepth: -1
+    property int wasKnown: -1
+    property string wasOver: ""
+    // plural says n things: "1 turn", "0 turns", "3 turns".
+    function plural(n, one, more) { return n === 1 ? "1 " + one : n + " " + more }
+    function known() { let n = 0; if (v && v.cells) for (const c of v.cells) if (c.charAt(0) !== " ") n++; return n }
+    onVChanged: {
+        lookAt = -1; down = -1
+        const d = v ? v.depth : -1, k = known(), o = v ? v.over : ""
+        if (dark && wasDepth >= 0 && d >= 0 && (d !== wasDepth || k - wasKnown > 120 || o !== wasOver)) app.redrawLater()
+        wasDepth = d; wasKnown = k; wasOver = o
+    }
 
     readonly property var thingNames: ({ "!": "A healing draught. Walk onto it to pick it up.",
         "?": "A spark scroll. Read it to strike the nearest foe in sight for 6.",
@@ -64,6 +79,21 @@ Item {
         return s
     }
 
+    // The grounds of the four neighbours of square i (north, east, south, west), ' ' off the map: a wall's outline.
+    function around(i) {
+        if (!v) return "    "
+        const x = i % cols, y = Math.floor(i / cols)
+        const at = (cx, cy) => cx < 0 || cy < 0 || cx >= cols || cy >= rows ? " " : v.cells[cy * cols + cx].charAt(0)
+        return at(x, y - 1) + at(x + 1, y) + at(x, y + 1) + at(x - 1, y)
+    }
+    // The hero's light in the Dark look: the view's distance step of a tile seen now (1 next to the hero, 2, 3 the
+    // edge of the sight; 0 not seen now), in `tones` floor tones: 3; 2 folds the edge into the middle; 0 none.
+    property int tones: 3
+    function stepAt(i) {
+        const s = v && v.lit ? v.lit.charCodeAt(i) - 48 : 0
+        return tones === 0 ? 0 : tones === 2 ? Math.min(s, 2) : s
+    }
+
     function tap(i) {
         if (!v || v.over !== "") return
         if (looking) { looking = false; lookAt = i; return }
@@ -90,9 +120,22 @@ Item {
                 width: page.t; height: page.t
                 code: page.v ? page.v.cells[index] : "    "
                 hero: page.v ? page.v.hero : "soldier"
+                dark: page.dark
+                around: page.dark ? page.around(index) : "    "
+                step: page.dark ? page.stepAt(index) : 0
             }
         }
-        // The pressed tile and the named tile: a frame on whole pixels.
+        // The pressed tile and the named tile: a frame on whole pixels. In the dark a white ring lies under it,
+        // so it reads on black as on white.
+        Rectangle {
+            visible: page.dark && (page.down >= 0 || page.lookAt >= 0)
+            readonly property int at: page.down >= 0 ? page.down : page.lookAt
+            x: (at % page.cols) * page.t - Theme.line; y: Math.floor(at / page.cols) * page.t - Theme.line
+            width: page.t + 2 * Theme.line; height: page.t + 2 * Theme.line
+            radius: Math.round(page.t * 0.12) + Theme.line; antialiasing: true
+            color: "transparent"; border.width: Theme.outline + 2 + 2 * Theme.line
+            border.color: Theme.dungeonOnDark
+        }
         Rectangle {
             visible: page.down >= 0 || page.lookAt >= 0
             readonly property int at: page.down >= 0 ? page.down : page.lookAt
@@ -102,7 +145,13 @@ Item {
             color: "transparent"; border.width: Theme.outline + 2
             border.color: page.down >= 0 ? Theme.pressed : Theme.select
         }
-        Rectangle { anchors.fill: parent; color: "transparent"; border.width: Theme.line; border.color: Theme.ink }
+        Rectangle { anchors.fill: parent; color: "transparent"; border.width: Theme.line; border.color: page.dark ? Theme.dungeonOnDark : Theme.ink }
+        // In the dark the map's frame is white inside (on the black of the map) and black outside (on the page).
+        Rectangle {
+            visible: page.dark
+            x: -Theme.line; y: -Theme.line; width: parent.width + 2 * Theme.line; height: parent.height + 2 * Theme.line
+            color: "transparent"; border.width: Theme.line; border.color: Theme.ink
+        }
         // A tap lands on the tile under the finger; the tiles are smaller than a finger, so the nearest one wins.
         MouseArea {
             anchors.fill: parent
@@ -208,6 +257,7 @@ Item {
 
     EndCard {
         app: page.app
+        onVisibleChanged: if (!visible && page.dark) page.app.redrawLater() // black comes back where the white panel lay
         result: !page.v ? "" : page.v.over === "win" ? "win" : page.v.over === "loss" ? "loss" : ""
         winWord: "The heart stone is yours"
         lossWord: "Your run is over"
@@ -217,18 +267,22 @@ Item {
 
     Sheet {
         id: newSheet
+        onVisibleChanged: if (!visible && page.dark) page.app.redrawLater() // black comes back where the white panel lay
         app: page.app; pic: page.app.gameId; title: "New dungeon"
         okText: pad.value !== "" ? "Dungeon " + pad.value : "A new dungeon"
         function start() {
             pad.value = ""
             heroChoice.value = page.v ? page.v.hero : "soldier"
             diffChoice.value = page.v ? page.v.diff : 0
+            lookChoice.value = Theme.dungeonDark ? "dark" : "light"
             open()
         }
         onOk: {
+            Prefs.dungeonLook = lookChoice.value
             const o = { hero: heroChoice.value, diff: diffChoice.value }
             if (pad.value !== "") o.seed = Number(pad.value)
             page.app.act({ again: o })
+            page.app.redrawLater() // a new map, and maybe the other look
         }
         Choice {
             id: heroChoice
@@ -244,6 +298,7 @@ Item {
             u: page.u; width: parent.width; title: "Danger"
             options: [[0, "Easy: for a first run"], [1, "Normal"], [2, "Hard"]]
         }
+        Choice { id: lookChoice; u: page.u; width: parent.width; title: "Dungeon look"; options: Theme.dungeonLooks }
         Label {
             width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.small * page.u)
             text: "This is dungeon " + (page.v ? page.v.seed : "") + ". Type its number to walk the same halls again, or a friend's number. Leave it empty for a new one."
@@ -254,6 +309,7 @@ Item {
 
     Sheet {
         id: pack
+        onVisibleChanged: if (!visible && page.dark) page.app.redrawLater() // black comes back where the white panel lay
         app: page.app; title: "Your pack"; okText: "Close"
         Label {
             width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.body * page.u)
@@ -286,23 +342,26 @@ Item {
     // Every sign of the map with its drawing and its name.
     Sheet {
         id: signs
+        onVisibleChanged: if (!visible && page.dark) page.app.redrawLater() // black comes back where the white panel lay
         app: page.app; title: "Signs"; okText: "Close"
         Grid {
             columns: 2
             columnSpacing: Math.round(30 * page.u); rowSpacing: Math.round(10 * page.u)
             Repeater {
+                // In the dark the grounds are drawn as on the map, with the remembered wall beside the remembered floor.
                 model: [["  @ ", "You"], ["#v  ", "Wall"], ["+v  ", "Closed door"], ["'v  ", "Open door"],
-                    [">v  ", "Stairs down"], ["~v  ", "Deep water"], ["^v  ", "Spike trap"], [".r  ", "Remembered floor"],
+                    [">v  ", "Stairs down"], ["~v  ", "Deep water"], ["^v  ", "Spike trap"], [".r  ", "Remembered floor"]].concat(
+                    page.dark ? [["#r  ", "Remembered wall"]] : []).concat([
                     [".v x", "A foe stood here"], [" va ", "Cellar mite, asleep"], [" vB ", "Ash moth"], [" vC ", "Mud lump"],
                     [" vD ", "Rib hound"], [" vE ", "Slate beetle"], [" vF ", "Pit eel"], [" vG ", "Gloom owl"],
                     [" vH ", "Deep keeper"], [" v! ", "Healing draught"], [" v? ", "Spark scroll"], [" v= ", "Light scroll"],
-                    [" v/ ", "Blade"], [" v] ", "Shield"], [" v$ ", "Gold"], [" v* ", "Heart stone"]]
+                    [" v/ ", "Blade"], [" v] ", "Shield"], [" v$ ", "Gold"], [" v* ", "Heart stone"]])
                 Row {
                     spacing: Math.round(14 * page.u)
                     Rectangle {
                         width: Math.round(76 * page.u); height: width; color: "transparent"
                         border.width: Theme.line; border.color: Theme.grey2
-                        Tile { anchors.fill: parent; anchors.margins: Theme.line; code: modelData[0]; hero: page.v ? page.v.hero : "soldier" }
+                        Tile { anchors.fill: parent; anchors.margins: Theme.line; code: modelData[0]; hero: page.v ? page.v.hero : "soldier"; dark: page.dark && modelData[0].charAt(0) !== " " }
                     }
                     Label { anchors.verticalCenter: parent.verticalCenter; width: Math.round(430 * page.u); font.pixelSize: Math.round(Theme.small * page.u); text: modelData[1] }
                 }
@@ -312,6 +371,7 @@ Item {
 
     Sheet {
         id: hall
+        onVisibleChanged: if (!visible && page.dark) page.app.redrawLater() // black comes back where the white panel lay
         app: page.app; title: "Hall of the last runs"; okText: "Close"
         Label {
             visible: !page.v || page.v.hall.length === 0
@@ -333,7 +393,7 @@ Item {
                     width: parent.parent.width - Math.round(80 * page.u); wrapMode: Text.Wrap
                     font.pixelSize: Math.round(Theme.body * page.u)
                     text: "Dungeon " + modelData.seed + ", " + modelData.hero + ", " + ["easy", "normal", "hard"][modelData.diff] + ": "
-                        + (modelData.won ? "won" : "fell on depth " + modelData.depth + " to " + modelData.cause) + ", " + modelData.turns + " turns"
+                        + (modelData.won ? "won" : "fell on depth " + modelData.depth + " to " + modelData.cause) + ", " + page.plural(modelData.turns, "turn", "turns")
                 }
             }
         }

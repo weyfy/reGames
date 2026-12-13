@@ -1,0 +1,10 @@
+# Paintings with 20 or more sitelinks that have an Art Institute of Chicago or a Met object id.
+SELECT ?w ?wsl ?aic ?met WHERE {
+  hint:Query hint:optimizer "None" .
+  ?w wikibase:sitelinks ?wsl . hint:Prior hint:rangeSafe true .
+  FILTER(?wsl >= 20)
+  ?w wdt:P31 wd:Q3305213 .
+  OPTIONAL { ?w wdt:P4610 ?aic }
+  OPTIONAL { ?w wdt:P3634 ?met }
+  FILTER(BOUND(?aic) || BOUND(?met))
+}

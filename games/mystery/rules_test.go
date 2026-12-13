@@ -766,11 +766,27 @@ var ruleCases = []ruleCase{
 			t.Fatal(v.Sheet[radio])
 		}
 	}},
-	{"sheet", "marks go in out of turn and at the end", func(t *testing.T) {
+	{"sheet", "marks go in out of turn", func(t *testing.T) {
 		g := fixed(t, linked4)
 		act(t, g, 1, `{"mark":[0,1,2]}`)
-		act(t, g, 0, `{"answer":[0,6,11]}`)
 		act(t, g, 1, `{"mark":[0,1,1]}`)
+	}},
+	{"sheet", "after the end the sheet takes no mark, no switch and no Got it; Again still deals", func(t *testing.T) {
+		for _, o := range []string{tab3, linked4} {
+			g := fixed(t, o)
+			act(t, g, 0, `{"mark":[0,1,2]}`)
+			act(t, g, 0, `{"answer":[0,6,11]}`)
+			for s := range g.Seats() {
+				for _, a := range []string{`{"mark":[0,1,1]}`, `{"mark":[3,2,0]}`, `{"mark":[0,1,0]}`, `{"fill":false}`,
+					`{"fill":true}`, `{"taught":true}`} {
+					refuse(t, g, s, a)
+					if err := g.ActFor(s, json.RawMessage(a)); err == nil || err.Error() != "the game is over" {
+						t.Fatalf("%s %s: %v", o, a, err)
+					}
+				}
+			}
+			act(t, g, 0, `{"again":true}`)
+		}
 	}},
 	{"sheet", "marks and the fill switch do not stop a tablet seat's move", func(t *testing.T) {
 		g := fixed(t, tab4)

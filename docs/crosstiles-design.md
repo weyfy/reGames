@@ -196,13 +196,13 @@ The search counts steps, not time (`think_test.go`, 24 positions per level): the
 as dealt, and with two blanks in the rack 19 (easy), 14 (middle) and 1 (hard). One strong move with two blanks
 allocates at most 1.46 MB (German) and 1.13 MB (English) (`TestSearchMemory`).
 
-- Word lists: German 505,750 words, English 109,323 (2 to 13 letters). Built into a search tree (a trie in flat
+- Word lists: German 505,745 words, English 109,319 (2 to 13 letters). Built into a search tree (a trie in flat
   arrays) when a game in that language starts: German in 61 ms on amd64 (285 ms on arm64 in the first build),
   English in 17 ms (64 ms).
 - The German count, step by step (recounted on 2026-12-09 from the source, `tools/filter-words.sh`): 685,829
   lines in `german-wordlist`; 170,191 of more than 13 letters and 475 with other signs go, 515,163 stay; lowered,
-  9,316 are doubles, and ß written ss makes 89 more (9,405 doubles), 505,758 stay; 8 words of `deny.txt` go:
-  505,750.
+  9,316 are doubles, and ß written ss makes 89 more (9,405 doubles), 505,758 stay; 13 words of `deny.txt` go:
+  505,745. (They were 8 until 2026-12-10.)
 - Memory added by the trees (`TestLazyLoad`): German and a hard move +31.8 MB, English +9.3 MB, both +41.0 MB on
   amd64; +27.8, +11.8 and +39.6 MB on arm64 in the first build.
 - The app's zip, written as the release tool writes it: 7,177,037 bytes before this game, 8,794,449 with it

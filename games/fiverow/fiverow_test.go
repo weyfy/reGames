@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"gamespaper/kit"
+	"gamespaper/kit/latetest"
 )
 
 func sq(r, c int) int { return r*15 + c }
@@ -155,12 +156,26 @@ func TestFullBigBoardIsADraw(t *testing.T) {
 	}
 }
 
+// testDepth: the depths the tests search to on the big board ([0]: the hint), with no time limit. A time limit
+// ends a search earlier the busier the machine is, and a test that asks what it found then fails on a busy
+// machine; a depth ends at the same move on any machine. The 3 by 3 board keeps its own depths (small3).
+var testDepth = [levels + 1]int{2, 1, 2, 4, 4}
+
+// atDepth gives the levels the depths d and takes their time limits away for one test.
+func atDepth(t *testing.T, d [levels + 1]int) {
+	t.Helper()
+	oldD, oldB := depth, budget
+	depth, budget = d, [levels + 1]time.Duration{}
+	t.Cleanup(func() { depth, budget = oldD, oldB })
+}
+
 func TestTabletTakesAndBlocks(t *testing.T) {
+	atDepth(t, testDepth)
 	for lv := 1; lv <= levels; lv++ {
 		// the tablet (2) has four and wins at once
 		g := newState(t, `{"mode":"two"}`)
 		playAll(t, g, sq(0, 0), sq(7, 3), sq(0, 2), sq(7, 4), sq(0, 4), sq(7, 5), sq(0, 6), sq(7, 6), sq(14, 14))
-		if s := bestMove(context.Background(), g.p, lv, 100*time.Millisecond, kit.Rand(1, uint64(lv))); s != sq(7, 2) && s != sq(7, 7) {
+		if s := bestMove(context.Background(), g.p, lv, 0, kit.Rand(1, uint64(lv))); s != sq(7, 2) && s != sq(7, 7) {
 			t.Fatalf("level %d missed the win: %d", lv, s)
 		}
 	}
@@ -168,7 +183,7 @@ func TestTabletTakesAndBlocks(t *testing.T) {
 		// the player has four, closed at one end: o x x x x . ; the tablet must block the other end
 		g := newState(t, `{"mode":"two"}`)
 		playAll(t, g, sq(5, 5), sq(5, 4), sq(5, 6), sq(14, 14), sq(5, 7), sq(0, 14), sq(5, 8))
-		s := bestMove(context.Background(), g.p, lv, 200*time.Millisecond, kit.Rand(2, uint64(lv)))
+		s := bestMove(context.Background(), g.p, lv, 0, kit.Rand(2, uint64(lv)))
 		if s != sq(5, 9) {
 			t.Fatalf("level %d did not block: %d", lv, s)
 		}
@@ -176,13 +191,13 @@ func TestTabletTakesAndBlocks(t *testing.T) {
 	// on 3 by 3, level 4 blocks
 	g := newState(t, `{"mode":"two","size":3}`)
 	playAll(t, g, 0, 4, 1)
-	if s := bestMove(context.Background(), g.p, 4, time.Second, kit.Rand(1, 1)); s != 2 {
+	if s := bestMove(context.Background(), g.p, 4, 0, kit.Rand(1, 1)); s != 2 {
 		t.Fatalf("3 by 3: no block, %d", s)
 	}
 }
 
 func TestUndoAndTablet(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 50 * time.Millisecond, 50 * time.Millisecond, 50 * time.Millisecond, 50 * time.Millisecond}
+	atDepth(t, testDepth)
 	g := newState(t, `{"mode":"tablet","human":1,"level":3}`)
 	if g.Think() != nil {
 		t.Fatal("the tablet thinks on the player's turn")
@@ -308,7 +323,7 @@ func playOut(t *testing.T, size, first, second int, seed uint64) (int8, int) {
 }
 
 func TestFullGame(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond}
+	atDepth(t, testDepth)
 	w, n := playOut(t, 15, 2, 2, 3)
 	t.Logf("level 2 against itself: winner %d after %d stones", w, n)
 	w, n = playOut(t, 3, 4, 4, 3)
@@ -318,7 +333,7 @@ func TestFullGame(t *testing.T) {
 }
 
 func TestTopBeatsLowest(t *testing.T) {
-	budget = [levels + 1]time.Duration{0, 100 * time.Millisecond, 100 * time.Millisecond, 100 * time.Millisecond, 150 * time.Millisecond}
+	atDepth(t, testDepth)
 	wins := 0
 	for i := 0; i < 6; i++ {
 		top := int8(1 + i%2)
@@ -356,22 +371,23 @@ func TestTopBeatsLowest(t *testing.T) {
 	t.Logf("3 by 3: level 4 beat level 1 in %d of 10 games, the rest drawn", won)
 }
 
-// TestSpeed logs the time of one tablet move per level in the middle of a game, with the real limits.
+// TestSpeed: one tablet move per level in an open game of six stones, with the real limits. There level 4 runs to
+// its limit (two stones later it finds a forced end in under 1 s and never meets it). A search ends at its limit
+// and the move it is in: alone on this machine level 4 took its 2 s and a few milliseconds (2026-12-12). How late
+// it ends is bounded by a reference loop in the same run (kit/latetest), not by a fixed wall clock.
 func TestSpeed(t *testing.T) {
 	budget = [levels + 1]time.Duration{0, time.Second / 2, time.Second / 2, time.Second, 2 * time.Second}
 	g := newState(t, `{"mode":"two"}`)
-	playAll(t, g, sq(7, 7), sq(7, 8), sq(8, 8), sq(6, 6), sq(8, 6), sq(9, 9), sq(8, 7), sq(8, 9))
+	playAll(t, g, sq(7, 7), sq(7, 8), sq(8, 8), sq(6, 6), sq(8, 6), sq(9, 9))
 	start := time.Now()
 	h := bestMove(context.Background(), g.p, 0, 0, kit.Rand(1, 1))
 	t.Logf("hint: %v (square %d)", time.Since(start), h)
 	for lv := 1; lv <= levels; lv++ {
-		start := time.Now()
-		s := bestMove(context.Background(), g.p, lv, budget[lv], kit.Rand(1, uint64(lv)))
-		el := time.Since(start)
-		t.Logf("level %d: %v (square %d)", lv, el, s)
-		if el > budget[lv]+200*time.Millisecond {
-			t.Fatalf("level %d took %v", lv, el)
-		}
+		var s int
+		latetest.Check(t, fmt.Sprintf("level %d", lv), budget[lv], latetest.Spin, func() {
+			s = bestMove(context.Background(), g.p, lv, budget[lv], kit.Rand(1, uint64(lv)))
+		})
+		t.Logf("level %d: square %d", lv, s)
 	}
 	s := newState(t, `{"mode":"two","size":3}`)
 	start = time.Now()

@@ -38,11 +38,13 @@ network, only while that game's page is open ([link.md](link.md)). The tablet ne
 | One Go command (no network, 3 GB at most; a test stops after 30 min unless it gives its own `-timeout`) | `tools/go.sh go test -timeout 10m ./games/chess/...` |
 | The QML tests of `tools/qmltest/` and of each game's `testdata/` (qmltestrunner, offscreen; card backs, the keys of a sheet, a card and the rules page, the end texts of Word steps) | `tools/qml-test.sh` |
 | Every game played at random to the end, also against the tablet; the tablet's strength (about 10 min) | `tools/go.sh env GAMES_PLAY=long go test -count=1 -timeout 30m -run 'TestPlay\|TestTopLevel\|TestChildCanWin' ./helper/` |
+| The wide search: every option of every game and the tablet at every level, n seeds each (n=1: about 15 min; a failing seed becomes a fixed case in `helper/play_test.go`) | `tools/play-long.sh n [game]` |
 | The plan solo on every game, without the pace (about 14 min) | `tools/go.sh env GAMES_ACTOR_ALL=1 go test -count=1 -timeout 30m -run TestActorSoloAllGames -v ./helper/` |
 | The patience pack from n fixed deals per level (n=20: about 11 min) | `tools/go.sh env GAMES_ACTOR_SEEDS=20 go test -count=1 -timeout 30m -run TestActorSoloDeadDeals -v ./helper/` |
 | Random actions and save files for one game, 30 s | `tools/go.sh env GAMES_FUZZ=chess go test -timeout 5m -run '^$' -fuzz FuzzGame -fuzztime 30s ./helper/` |
 | Self-check of a built helper | `dist/pc/gamespaper/backend/entry --check` |
 | The actor: the person's part without a screen, solo or two devices in the room ([actor.md](actor.md)) | `dist/pc/gamespaper/backend/entry --actor solo --games fourrow`; `tools/actor-run` |
+| The times on the tablet: one static binary that times the slow parts (the tablet's moves at the top level, new puzzles, the word trees, the key exchange) and prints one table | `tools/times.sh build` writes `dist/times/times-arm64` and `times-amd64`; `tools/times.sh test` |
 
 The builds need only Docker:
 
@@ -64,6 +66,17 @@ The Go build is reproducible: the same sources give the same `backend/entry`, by
 the time of each file, so its bytes differ between two builds. `tools/rcc-list.py dist/gamespaper/resources.rcc`
 lists its content (sha256, size, path of every file; it needs python3 and zstd); two builds of the same sources
 give the same list.
+
+The times tool (`tools/times/`) runs on the tablet from `/tmp/gt/`: copy `times-arm64` there, run it, remove
+`/tmp/gt/`. It writes only to stdout and sets nice 19 on itself. Each run of a measurement is a child process of the
+binary (it starts cold); a run over 60 s is ended by its process id and shows "over 60 s"; `--budget SECONDS`
+(default 600) skips what would start later, `--runs N` (default 3), `--only a,b`, `--list`. First come the
+required lines (the searches with their limits, the new puzzles, the word trees, the key exchange, the quiz,
+the crossword tiles), then the sweep: every game with a tablet seat, one move at the top level from the start,
+and every other game without Ways, a new game at the largest size and hardest level. The sweep finds the options
+by trying them through `kit.Def`; the games' pauses it can reach are set to 0, and a game whose pause is its own
+constant names it in the limit column. A game whose player acts first shows "not measured". The games' doors
+for it are the `times.go` files (they change no play).
 
 ## The emulator
 
@@ -178,9 +191,11 @@ timer.
 | 3 | screen to helper | new game with options |
 | 4 | screen to helper | one action |
 | 5 | screen to helper | leave the game: save, stop the tablet's thinking |
+| 9 | screen to helper | the play diary: on, off, delete, and the taps only the screen sees (docs/diary.md) |
 | 101 | helper to screen | the list of games |
 | 102 | helper to screen | the view of the open game |
 | 105 | helper to screen | a notice or an error |
+| 107 | helper to screen | the play diary: built, on, its size; only a build with the diary (`DIARY=1`) sends it |
 
 The helper saves the game after every action that changes it. Numbers 60 to 69 and 160 to 169 are free for a
 later game that needs its own messages.

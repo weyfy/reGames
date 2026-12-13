@@ -533,12 +533,7 @@ var roleOf = []string{"monster", "oil", "blade", "trap"}
 
 func (g *state) label(i int, way string) string {
 	cost := g.Cost(i, way)
-	marks := func(n int) string {
-		if n == 1 {
-			return "1 mark"
-		}
-		return strconv.Itoa(n) + " marks"
-	}
+	marks := func(n int) string { return plural(n, "mark", "marks") }
 	switch way {
 	case "blade":
 		if cost == 0 {
@@ -586,14 +581,30 @@ func (g *state) View() any {
 	switch g.Over {
 	case "win":
 		v.Story = "You came out with " + strconv.Itoa(g.Torch) + " of " + strconv.Itoa(MaxTorch) + " marks alight, after " +
-			strconv.Itoa(g.Rooms) + " rooms and " + strconv.Itoa(g.Kills) + " monsters. Dungeon " + strconv.Itoa(g.Seed) + "."
+			plural(g.Rooms, "room", "rooms") + " and " + plural(g.Kills, "monster", "monsters") + ". Dungeon " + strconv.Itoa(g.Seed) + "."
 		v.Status = "You won. Dungeon " + strconv.Itoa(g.Seed) + "."
 	case "loss":
 		v.Story = "Your torch went out in room " + strconv.Itoa(g.Rooms+1) + ": " + g.Cause + ". " +
-			strconv.Itoa(len(g.Deck)+g.roomLeft()) + " cards were left. Dungeon " + strconv.Itoa(g.Seed) + "."
+			left(len(g.Deck)+g.roomLeft()) + " Dungeon " + strconv.Itoa(g.Seed) + "."
 		v.Status = "The torch went out. Dungeon " + strconv.Itoa(g.Seed) + "."
 	default:
 		v.Status = g.Last
 	}
 	return v
+}
+
+// plural says n things: "1 room", "0 rooms", "3 rooms".
+func plural(n int, one, more string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + more
+}
+
+// left says how many cards were left when the torch went out.
+func left(n int) string {
+	if n == 1 {
+		return "1 card was left."
+	}
+	return strconv.Itoa(n) + " cards were left."
 }

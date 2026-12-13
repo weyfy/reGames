@@ -22,6 +22,10 @@ var canvasKept = map[string]string{
 	"games/pentest/Page.qml: Canvas canvas":                                                                    "the pen test's sheet: each pen move paints its piece at once",
 	"games/pentest/Page.qml: function clearAll() { segs = []; wipe = true; page.strokes = 0; requestPaint() }": "Clear wipes the sheet",
 	"games/pentest/Page.qml: canvas.requestPaint()":                                                            "the pen moves: its piece paints at once",
+	"games/sprouts/Page.qml: Canvas live":                                                                      "the line under the pen: each pen move paints its piece at once",
+	"games/sprouts/Page.qml: function wipeNow() { segs = []; wipe = true; dirty = false; requestPaint() }":     "the hand's line goes once the line is judged",
+	"games/sprouts/Page.qml: live.segs.push([lx, ly, x, y]); live.requestPaint()":                              "the pen moves: its piece paints at once",
+	"games/sprouts/Page.qml: live.segs.push([lx, ly, lx, ly]); live.requestPaint()":                            "the pen touches down: its dot paints at once",
 }
 
 var (

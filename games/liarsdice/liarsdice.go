@@ -296,6 +296,9 @@ func (g *state) ActFor(seat int, raw json.RawMessage) error {
 // stepPause is the shortest time the tablet takes for one step, so a player sees each bid arrive.
 var stepPause = 1500 * time.Millisecond
 
+// NoWait drops the tablet's pause between steps, for the helper's play test (thousands of steps).
+func NoWait() { stepPause = 0 }
+
 // Think: the tablet's step (a bid or a call), in a game against the tablet.
 func (g *state) Think() func(ctx context.Context) func() {
 	if g.Mode != "tablet" || g.Res != nil || g.Turn != 1 {

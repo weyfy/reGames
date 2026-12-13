@@ -37,7 +37,7 @@ Item {
         function startTyping() {
             fake.acts = []; page.typed = ""
             waitForRendering(root)
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             for (const c of page.children) if (c.focus) c.forceActiveFocus()
             keyClick(Qt.Key_C); keyClick(Qt.Key_O)
             compare(page.typed, "co", "the keys type on the page")
@@ -51,8 +51,8 @@ Item {
             compare(Keyboard.holder, leave, what + ": the card holds the keys")
             const keep = findChild(leave, o => o.text === "Keep playing" && o.strong !== undefined)
             mouseClick(keep)
-            tryCompare(leave, "visible", false)
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(leave, "visible", false, 20000)
+            tryCompare(Keyboard, "holder", null, 20000)
             keyClick(Qt.Key_R)
             compare(page.typed, "cor", what + ": after Keep playing the keys type again")
         }

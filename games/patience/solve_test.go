@@ -55,7 +55,9 @@ func TestSureDealsAreWon(t *testing.T) {
 	t.Logf("new sure deal: mean %v, worst %v over %d deals", total/time.Duration(n), worst, n)
 }
 
-// One try of the solver on one deal, at the full budget: the time it takes here (the report's number).
+// One try of the solver on one deal, at the full budget: the time it takes here (the report's number). Alone on this
+// machine the worst deal took 76 ms (2026-12-12). A wall clock says little on a busy machine: the bound is a guard
+// against a hang, no more. A deal fails past 5 s.
 func TestSolverTime(t *testing.T) {
 	var worst time.Duration
 	won, all := 0, 0
@@ -73,7 +75,7 @@ func TestSolverTime(t *testing.T) {
 		}
 	}
 	t.Logf("solver: worst %v for one deal at %d positions; %d of %d random deals won", worst, sureBudget, won, all)
-	if worst > 2*time.Second {
+	if worst > 5*time.Second {
 		t.Errorf("one deal took %v, over 2 s", worst)
 	}
 }

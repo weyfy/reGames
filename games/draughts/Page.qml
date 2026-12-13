@@ -1,11 +1,13 @@
 import QtQuick
 import "../../shell"
 
-// Draughts. Tap a piece, then the square it goes to; a capture of several pieces goes square by square, or straight
+// Draughts on three boards: 8 by 8 (German or English rules), 10 by 10, and Turkish (all 64 squares, along rows
+// and columns; thin lines part the squares). Tap a piece, then the square it goes to; a capture of several pieces goes square by square, or straight
 // to its end square when only one way leads there. Kings carry an inner ring.
 // Colour on: red and blue pieces; the last move yellow squares; captured pieces a red cross; the chosen piece a
 // blue ring, its targets blue rings with a dot; a forced capture frames the pieces that must take. Each mark has its
-// own shape; the second player's pieces have a heavy rim. Colour off: English rules play black against white, black first; German rules white first.
+// own shape; the second player's pieces have a heavy rim. Colour off: English rules play black against white, black first;
+// the other rules white first.
 // While the finger is down, a black ring marks the square under it.
 // Two players across the table (Prefs.faceToFace, upright only): the far player's line and buttons turn round.
 // On two devices (v.duo, kit/duo) the game room checks each move; this tablet plays one colour only.
@@ -22,7 +24,10 @@ Item {
     readonly property bool ftf: !!v && v.mode === "two" && Prefs.faceToFace && !land
     readonly property bool myTurn: !!v && !v.over && !(app.thinking && !lk) && !app.busy
         && (duo ? duo.mine && card.free : v.mode === "two" || v.turn === v.human)
-    readonly property bool german: !v || v.rules === "german"
+    readonly property bool whiteFirst: !v || v.rules !== "english"
+    readonly property int n: v && v.size ? v.size : 8 // squares on a side
+    readonly property bool all: !!v && v.rules === "turkish" // every square is used
+    function used(sq) { return all || (Math.floor(sq / n) + sq % n) % 2 === 1 }
     // Against the tablet or on two devices as the second player, the board turns so the own pieces are below.
     readonly property bool flip: !!v && (duo ? duo.side === 1 : v.mode === "tablet" && v.human === 2)
 
@@ -35,7 +40,7 @@ Item {
     readonly property int toolsH: land ? 0 : ftf ? 2 * sideH : Math.round(400 * u)
     readonly property int pad: Math.round(24 * u) // the frame round the squares keeps them off its round corners
     readonly property int cell: Math.floor(Math.min(1500 * u, width - toolsW - 60 * u - 2 * pad,
-        height - bar.height - toolsH - 60 * u - 2 * pad) / 8)
+        height - bar.height - toolsH - 60 * u - 2 * pad) / n)
     function ev(x) { return 2 * Math.round(x / 2) }
 
     property var pre: [] // the squares of the turn chosen so far: the piece, then its stops
@@ -44,7 +49,7 @@ Item {
 
     function colourName(p) {
         if (Theme.on) return p === 1 ? "Red" : "Blue"
-        return (p === 1) === german ? "White" : "Black"
+        return (p === 1) === whiteFirst ? "White" : "Black"
     }
     function named(s) { return s.replace(/\{1\}/g, colourName(1)).replace(/\{2\}/g, colourName(2)) }
     function playerName(p) {
@@ -55,7 +60,7 @@ Item {
     }
     function discColour(p) {
         if (Theme.on) return p === 1 ? Theme.player1 : Theme.player2
-        return (p === 1) === german ? Theme.paper : Theme.ink
+        return (p === 1) === whiteFirst ? Theme.paper : Theme.ink
     }
     function ownerOf(c) { return c > 2 ? c - 2 : c }
     function startsWith(m, pre) {
@@ -94,22 +99,22 @@ Item {
     }
     function squareAt(x, y) {
         const c = Math.floor((x - pad) / cell), r = Math.floor((y - pad) / cell)
-        if (c < 0 || c > 7 || r < 0 || r > 7) return -1
-        const sq = flip ? 63 - (r * 8 + c) : r * 8 + c
-        return (Math.floor(sq / 8) + sq % 8) % 2 === 1 ? sq : -1
+        if (c < 0 || c >= n || r < 0 || r >= n) return -1
+        const sq = flip ? n * n - 1 - (r * n + c) : r * n + c
+        return used(sq) ? sq : -1
     }
 
     Bar {
         id: bar
         app: page.app; title: "Draughts"; width: parent.width
-        status: page.duo ? (card.note !== "" ? card.note : duoEnd.line + (page.duo.mine ? " " + page.named(page.v.status) : ""))
+        status: page.duo ? (card.note !== "" ? card.note : duoEnd.bar(page.named(page.v.status)))
             : page.lk ? card.note : page.v ? page.named(page.v.status) : ""
         Btn { u: page.u; quiet: true; text: "New"; visible: !page.app.togetherLive; onClicked: newSheet.open() }
     }
 
     Rectangle {
         id: board
-        width: 8 * page.cell + 2 * page.pad; height: width
+        width: page.n * page.cell + 2 * page.pad; height: width
         x: Math.round((page.width - page.toolsW - width) / 2)
         y: page.ftf ? bar.height + page.sideH + Math.round((page.height - bar.height - 2 * page.sideH - height) / 2)
             : bar.height + Math.round((page.height - bar.height - page.toolsH - height) / 2)
@@ -118,15 +123,15 @@ Item {
         radius: Math.round(16 * page.u); antialiasing: true
 
         Rectangle { // the frame of the squares
-            x: page.pad - Theme.line; y: x; width: 8 * page.cell + 2 * Theme.line; height: width
+            x: page.pad - Theme.line; y: x; width: page.n * page.cell + 2 * Theme.line; height: width
             color: "transparent"; border.width: Theme.line; border.color: Theme.ink
         }
         Repeater {
-            model: 64
+            model: page.n * page.n
             Item {
                 id: sqItem
-                readonly property int sq: page.flip ? 63 - index : index
-                readonly property bool isDark: (Math.floor(sq / 8) + sq % 8) % 2 === 1
+                readonly property int sq: page.flip ? page.n * page.n - 1 - index : index
+                readonly property bool isDark: page.used(sq)
                 readonly property int c: page.v ? page.v.cells[sq] : 0
                 readonly property int who: page.ownerOf(c)
                 readonly property bool last: !!page.v && page.v.last.length > 0 && (page.v.last[0] === sq || page.v.last[page.v.last.length - 1] === sq)
@@ -138,11 +143,12 @@ Item {
                 readonly property bool must: !!page.v && page.v.capture && page.myTurn && !page.pre.length && page.canMove(sq)
                 readonly property bool hinted: !!page.v && page.v.hint.length > 0 && (page.v.hint[0] === sq || page.v.hint[page.v.hint.length - 1] === sq)
                 readonly property int d: page.ev(page.cell * 0.78)
-                x: page.pad + (index % 8) * page.cell; y: page.pad + Math.floor(index / 8) * page.cell
+                x: page.pad + (index % page.n) * page.cell; y: page.pad + Math.floor(index / page.n) * page.cell
                 width: page.cell; height: page.cell
                 Rectangle {
                     anchors.fill: parent
                     color: sqItem.last && sqItem.isDark ? Theme.lastFill : sqItem.isDark ? (Theme.on ? Theme.chessDark : Theme.grey2) : Theme.board
+                    border.width: page.all ? Math.max(1, Math.round(Theme.line / 2)) : 0; border.color: Theme.ink
                 }
                 // The last move: an open square where it started, small dots where it stopped on the way.
                 Rectangle {
@@ -335,13 +341,15 @@ Item {
         Label {
             width: parent.width; wrapMode: Text.Wrap
             font.pixelSize: Math.round(Theme.body * page.u)
-            text: page.german ? "German rules: kings fly; take the most pieces you can."
-                : "English rules: kings step one square; any capture, but finish it."
+            text: !page.v || page.v.rules === "german" ? "German rules: kings fly; take the most pieces you can."
+                : page.v.rules === "english" ? "English rules: kings step one square; any capture, but finish it."
+                : page.v.rules === "turkish" ? "Turkish: along rows and columns; kings fly; take the most pieces you can."
+                : "10 by 10: men take backward too; kings fly; take the most pieces you can."
         }
     }
 
     EndCard {
-        app: page.app
+        app: page.app; area: board
         result: !page.v || !page.v.over || page.duo ? "" : page.v.winner === 0 ? "draw"
             : page.v.mode === "two" || page.v.winner === page.v.human ? "win" : "loss"
         winWord: page.v && page.v.mode === "two" ? page.colourName(page.v.winner) + " wins" : "You win"
@@ -349,7 +357,7 @@ Item {
         onAgain: page.app.newGame({ mode: page.v.mode, human: page.v.human, level: page.v.level, rules: page.v.rules })
     }
 
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Draughts"; onNewGame: newSheet.open() }
 
 
@@ -358,10 +366,16 @@ Item {
         id: newSheet
         app: page.app; game: "draughts"; lk: page.lk
         current: page.v && !page.duo ? page.v.mode : "tablet"
-        linkOpts: ({ mode: "linked", rules: rules.value })
-        onStart: (way) => { Prefs.faceToFace = ftfChoice.value; page.app.newGame({ mode: way, human: plays.value, level: lv.value, rules: rules.value }) }
+        // The board, and on 8 by 8 its rules: together they give the game's "rules".
+        readonly property string chosen: boardChoice.value === "8" ? rules.value : boardChoice.value
+        linkOpts: ({ mode: "linked", rules: chosen })
+        onStart: (way) => { Prefs.faceToFace = ftfChoice.value; page.app.newGame({ mode: way, human: plays.value, level: lv.value, rules: chosen }) }
         onOpening: ftfChoice.value = Prefs.faceToFace
-        Choice { id: rules; width: parent.width; u: page.u; title: "Rules"; value: page.v ? page.v.rules : "german"; options: [["german", "German"], ["english", "English"]] }
+        Choice { id: boardChoice; width: parent.width; u: page.u; title: "Board"
+            value: page.v && (page.v.rules === "international" || page.v.rules === "turkish") ? page.v.rules : "8"
+            options: [["8", "8 × 8"], ["international", "10 × 10"], ["turkish", "Turkish"]] }
+        Choice { id: rules; visible: boardChoice.value === "8"; width: parent.width; u: page.u; title: "Rules"
+            value: page.v && page.v.rules === "english" ? "english" : "german"; options: [["german", "German"], ["english", "English"]] }
         Choice { id: plays; visible: newSheet.way === "tablet"; width: parent.width; u: page.u; title: "You play"; value: page.v && !page.duo ? page.v.human : 1; options: [[1, "First"], [2, "Second"]] }
         Choice { id: lv; visible: newSheet.way === "tablet"; width: parent.width; u: page.u; title: "Level (1 for children, 4 strong)"; value: page.v && !page.duo ? page.v.level : 2; options: [[1, "1"], [2, "2"], [3, "3"], [4, "4"]] }
         Choice { id: ftfChoice; visible: newSheet.way === "two"; width: parent.width; u: page.u; title: "Two players across the table: the far line turns round"; options: [[false, "No"], [true, "Yes"]] }

@@ -15,6 +15,13 @@ Rectangle {
     property var pages: []    // each page: a list of blocks; a long paragraph may run on over pages
     property int at: 0
     property bool missing: false
+    // Games with picture pages after the text (games/<id>/RulePics.qml: properties u, at, count). Only these look
+    // the file up, so the other games do no failed lookup.
+    readonly property var picGames: ["xiangqi"]
+    property var pics: null
+    readonly property int picCount: pics ? pics.count : 0
+    readonly property int total: pages.length + picCount
+    readonly property bool showPics: at >= pages.length
 
     readonly property int bodySize: Math.round(Theme.big * u)
     readonly property int headSize: Math.round(Theme.title * u)
@@ -96,7 +103,7 @@ Rectangle {
         }
         flush()
         pages = result.length ? result : [[]]
-        at = Math.min(at, pages.length - 1)
+        at = Math.min(at, total - 1)
     }
 
     // build.sh packs games/<id>/rules.md as games/<id>/Rules.qml: an object whose `text` is the file.
@@ -104,7 +111,20 @@ Rectangle {
     // AppLoad puts the app under its own qrc prefix. No file, or an empty one: "No rules written yet."
     function load() {
         title = ""; blocks = []; pages = [[]]; at = 0; missing = false
+        if (pics) { pics.destroy(); pics = null }
         if (gameId === "") return
+        if (picGames.indexOf(gameId) >= 0) {
+            const pc = Qt.createComponent(Qt.resolvedUrl("../games/" + gameId + "/RulePics.qml"))
+            const o = pc.status === Component.Ready ? pc.createObject(pageArea) : null
+            if (o) {
+                o.u = Qt.binding(() => reader.u)
+                o.width = Qt.binding(() => pageArea.width)
+                o.height = Qt.binding(() => pageArea.height)
+                o.visible = Qt.binding(() => reader.showPics)
+                o.at = Qt.binding(() => Math.max(0, reader.at - reader.pages.length))
+                pics = o
+            }
+        }
         let text = ""
         const c = Qt.createComponent(Qt.resolvedUrl("../games/" + gameId + "/Rules.qml"))
         if (c.status === Component.Ready) {
@@ -128,7 +148,7 @@ Rectangle {
         id: keys
         focus: true
         Keys.onPressed: (e) => {
-            if (e.key === Qt.Key_Right || e.key === Qt.Key_Space) reader.at = Math.min(reader.at + 1, reader.pages.length - 1)
+            if (e.key === Qt.Key_Right || e.key === Qt.Key_Space) reader.at = Math.min(reader.at + 1, reader.total - 1)
             else if (e.key === Qt.Key_Left) reader.at = Math.max(reader.at - 1, 0)
             // Escape closes; Backspace does nothing here, as on every page without letters (helper/keys_test.go).
             else if (e.key === Qt.Key_Escape) reader.app.closeRules()
@@ -168,7 +188,7 @@ Rectangle {
             id: redrawBtn
             u: reader.u; quiet: true; text: "Redraw"
             anchors.right: parent.right; anchors.rightMargin: Math.round(24 * reader.u); anchors.verticalCenter: parent.verticalCenter
-            onClicked: reader.app.redraw()
+            onClicked: { if (reader.app.diaryNote) reader.app.diaryNote({ do: "redraw" }); reader.app.redraw() }
         }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Theme.line; color: Theme.ink }
     }
@@ -187,6 +207,7 @@ Rectangle {
             text: "No rules written yet."
         }
         Column {
+            visible: !reader.showPics
             Repeater {
                 model: reader.pages[reader.at] || []
                 Item {
@@ -230,13 +251,13 @@ Rectangle {
         Label {
             anchors.centerIn: parent
             font.pixelSize: Math.round(Theme.big * reader.u)
-            text: "page " + (reader.at + 1) + " of " + reader.pages.length
+            text: "page " + (reader.at + 1) + " of " + reader.total
         }
         Btn {
             anchors.right: parent.right; anchors.bottom: parent.bottom
             u: reader.u; textSize: Theme.big; text: "Next ›"; strong: true
             width: Math.round(Math.max(implicitWidth, 300 * reader.u)); height: parent.height
-            enabled: reader.at < reader.pages.length - 1
+            enabled: reader.at < reader.total - 1
             onClicked: reader.at = reader.at + 1
         }
     }

@@ -155,7 +155,7 @@ Item {
         function check(side, n, kind) {
             fake.view = kind === "melds22" ? root.crowded(n) : kind === "bare" ? root.bare(n)
                 : kind === "linked" ? root.linked(n) : root.view(n, "draw")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             // The words under the hand lie below every place of the hand, never over a count.
             const note = root.find(page, it => it.visible && it.text !== undefined && it.wrapMode === Text.Wrap
                 && /^(Tap ranks|First meld: \d+ points\. Tap)/.test(it.text))
@@ -191,7 +191,7 @@ Item {
         function countClear(side, kind) {
             const name = side + (kind ? " " + kind : "") + " count"
             fake.view = root.counted(kind)
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const tally = root.find(page, o => o.lines !== undefined && o.rowH !== undefined)
             verify(tally && tally.visible, name + ": the count shows")
             const top = tally.mapToItem(root, 0, 0).y
@@ -258,7 +258,7 @@ Item {
         function test_cPick() {
             fake.acts = []
             fake.view = root.view(25, "meld")
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const ps = root.places(page, [])
             const at = k => ps.filter(p => p.k === k)[0]
             mouseClick(at("K")); mouseClick(at("K")); mouseClick(at("2"))
@@ -275,7 +275,7 @@ Item {
             compare(page.pickPoints, 2 * 10 + 20 + 2 * 5)
             const meld = root.find(page, o => o.text === "Meld" && o.strong !== undefined)
             verify(meld && meld.visible, "Meld shows")
-            wait(100) // the row of buttons lays out after a change
+            wait(0); waitForPolish(root.Window.window, 20000) // the row of buttons lays out after a change
             mouseClick(meld)
             compare(fake.acts[fake.acts.length - 1], JSON.stringify({ meld: [{ k: "5", n: 2 }, { k: "K", n: 2, two: 1 }] }))
             page.clear()
@@ -284,7 +284,7 @@ Item {
             verify(dis && dis.visible, "Discard shows for one card")
             verify(dis.strong, "one queen without a meld: Discard is the strong button")
             verify(!root.find(page, o => o.text === "Meld" && o.strong !== undefined).strong, "Meld is not")
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             mouseClick(dis)
             compare(fake.acts[fake.acts.length - 1], JSON.stringify({ discard: "Q" }))
             page.clear()
@@ -298,10 +298,10 @@ Item {
                 const v = root.linked(45)
                 v.step = "draw"; v.melds = [[], []]; v.down = [false, false]; v.need = [120, 120]; v.canastas = [0, 0]
                 fake.view = v
-                wait(100)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const ps = root.places(page, [])
                 for (const k of ["4", "5", "6", "7"]) for (let i = 0; i < 3; i++) mouseClick(ps.filter(p => p.k === k)[0])
-                wait(100)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const want = "Picked 12 cards, 60 points (70 with the top card): the first meld needs 120. Wild cards go to the sevens."
                 const note = root.find(page, it => it.visible && it.text === want && it.wrapMode === Text.Wrap)
                 verify(note, (land ? "side" : "upright") + ": the long line shows: " + page.pickLine)
@@ -317,7 +317,7 @@ Item {
             fake.acts = []
             page.clear()
             fake.view = root.view(25, "draw")
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const take = root.find(page, o => o.text === "Take pile" && o.strong !== undefined)
             verify(take && take.visible, "Take pile shows")
             mouseClick(take)
@@ -334,7 +334,7 @@ Item {
                                 { out: 0, natural: 0, mixed: 1, redPts: 300, melded: 120, left: 395, total: 325 }],
                             end: "out", out: 0, after: [3500, 2305], need: [120, 90] }
                 fake.view = v
-                wait(100)
+                wait(0); waitForPolish(root.Window.window, 20000)
                 const tally = root.find(page, o => o.lines !== undefined && o.rowH !== undefined)
                 verify(tally && tally.visible, "the count shows")
                 const lab = root.find(tally, o => o.text === "Red threes: 100 each, 800 for four; minus with no meld")

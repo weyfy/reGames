@@ -311,7 +311,45 @@ func TestFightAndWin(t *testing.T) {
 	if g.Over != "win" || !strings.Contains(v.Story, "heart stone") || len(g.Hall) != 1 || !g.Hall[0].Won {
 		t.Fatalf("no win: %q", v.Story)
 	}
+	if !strings.Contains(v.Story, " You slew 1 foe and found ") {
+		t.Fatalf("one foe: %q", v.Story)
+	}
 	saveLoad(t, g)
+}
+
+// A number and its noun agree: one turn, one foe; no foe, two turns.
+func TestNumberWords(t *testing.T) {
+	rows := []string{"#####", "#@..#", "#####"}
+	g := level0(t, rows...)
+	g.HP, g.Mend, g.LevelTurn = g.MaxHP-1, g.hero().Mend-1, 1
+	if err := act(g, `{"rest":true}`); err != nil {
+		t.Fatal(err)
+	}
+	if st := g.View().(view).Status; st != "You rest for 1 turn." {
+		t.Fatalf("a rest of one turn: %q", st)
+	}
+	g = level0(t, rows...)
+	g.HP, g.Mend, g.LevelTurn = g.MaxHP-1, g.hero().Mend-2, 1
+	if err := act(g, `{"rest":true}`); err != nil {
+		t.Fatal(err)
+	}
+	if st := g.View().(view).Status; st != "You rest for 2 turns." {
+		t.Fatalf("a rest of two turns: %q", st)
+	}
+	for _, c := range []struct {
+		turn, kills int
+		want        string
+	}{
+		{1, 0, " after 1 turn. Cause: a test. You slew 0 foes and found "},
+		{2, 1, " after 2 turns. Cause: a test. You slew 1 foe and found "},
+		{7, 3, " after 7 turns. Cause: a test. You slew 3 foes and found "},
+	} {
+		g = level0(t, rows...)
+		g.Turn, g.Kills, g.Over, g.Cause = c.turn, c.kills, "loss", "a test"
+		if st := g.View().(view).Story; !strings.Contains(st, c.want) {
+			t.Fatalf("turn %d kills %d: %q", c.turn, c.kills, st)
+		}
+	}
 }
 
 // A foe that moved is marked where it stood, like the last move in chess.

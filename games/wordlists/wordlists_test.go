@@ -8,9 +8,6 @@ import (
 	"unicode/utf8"
 )
 
-//go:embed deny.txt
-var deny string
-
 func TestLists(t *testing.T) {
 	for _, lang := range []string{"de", "en"} {
 		five := Words(lang, 5, 5)
@@ -73,6 +70,25 @@ func TestDenyList(t *testing.T) {
 	}
 	if n < 12 || turned < 8 {
 		t.Fatalf("deny.txt holds only %d words, %d of them turned", n, turned)
+	}
+	// Denied knows each of them, plain and turned, and no word of a list; Deny gives them all.
+	if got := len(Deny("de")) + len(Deny("en")); got != n {
+		t.Fatalf("Deny gives %d words, deny.txt holds %d", got, n)
+	}
+	for _, lang := range []string{"de", "en"} {
+		for i, w := range Deny(lang) {
+			if !Denied(lang, w) {
+				t.Errorf("%s: Denied does not know word %d of deny.txt", lang, i)
+			}
+		}
+		for _, w := range Words(lang, 3, 9) {
+			if Denied(lang, w) {
+				t.Fatalf("%s: Denied takes a word of the list", lang)
+			}
+		}
+	}
+	if Denied("en", "") || Denied("xx", "table") || Denied("en", "table") {
+		t.Fatal("Denied takes a harmless word")
 	}
 }
 
@@ -481,4 +497,35 @@ func TestShortLists(t *testing.T) {
 		t.Fatalf("short lists: %d English words, first %q / %q", len(en), en[0], de[0])
 	}
 	t.Logf("short lists: German %d, English %d", len(de), len(en))
+}
+
+// BarredStep, walked letter by letter, says what Barred says at every prefix of every word of the lists and the
+// tile lists, of every allowed word and of every stem with a letter before and after it.
+func TestBarredStep(t *testing.T) {
+	for _, lang := range []string{"de", "en"} {
+		ws := append(Words(lang, 2, 40), strings.Split(TileList(lang), "\n")...)
+		loadRude()
+		for w := range barred[lang].allow {
+			ws = append(ws, w, "x"+w+"x")
+		}
+		for _, s := range Stems(lang) {
+			ws = append(ws, s.Text, "x"+s.Text, s.Text+"x", "ax"+s.Text+"xa")
+		}
+		caught := 0
+		for _, w := range ws {
+			w = strings.ReplaceAll(w, "ß", "ss")
+			hit := false
+			for i := 1; i <= len(w); i++ {
+				var got bool
+				got, hit = BarredStep(lang, w[:i], hit)
+				if got != Barred(lang, w[:i]) {
+					t.Fatalf("%s: BarredStep and Barred differ at a prefix of %d bytes of a word of %d", lang, i, len(w))
+				}
+				if got {
+					caught++
+				}
+			}
+		}
+		t.Logf("%s: %d words, %d prefixes caught", lang, len(ws), caught)
+	}
 }

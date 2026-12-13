@@ -1,0 +1,618 @@
+Stage 1 review (make.py writes it; read it before a release).
+
+Member countries before the drop rules: 193.
+
+countries: 194 facts, kept 193; r0 1
+capital: 199 facts, kept 172; r5 11, r7 1, r8 1, r11 14
+border: 428 facts, kept 300; r3 10, r4 3, r7 109, r9 2, r11 4
+continent: 197 facts, kept 187; r5 4, r7 2, r9 3, r11 1
+element: 174 facts, kept 118; r9 56
+work: 835 facts, kept 139; r1 117, r5 29, r6 18, r7 75, r8 36, r9 46, r10 366, r11 1, r12 8
+animal: 1151 facts, kept 207; r1 16, r6 83, r7 5, r9 415, r11 11, r15 414
+planet: 8 facts, kept 8; 
+moon: 590 facts, kept 40; r3 2, r6 40, r7 3, r9 390, r15 115
+star: 1398 facts, kept 45; r7 3, r9 1325, r15 25
+painter: 140 facts, kept 50; r5 3, r6 13, r7 3, r8 14, r9 7, r11 3, r13 8, r14 4, r15 35
+
+r0: not a current member
+r1: no statement
+r3: only ended or deprecated statements
+r4: a statement is disputed
+r5: several current values
+r6: a label is missing in en or de (or is the scientific name, or a genus has no German name of one animal)
+r7: the second source differs or does not know it
+r8: on the desk's list (touchy)
+r9: outside the kind (not one of the six, compiled, anonymous, a far part)
+r10: author died 1926 or later, or no death date
+r11: the subject gives the answer away
+r12: a word the export check refuses
+r13: painter died after 1955, or no death date
+r14: the name is not one thing's (a title or name another work, star or group also has)
+r15: beyond the most known (the animals asked of GBIF per group, the moons kept, a star of fewer than 26 sitelinks, the fifth star of a cluster, a painting below the fame bar or beyond the 3 best known of its painter)
+
+## countries
+member item Q617078 (People's Republic of Mozambique) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+member item Q618399 (Republic of the Congo (Léopoldville)) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+membership held by Q756617 (Kingdom of Denmark), followed to its part Q35 (the same capital); the part counts
+member item Q1078602 (Kingdom of Nepal) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+member item Q1415128 (Republic of Afghanistan) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+member item Q1415585 (Islamic State of Afghanistan) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+member item Q1477220 (Somali Democratic Republic) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+member item Q17765809 (Third Hellenic Republic) is not typed a sovereign state: not counted (its sovereign state is counted on its own item)
+country:Q865 dropped (r0): its UN membership has ended
+
+## capital
+capital:Q30:Q61 kept by accepted.tsv: Washington, D.C. against "Washington"
+capital:Q258:Q3926 dropped (r5): South Africa has several capitals: Pretoria, Cape Town, Bloemfontein
+capital:Q258:Q5465 dropped (r5): South Africa has several capitals: Pretoria, Cape Town, Bloemfontein
+capital:Q258:Q37701 dropped (r5): South Africa has several capitals: Pretoria, Cape Town, Bloemfontein
+capital:Q695:Q515229 dropped (r7): disagree: Palau: Wikidata "Ngerulmud", second source "Melekeok"
+capital:Q710:Q131233 kept by accepted.tsv: South Tarawa against "Tarawa"
+capital:Q750:Q1491 dropped (r5): Bolivia has several capitals: La Paz, Sucre
+capital:Q750:Q2907 dropped (r5): Bolivia has several capitals: La Paz, Sucre
+capital:Q801:Q1218 dropped (r8): its capital is disputed between states; the design keeps it out
+capital:Q805:Q2471 dropped (r5): Yemen has several capitals: Sanaa, Aden
+capital:Q805:Q131694 dropped (r5): Yemen has several capitals: Sanaa, Aden
+capital:Q854:Q35381 dropped (r5): Sri Lanka has several capitals: Colombo, Sri Jayawardenepura Kotte
+capital:Q854:Q41963 dropped (r5): Sri Lanka has several capitals: Colombo, Sri Jayawardenepura Kotte
+capital:Q1050:Q3904 dropped (r5): Eswatini has several capitals: Mbabane, Lobamba
+capital:Q1050:Q101418 dropped (r5): Eswatini has several capitals: Mbabane, Lobamba
+
+## border
+border:Q29:Q1028 dropped (r9): Spain and Morocco: the land border exists only at two small cities on the other continent, far from the main land
+border:Q30:Q241 dropped (r9): United States and Cuba: the land border exists only at a leased naval base on the island
+
+## continent
+continent:Q230:Q46 dropped (r7): Georgia: Wikidata Europe, second source AS
+continent:Q574:Q48 dropped (r7): Timor-Leste: Wikidata Asia, second source OC
+
+## work
+work:Q4579:Q37085 dropped (r8): a religious text (Proverbs)
+work:Q8275:Q6691 dropped (r9): compiled or anonymous (Iliad: long poem / oral poetry / literary work)
+work:Q8276:Q330521 dropped (r8): a religious text (Mahabharata)
+work:Q9184:Q9077 dropped (r8): a religious text (Book of Genesis)
+work:Q19786:Q2818964 dropped (r8): a religious text (Old Testament)
+work:Q34990:Q9077 dropped (r8): a religious text (Torah)
+work:Q37293:Q715607 dropped (r9): compiled or anonymous (Ramayana: national epic / poem / literary work)
+work:Q39939:Q128538 dropped (r8): a religious text (Gospel of Luke)
+work:Q40309:Q128538 dropped (r8): a religious text (Acts of the Apostles)
+work:Q42040:Q2733634 dropped (r8): a religious text (Book of Revelation)
+work:Q48203:Q9200 dropped (r8): a religious text (Epistle to the Romans)
+work:Q51613:Q9200 dropped (r8): a religious text (Epistle to the Philippians)
+work:Q79762:Q892 dropped (r9): compiled or anonymous (The Silmarillion: collection of literary works / literary work)
+work:Q80355:Q9200 dropped (r8): a religious text (First Epistle to the Corinthians)
+work:Q107388:Q31966 dropped (r8): a religious text (Q107388)
+work:Q123808:Q9200 dropped (r8): a religious text (Second Epistle to the Corinthians)
+work:Q128620:Q9200 dropped (r8): a religious text (Epistle to the Galatians)
+work:Q131104:Q9200 dropped (r8): a religious text (Epistle to Philemon)
+work:Q131115:Q9200 dropped (r8): a religious text (First Epistle to the Thessalonians)
+work:Q134425:Q9333 dropped (r8): a religious text (Tao Te Ching)
+work:Q140527:Q38337 dropped (r9): the catalogue names more than one author (The Three Musketeers)
+work:Q155980:Q3092598 dropped (r8): a religious text (Sirach)
+work:Q165068:Q34660 dropped (r9): compiled or anonymous (The Tales of Beedle the Bard: collection of fairy tales / short story / literary work)
+work:Q181937:Q236972 dropped (r8): a religious text (I Ching)
+work:Q183362:Q355194 dropped (r9): compiled or anonymous (Íslendingabók: genealogy / literary work)
+work:Q185427:Q2704099 dropped (r7): the catalogue (by id) names another author: The Song of Roland by Turold
+work:Q191663:Q5683 dropped (r9): compiled or anonymous (The Canterbury Tales: short story collection / collection of fairy tales / poem / literary work)
+work:Q191838:Q38337 dropped (r9): the catalogue names more than one author (The Count of Monte Cristo)
+work:Q207062:Q33566 dropped (r9): compiled or anonymous (Zizhi Tongjian: annals / general history / literary work)
+work:Q212340:Q182658 dropped (r8): the title names a killing
+work:Q224078:Q35064 dropped (r8): the title names a killing
+work:Q235131:Q2095353 dropped (r8): a religious text (Islamic holy books)
+work:Q265954:Q49074 dropped (r8): the title names a killing
+work:Q309061:Q120962873 dropped (r9): compiled or anonymous (Liber Pontificalis: anonymous / literary work)
+work:Q310756:Q28714907 dropped (r9): compiled or anonymous (Al-Kutub al-Sittah: anthology / literary work)
+work:Q459667:Q16867 dropped (r8): the title names a killing
+work:Q465395:Q16867 dropped (r7): the catalogue (by title) names another author: The Black Cat by Edgar Allan Poe
+work:Q512082:Q16867 dropped (r7): the catalogue (by title) names another author: Berenice by Edgar Allan Poe
+work:Q538574:Q154526 dropped (r9): the catalogue names more than one author (Vita Karoli Magni)
+work:Q542293:Q35064 dropped (r8): the title names a killing
+work:Q642911:Q35064 dropped (r8): the title names a killing
+work:Q662997:Q35064 dropped (r8): the title names a killing
+work:Q670350:Q220976 dropped (r7): the catalogue (by id) names another author: The Imitation of Christ by Thomas à Kempis
+work:Q687339:Q101054 dropped (r8): a religious text (Kitáb-i-Aqdas)
+work:Q693559:Q35064 dropped (r8): the title names a killing
+work:Q727413:Q2818964 dropped (r8): a religious text (Rigveda)
+work:Q727861:Q35064 dropped (r8): the title names a killing
+work:Q745079:Q35064 dropped (r8): the title names a killing
+work:Q845889:Q35064 dropped (r8): the title names a killing
+work:Q865902:Q43423 dropped (r9): compiled or anonymous (Aesop's Fables: collection of fairy tales / literary work)
+work:Q1068646:Q231680 dropped (r8): a religious text (Yoga Sutras of Patanjali)
+work:Q1195043:Q2997282 dropped (r9): compiled or anonymous (Kathasaritsagara: collection of fairy tales / literary work)
+work:Q1195308:Q43423 dropped (r7): the catalogue (by title) names another author: The Lion and the Mouse by Aesop
+work:Q1245187:Q5679 dropped (r7): the catalogue (by id) names another author: Don Juan by Lord Byron
+work:Q1247232:Q18821 dropped (r7): the catalogue (by title) names another author: Parzival by Wolfram von Eschenbach
+work:Q1369122:Q2095353 dropped (r8): a religious text (Zabur)
+work:Q1639633:Q38337 dropped (r9): the catalogue names more than one author (Twenty Years After)
+work:Q1762323:Q2095353 dropped (r8): a religious text (Injil)
+
+## animal
+animal:Q5:mammal: Human is linked to the taxa Q15978631 Homo sapiens, Q3238275 Homo sapiens sapiens; its scientific name, rank and chain are those of Q15978631, the first one GBIF accepts, else the first
+animal:Q5:mammal dropped (r9): Human: the human: the German question asks for an animal ("dieses Tier"); a person is no animal of the quiz
+animal:Q144:mammal: Dog is linked to the taxa Q20717272 Canis familiaris, Q26972265 Canis lupus familiaris; its scientific name, rank and chain are those of Q26972265, the first one GBIF accepts, else the first
+animal:Q146:mammal: Cat is linked to the taxa Q20980826 Felis catus, Q57818409 Felis silvestris catus; its scientific name, rank and chain are those of Q20980826, the first one GBIF accepts, else the first
+animal:Q152: Fish is linked to the taxa Q25371 Chondrichthyes, Q127282 Actinopterygii, Q160830 Sarcopterygii, Q161095 Agnatha; its scientific name, rank and chain are those of Q25371, the first one GBIF accepts, else the first
+animal:Q726:mammal: the scientific name, rank and chain of Horse are those of Q26644764
+animal:Q726:mammal dropped (r7): GBIF has no exact accepted name (Horse, EXACT SYNONYM)
+animal:Q729 dropped (r1): the chain of parent taxa names no kingdom (Animal)
+animal:Q756 dropped (r1): the chain of parent taxa names no kingdom (Plant)
+animal:Q764 dropped (r1): the chain of parent taxa names no kingdom (Fungi)
+animal:Q808 dropped (r1): the chain of parent taxa names no kingdom (Virus)
+animal:Q830:mammal: Cow is linked to the taxa Q19610691 Bos taurus, Q20747726 Bos indicus, Q46889 Bos primigenius indicus, Q19995054 Bos taurus taurus, Q20747320 Bos primigenius taurus; its scientific name, rank and chain are those of Q19610691, the first one GBIF accepts, else the first
+animal:Q1367:mammal: Monkey is linked to the taxa Q182968 Cercopithecidae, Q237157 Platyrrhini; its scientific name, rank and chain are those of Q182968, the first one GBIF accepts, else the first
+animal:Q2102:reptile: Snake is linked to the taxa Q659685 Anniella, Q25537662 Serpentes; its scientific name, rank and chain are those of Q659685, the first one GBIF accepts, else the first
+animal:Q2934:mammal dropped (r7): GBIF has no exact accepted name (Goat, HIGHERRANK SYNONYM)
+animal:Q7368:mammal: Sheep is linked to the taxa Q29350771 Ovis aries; its scientific name, rank and chain are those of Q29350771, the first one GBIF accepts, else the first
+animal:Q7369:mammal: Dolphin is linked to the taxa Q54873 Iniidae, Q215760 Delphinidae, Q6078080 Platanistidae, Q13410384 Pontoporiidae; its scientific name, rank and chain are those of Q54873, the first one GBIF accepts, else the first
+animal:Q7378:mammal: the scientific name, rank and chain of Elephant are those of Q2372824
+animal:Q7533 dropped (r1): the chain of parent taxa names no kingdom (Zucchini)
+animal:Q7609:mammal dropped (r6): a genus or family; its German label "Gnus" may name the group (often a plural), and labels.tsv gives no German name of one animal (Wildebeest)
+animal:Q8331:mammal: Fox is linked to the taxa Q132687 Lycalopex, Q185194 Vulpes, Q738191 Urocyon, Q30223 Vulpini; its scientific name, rank and chain are those of Q132687, the first one GBIF accepts, else the first
+animal:Q9394:mammal: Rabbit is linked to the taxa Q685653 Pronolagus, Q748448 Sylvilagus, Q913660 Nesolagus, Q10741687 Bunolagus, Q10803279 Oryctolagus, Q10804633 Pentalagus, Q10808047 Poelagus, Q10811874 Romerolagus; its scientific name, rank and chain are those of Q685653, the first one GBIF accepts, else the first
+animal:Q9482:mammal dropped (r6): a genus or family; its German label "Hörnchen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Squirrel)
+animal:Q10867:mammal dropped (r6): a genus or family; its German label "Schweinswale" may name the group (often a plural), and labels.tsv gives no German name of one animal (Porpoise)
+animal:Q10872 dropped (r1): the chain of parent taxa names no kingdom (Archaea)
+animal:Q10876 dropped (r1): the chain of parent taxa names no kingdom (Bacteria)
+animal:Q18789:bird dropped (r6): a genus or family; its German label "Reiher" may name the group (often a plural), and labels.tsv gives no German name of one animal (Heron)
+animal:Q19088 dropped (r1): the chain of parent taxa names no kingdom (Eukaryote)
+animal:Q19413:bird dropped (r6): a genus or family; its German label "Pelikane" may name the group (often a plural), and labels.tsv gives no German name of one animal (Pelican)
+animal:Q19707:mammal dropped (r7): GBIF has no exact accepted name (Donkey, EXACT SYNONYM)
+animal:Q21824:mammal dropped (r6): a genus or family; its German label "Ameisenigel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Echidna)
+animal:Q25311:mammal dropped (r6): a label is the scientific name (Mustela nivalis)
+animal:Q25345:mammal dropped (r6): a label is the scientific name (Mustela erminea)
+animal:Q25393:bird dropped (r6): a label is the scientific name (Common nightingale)
+animal:Q25399:bird dropped (r6): a label is the scientific name (White wagtail)
+animal:Q25404:bird dropped (r6): a label is the scientific name (Eurasian blue tit)
+animal:Q25439:bird dropped (r6): a genus or family; its German label "Spechte" may name the group (often a plural), and labels.tsv gives no German name of one animal (Woodpecker)
+animal:Q25894:mammal: Antelope is linked to the taxa Q272293 Pantholops hodgsonii, Q311375 Tragelaphus, Q26878806 Nesotragus, Q132631 Reduncinae, Q273997 Cephalophini, Q462736 Antilopinae, Q615263 Alcelaphinae, Q722385 Boselaphini, Q725271 Hippotraginae, Q46998365 Oreotraginae; its scientific name, rank and chain are those of Q272293, the first one GBIF accepts, else the first
+animal:Q25900:mammal dropped (r6): a genus or family; its German label "Hasen und Kaninchen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Rabbits and hares)
+animal:Q25968:bird dropped (r6): a label is the scientific name (Eurasian tree sparrow)
+animal:Q25984:bird dropped (r6): a label is the scientific name (Western yellow wagtail)
+animal:Q26012:bird dropped (r6): a genus or family; its German label "Eigentliche Eulen" may name the group (often a plural), and labels.tsv gives no German name of one animal (True owls)
+animal:Q26337:fish dropped (r6): a label is the scientific name (Prionace glauca)
+animal:Q26533:mammal dropped (r6): a genus or family; its German label "Echte Marder" may name the group (often a plural), and labels.tsv gives no German name of one animal (Marten)
+animal:Q26764:insect dropped (r6): a label is the scientific name (Pieris brassicae)
+animal:Q26773:bird dropped (r6): a genus or family; its German label "Nashornvögel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Hornbill)
+animal:Q28175:insect dropped (r6): a label is the scientific name (Melolontha melolontha)
+animal:Q28507:bird dropped (r6): a genus or family; its German label "Störche" may name the group (often a plural), and labels.tsv gives no German name of one animal (Stork)
+animal:Q30178: Jellyfish is linked to the taxa Q181989 Hydrozoa, Q272388 Scyphozoa, Q273179 Cubozoa, Q4050073 Staurozoa, Q6596143 Medusozoa; its scientific name, rank and chain are those of Q181989, the first one GBIF accepts, else the first
+animal:Q30197:mammal dropped (r7): GBIF has no exact accepted name (Snow leopard, EXACT SYNONYM)
+animal:Q31448:bird dropped (r6): a genus or family; its German label "Kakadus" may name the group (often a plural), and labels.tsv gives no German name of one animal (Cockatoos)
+animal:Q43169:reptile dropped (r6): a genus or family; its German label "Echte Krokodile" may name the group (often a plural), and labels.tsv gives no German name of one animal (Crocodile)
+animal:Q43221:mammal dropped (r6): a genus or family; its German label "Ginsterkatzen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Genet)
+animal:Q43489:bird dropped (r6): a genus or family; its German label "Falken" may name the group (often a plural), and labels.tsv gives no German name of one animal (Falcon)
+animal:Q46076:mammal dropped (r6): a genus or family; its German label "Echte Hasen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Hare)
+animal:Q46889 dropped (r1): the chain of parent taxa names no kingdom (Zebu)
+animal:Q47253: Worm is linked to the taxa Q5185 Nematoda, Q25522 Annelida, Q124900 Platyhelminthes; its scientific name, rank and chain are those of Q5185, the first one GBIF accepts, else the first
+animal:Q47542:mammal dropped (r6): a genus or family; its German label "Biber" may name the group (often a plural), and labels.tsv gives no German name of one animal (Beaver)
+animal:Q48428:bird: Bird of prey is linked to the taxa Q21736 Accipitriformes, Q25222 Strigiformes, Q1207101 Cariamiformes; its scientific name, rank and chain are those of Q21736, the first one GBIF accepts, else the first
+animal:Q55805:bird dropped (r6): a genus or family; its German label "Albatrosse" may name the group (often a plural), and labels.tsv gives no German name of one animal (Albatross)
+animal:Q80479:mammal dropped (r6): a genus or family; its German label "Mangusten" may name the group (often a plural), and labels.tsv gives no German name of one animal (Mongoose)
+animal:Q81091:mammal dropped (r6): a label is the scientific name (Bison bonasus)
+animal:Q81564:mammal dropped (r6): a label is the scientific name (Vicugna pacos)
+animal:Q83931:insect: Locust is linked to the taxa Q15122569 Locusta; its scientific name, rank and chain are those of Q15122569, the first one GBIF accepts, else the first
+animal:Q83931:insect dropped (r6): a genus or family; its German label "Wanderheuschrecken" may name the group (often a plural), and labels.tsv gives no German name of one animal (Locust)
+animal:Q103169 dropped (r1): the chain of parent taxa names no kingdom (Rhodophyta)
+animal:Q106345 dropped (r1): the chain of parent taxa names no kingdom (Ciliophora)
+animal:Q107411: Oyster is linked to the taxa Q21154 Ostreidae, Q540805 Anomiidae, Q1434877 Pteriidae, Q3014331 Dimyidae, Q3018444 Gryphaeidae, Q7200428 Placunidae, Q131403 Pteriomorphia; its scientific name, rank and chain are those of Q21154, the first one GBIF accepts, else the first
+animal:Q123120:bird: Vulture is linked to the taxa Q33504 Neophron percnopterus, Q126167 Gypaetus barbatus, Q168677 Aegypius monachus, Q177386 Necrosyrtes monachus, Q177856 Gyps fulvus, Q248086 Gyps indicus, Q281874 Gyps africanus, Q327118 Gyps bengalensis, Q628068 Sarcogyps calvus, Q643101 Gyps himalayensis, Q732523 Gypohierax angolensis, Q755006 Trigonoceps occipitalis, Q826525 Gyps coprotheres, Q838162 Torgos tracheliotos, Q862806 Gyps tenuirostris, Q55111925 Gyps rueppelli, Q184858 Cathartidae; its scientific name, rank and chain are those of Q33504, the first one GBIF accepts, else the first
+animal:Q124410:mammal dropped (r6): a label is the scientific name (Ursus thibetanus)
+animal:Q125525:mammal: Jackal is linked to the taxa Q128098 Canis aureus, Q125814326 Lupulella mesomelas, Q125815593 Lupulella adusta; its scientific name, rank and chain are those of Q128098, the first one GBIF accepts, else the first
+animal:Q130888:insect dropped (r6): a label is the scientific name (Drosophila melanogaster)
+animal:Q132922:mammal dropped (r6): a label is the scientific name (Camelus bactrianus)
+animal:Q134747:insect dropped (r6): a label is the scientific name (Bombyx mori)
+animal:Q156454:insect dropped (r6): a label is the scientific name (Vanessa atalanta)
+animal:Q158699:insect dropped (r6): a label is the scientific name (Aglais io)
+animal:Q162085:bird dropped (r6): a genus or family; its German label "Ibisvögel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Ibises and spoonbills)
+animal:Q162678 dropped (r1): the chain of parent taxa names no kingdom (Diatomea)
+animal:Q163283:reptile dropped (r6): a genus or family; its German label "Brückenechsen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Tuatara)
+animal:Q163656:reptile dropped (r6): a genus or family; its German label "Vipern" may name the group (often a plural), and labels.tsv gives no German name of one animal (Viper)
+animal:Q170713:reptile dropped (r6): a label is the scientific name (Natrix natrix)
+animal:Q171446: Coral is linked to the taxa Q135603 Helioporacea, Q195605 Scleractinia, Q1479472 Antipatharia; its scientific name, rank and chain are those of Q135603, the first one GBIF accepts, else the first
+animal:Q179333:bird dropped (r6): a genus or family; its German label "Paradiesvögel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Birds-of-paradise)
+animal:Q179530:insect dropped (r6): a label is the scientific name (Papilio machaon)
+animal:Q180691:bird dropped (r6): a genus or family; its German label "Mausvögel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Mousebird)
+animal:Q181871:fish dropped (r6): a genus or family; its German label "Störe" may name the group (often a plural), and labels.tsv gives no German name of one animal (Sturgeon)
+animal:Q182599:reptile dropped (r6): a label is the scientific name (Crocodylus porosus)
+animal:Q182976:fish dropped (r6): a label is the scientific name (Rutilus rutilus)
+animal:Q183660:reptile dropped (r6): a label is the scientific name (Anguis fragilis)
+animal:Q184018:reptile dropped (r6): a genus or family; its German label "Pythons" may name the group (often a plural), and labels.tsv gives no German name of one animal (Python)
+animal:Q184858:bird dropped (r6): a genus or family; its German label "Neuweltgeier" may name the group (often a plural), and labels.tsv gives no German name of one animal (New world vulture)
+animal:Q185038:mammal dropped (r6): a genus or family; its German label "Afrikanische Elefanten" may name the group (often a plural), and labels.tsv gives no German name of one animal (African elephant)
+animal:Q185215:fish: Piranha is linked to the taxa Q18372588 Serrasalmidae; its scientific name, rank and chain are those of Q18372588, the first one GBIF accepts, else the first
+animal:Q185215:fish dropped (r6): a genus or family; its German label "Piranhas" may name the group (often a plural), and labels.tsv gives no German name of one animal (Piranha)
+animal:Q185231:mammal dropped (r6): a genus or family; its German label "See-Elefanten" may name the group (often a plural), and labels.tsv gives no German name of one animal (Elephant seal)
+animal:Q185939:mammal dropped (r6): a genus or family; its German label "Gibbons" may name the group (often a plural), and labels.tsv gives no German name of one animal (Gibbon)
+animal:Q188622:reptile dropped (r6): a genus or family; its German label "Anakondas" may name the group (often a plural), and labels.tsv gives no German name of one animal (Anaconda)
+animal:Q191469:bird dropped (r6): a genus or family; its German label "Trogone" may name the group (often a plural), and labels.tsv gives no German name of one animal (Trogon)
+animal:Q193407:insect dropped (r6): a genus or family; its German label "Blattkäfer" may name the group (often a plural), and labels.tsv gives no German name of one animal (Leaf beetle)
+animal:Q199456 dropped (r1): the chain of parent taxa names no kingdom (Paramecium)
+animal:Q199458:reptile dropped (r6): a label is the scientific name (Chelonia mydas)
+animal:Q199788:fish dropped (r6): a label is the scientific name (Gadus morhua)
+animal:Q201251:bird: Peafowl is linked to the taxa Q61865 Pavo cristatus, Q254636 Pavo muticus, Q338996 Afropavo congensis; its scientific name, rank and chain are those of Q61865, the first one GBIF accepts, else the first
+animal:Q205256:insect dropped (r6): a genus or family; its German label "Tsetsefliegen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Tsetse fly)
+animal:Q205295:insect dropped (r6): a genus or family; its German label "Bockkäfer" may name the group (often a plural), and labels.tsv gives no German name of one animal (Longhorn beetle)
+animal:Q205938:bird dropped (r6): a genus or family; its German label "Baumläufer" may name the group (often a plural), and labels.tsv gives no German name of one animal (Treecreeper)
+animal:Q208221:bird dropped (r6): a genus or family; its German label "Nektarvögel" may name the group (often a plural), and labels.tsv gives no German name of one animal (Sunbird)
+animal:Q208490:fish dropped (r6): a genus or family; its German label "Hammerhaie" may name the group (often a plural), and labels.tsv gives no German name of one animal (Hammerhead sharks)
+animal:Q212398:insect dropped (r6): a label is the scientific name (Danaus plexippus)
+animal:Q213827:bird dropped (r6): a genus or family; its German label "Turakos" may name the group (often a plural), and labels.tsv gives no German name of one animal (Turaco)
+animal:Q215376:reptile dropped (r7): GBIF has no exact accepted name (Green iguana, HIGHERRANK ACCEPTED)
+animal:Q215388:reptile dropped (r6): a label is the scientific name (Boa constrictor)
+animal:Q234014:fish dropped (r6): a label is the scientific name (Mugil cephalus)
+animal:Q258244:mammal dropped (r6): a genus or family; its German label "Klammeraffen" may name the group (often a plural), and labels.tsv gives no German name of one animal (Spider monkey)
+animal:Q302006:mammal dropped (r6): a genus or family; its German label "Stachelschweine" may name the group (often a plural), and labels.tsv gives no German name of one animal (Old world porcupine)
+animal:Q308841: Snail is linked to the taxa Q4867740 Gastropoda; its scientific name, rank and chain are those of Q4867740, the first one GBIF accepts, else the first
+animal:Q311761:bird dropped (r6): a genus or family; its German label "Lunde" may name the group (often a plural), and labels.tsv gives no German name of one animal (Puffin)
+animal:Q337509:arachnid dropped (r6): a label is the scientific name (Araneus diadematus)
+animal:Q473194:mammal: Ox is linked to the taxa Q19610691 Bos taurus; its scientific name, rank and chain are those of Q19610691, the first one GBIF accepts, else the first
+animal:Q693690:mammal: Bull is linked to the taxa Q19610691 Bos taurus; its scientific name, rank and chain are those of Q19610691, the first one GBIF accepts, else the first
+animal:Q940337:insect dropped (r6): a label is the scientific name (Cimex lectularius)
+animal:Q1223829:mammal: Porcupine is linked to the taxa Q302006 Hystricidae, Q811633 Erethizontidae; its scientific name, rank and chain are those of Q302006, the first one GBIF accepts, else the first
+animal:Q1223829:mammal dropped (r6): a genus or family; its German label "Stachelschwein" may name the group (often a plural), and labels.tsv gives no German name of one animal (Porcupine)
+animal:Q1325045:bird dropped (r6): a genus or family; its German label "Tukane" may name the group (often a plural), and labels.tsv gives no German name of one animal (Toucan)
+animal:Q1661828:insect: Cockroach is linked to the taxa Q115223 Nocticolidae, Q139689 Blattidae, Q640108 Blaberidae, Q7848560 Tryonicidae, Q16984225 Lamproblattidae, Q21069166 Corydiidae, Q21069178 Ectobiidae, Q85741487 Anaplectidae; its scientific name, rank and chain are those of Q115223, the first one GBIF accepts, else the first
+animal:Q1661828:insect dropped (r6): a genus or family; its German label "Küchenschabe" may name the group (often a plural), and labels.tsv gives no German name of one animal (Cockroach)
+animal:Q1865281:mammal: Whale is linked to the taxa Q193106 Ziphiidae, Q219419 Monodontidae, Q168366 Mysticeti, Q21446362 Physeteroidea; its scientific name, rank and chain are those of Q219419, the first one GBIF accepts, else the first
+animal:Q1953597: Slug is linked to the taxa Q3174175 Onchidiidae; its scientific name, rank and chain are those of Q3174175, the first one GBIF accepts, else the first
+animal:Q2092297:bird: Eagle is linked to the taxa Q25510 Accipitridae; its scientific name, rank and chain are those of Q25510, the first one GBIF accepts, else the first
+animal:Q2396858:fish dropped (r6): a label is the scientific name (Clupea harengus)
+animal:Q2857311:fish dropped (r6): a label is the scientific name (Salmo trutta)
+animal:Q3736439:bird: Duck is linked to the taxa Q7556 Anatidae; its scientific name, rank and chain are those of Q7556, the first one GBIF accepts, else the first
+animal:Q5070208:mammal: Kangaroo is linked to the taxa Q174322 Macropus, Q23193 Macropodidae; its scientific name, rank and chain are those of Q23193, the first one GBIF accepts, else the first
+animal:Q9458574:insect: Wasps is linked to the taxa Q22864 Apocrita, Q957016 Ichneumonoidea, Q1251421 Aculeata, Q1941997 Evanioidea, Q2033075 Ceraphronoidea, Q11996284 Proctotrupomorpha, Q21073596 Trigonaloidea, Q21073752 Megalyroidea; its scientific name, rank and chain are those of Q22864, the first one GBIF accepts, else the first
+animal:Q11946202:insect: Butterfly is linked to the taxa Q21075224 Rhopalocera; its scientific name, rank and chain are those of Q21075224, the first one GBIF accepts, else the first
+animal:Q16529344:bird: Goose is linked to the taxa Q212937 Anseranas semipalmata, Q247412 Plectropterus gambensis, Q257006 Cereopsis novaehollandiae, Q274179 Alopochen aegyptiaca, Q837402 Chenonetta jubata, Q905268 Neochen jubata, Q183361 Anser, Q210416 Branta, Q244107 Nettapus, Q367753 Chloephaga; its scientific name, rank and chain are those of Q212937, the first one GBIF accepts, else the first
+animal:Q26821893:fish dropped (r6): a label is the scientific name (Squalius cephalus)
+animal:Q106447604:bird dropped (r6): a label is the scientific name (Western cattle egret)
+animal:Q137474876:bird dropped (r6): a label is the scientific name (Eurasian goshawk)
+animal:Q7369:mammal: often taken for a fish, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q22718:amphibian: often taken for a reptile, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q26395:amphibian: often taken for a reptile, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q26843:mammal: often taken for a fish, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q42196:mammal: often taken for a fish, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q120043:reptile: often taken for an amphibian, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q161829:bird: often taken for a fish, a children's animal by the desk's child line (a classic of school), not surprising
+animal:Q168745:reptile: often taken for an amphibian, a children's animal by the desk's child line (a classic of school), not surprising
+
+## moon
+moon:Q1753556:Q193 dropped (r7): JPL lists "Themis" under no planet
+moon:Q3514088:Q2 dropped (r7): JPL lists "Taiyin" under no planet
+moon:Q17005165:Q2 dropped (r7): JPL lists "Black Knight satellite conspiracy theory" under no planet
+
+## star
+the constellations table names 88 of the catalogue's 88 short forms
+star:Q14240:Q10515 dropped (r9): Peacock in Pavo: the star's name is the constellation's in the other language (Peacock; Pfau), a give-away the label rule does not see
+star:Q557985:Q10406 dropped (r7): the Bright Star Catalogue gives nothing (Blaze Star in Corona Borealis)
+star:Q785840:Q10452 dropped (r7): the Bright Star Catalogue gives nothing (La Superba in Canes Venatici)
+star:Q1563369:Q10428 dropped (r7): the Bright Star Catalogue gives nothing (Citalá in Monoceros)
+not asked: Regulus, Castor, Fomalhaut and Alpha Centauri have no HD or HR code in Wikidata, so the Bright Star Catalogue cannot check their constellation; Aldebaran is not found by the stars query
+star:Q13434:Q10570 dropped (r15): one of 8 kept stars of a cluster in Taurus (within 2 degrees); the 4 best known stay (Alcyone, Atlas, Merope, Electra), not Maia
+star:Q13439:Q10570 dropped (r15): one of 8 kept stars of a cluster in Taurus (within 2 degrees); the 4 best known stay (Alcyone, Atlas, Merope, Electra), not Taygeta
+star:Q13440:Q10570 dropped (r15): one of 8 kept stars of a cluster in Taurus (within 2 degrees); the 4 best known stay (Alcyone, Atlas, Merope, Electra), not Pleione
+star:Q13445:Q10570 dropped (r15): one of 8 kept stars of a cluster in Taurus (within 2 degrees); the 4 best known stay (Alcyone, Atlas, Merope, Electra), not Celaeno
+
+## painter
+painter:Q39013:Q34618 dropped (r8): a nude by Wikidata (depicts Q40446, genre Q40446); its title does not say so (The Woman in the Waves)
+painter:Q574004:Q102272 dropped (r8): the title names a killing, a war, a nude or death
+painter:Q958088:Q41264 dropped (r9): a generic title ("Study of a Young Woman") (Study of a Young Woman)
+painter:Q1220013:Q301 dropped (r8): a nude by Wikidata (depicts Q40446); its title does not say so (Opening of the Fifth Seal)
+painter:Q1752990:Q83155 dropped (r8): the title names a killing, a war, a nude or death
+painter:Q2203011:Q130531 dropped (r8): the title names a killing, a war, a nude or death
+painter:Q2439462:Q68631 dropped (r9): a generic title ("Portrait of a Lady") (Portrait of a Lady)
+painter:Q3203711:Q40599 dropped (r8): the title names a killing, a war, a nude or death
+painter:Q3221342:Q209615 dropped (r8): the title names a killing, a war, a nude or death
+painter:Q3235403:Q37693 dropped (r8): a nude by Wikidata (depicts Q40446); its title does not say so (Two Tahitian Women)
+painter:Q3937410:Q47551 dropped (r9): a generic title ("Portrait of a Man") (Portrait of a Man)
+painter:Q4009580:Q310973 dropped (r8): a nude by Wikidata (depicts Q40446, genre Q40446); its title does not say so (Venus and Cupid)
+painter:Q4354644:Q37693 dropped (r8): the painting shows a nude woman from behind; a title a child looks up must not lead there
+painter:Q4891521:Q34618 dropped (r8): a nude by Wikidata (depicts Q40446, genre Q40446); its title does not say so (The Source)
+painter:Q5712837:Q301 dropped (r9): a generic title ("Self-Portrait (?)") (Self-Portrait (?))
+painter:Q7920648:Q47551 dropped (r8): a nude by Wikidata (depicts Q27539800, genre Q40446); its title does not say so (Venus with a Mirror)
+painter:Q8030760:Q34618 dropped (r8): a nude by Wikidata (depicts Q40446, genre Q40446); its title does not say so (Woman with a Parrot)
+painter:Q16950902:Q7422343 dropped (r8): a nude by Wikidata (depicts Q40446, genre Q40446); its title does not say so (Beauty Revealed)
+painter:Q546977:Q5597 dropped (r7): no met answer for 892550 (Portrait of Baldassare Castiglione)
+painter:Q2734881:Q102272 dropped (r14): another work has the title "Annunciation"
+painter:Q3605556:Q5681 dropped (r14): another work has the title "Adoration of the Shepherds"
+painter:Q3605563:Q8459 dropped (r14): another work has the title "Adoration of the Shepherds"
+painter:Q3769182:Q5681 dropped (r7): the nga source says "or Follower of Andrea Mantegna", Wikidata Andrea Mantegna (Judith and Holofernes)
+painter:Q3937621:Q213163 dropped (r7): no met answer for 656654 (Marie Antoinette and Her Children)
+painter:Q9392232:Q106851 dropped (r14): another work has the title "Annunciation"
+painter:Q72650:Q40599 dropped (r15): the 3 best known works of Édouard Manet stay (sitelinks: The Railway 21, The Old Musician 18, Plum Brandy 18), not this one (12)
+painter:Q467359:Q41264 dropped (r15): the 3 best known works of Johannes Vermeer stay (sitelinks: Woman Holding a Balance 27, Woman with a Water Jug 23, A Girl Asleep 21), not this one (19)
+painter:Q614047:Q41264 dropped (r15): the 3 best known works of Johannes Vermeer stay (sitelinks: Woman Holding a Balance 27, Woman with a Water Jug 23, A Girl Asleep 21), not this one (19)
+painter:Q839359:Q41264 dropped (r15): the 3 best known works of Johannes Vermeer stay (sitelinks: Woman Holding a Balance 27, Woman with a Water Jug 23, A Girl Asleep 21), not this one (16)
+painter:Q914984:Q41264 dropped (r15): the 3 best known works of Johannes Vermeer stay (sitelinks: Woman Holding a Balance 27, Woman with a Water Jug 23, A Girl Asleep 21), not this one (15)
+painter:Q1163504:Q40599 dropped (r15): the 3 best known works of Édouard Manet stay (sitelinks: The Railway 21, The Old Musician 18, Plum Brandy 18), not this one (12)
+painter:Q1844748:Q40599 dropped (r15): the 3 best known works of Édouard Manet stay (sitelinks: The Railway 21, The Old Musician 18, Plum Brandy 18), not this one (12)
+painter:Q2024709:Q40599 dropped (r15): the 3 best known works of Édouard Manet stay (sitelinks: The Railway 21, The Old Musician 18, Plum Brandy 18), not this one (16)
+painter:Q2607065:Q5597 dropped (r15): the 3 best known works of Raphael stay (sitelinks: Alba Madonna 24, Small Cowper Madonna 18, Saint George and the Dragon 15), not this one (11)
+painter:Q5435849:Q5582 dropped (r15): the 3 best known works of Vincent van Gogh stay (sitelinks: La Mousmé 17, Bulb Fields 15, Cypresses 13), not this one (13)
+painter:Q5564475:Q5582 dropped (r15): the 3 best known works of Vincent van Gogh stay (sitelinks: La Mousmé 17, Bulb Fields 15, Cypresses 13), not this one (13)
+painter:Q15290965:Q40599 dropped (r15): the 3 best known works of Édouard Manet stay (sitelinks: The Railway 21, The Old Musician 18, Plum Brandy 18), not this one (12)
+painter:Q27033728:Q5597 dropped (r15): the 3 best known works of Raphael stay (sitelinks: Alba Madonna 24, Small Cowper Madonna 18, Saint George and the Dragon 15), not this one (12)
+the fame bar: 18 works with 20 sitelinks or more, 37 works with 15 sitelinks or more, 50 works with 12 sitelinks or more, 72 works with 10 sitelinks or more; the bar is 12 (the first step with 40 or more, else the last)
+painter:Q254923:Q5597 kept: Wikidata says it depicts nudity, not a nude; read for the family rule (Alba Madonna)
+painter:Q293990:Q203828 kept: Wikidata says it depicts nudity, not a nude; read for the family rule (Oedipus and the Sphinx)
+painter:Q1118465:Q37693 kept: Wikidata says it depicts nudity, not a nude; read for the family rule (Ia Orana Maria)
+Katsushika Hokusai is a wrong answer of no painting by the desk's line ("japanischer Künstler"): a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+Yosa Buson is a wrong answer of no painting by the desk's line ("japanischer Dichter und Maler"): a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+Sesshū Tōyō is a wrong answer of no painting by the desk's line ("japanischer Zen-Mönch und Maler"): a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+Utagawa Hiroshige is a wrong answer of no painting by the desk's line ("japanischer Künstler"): a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+Kitagawa Utamaro is a wrong answer of no painting by the desk's line ("japanischer Künstler"): a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+Shitao is a wrong answer of no painting by the desk's line ("chinesischer Maler"): a painter of China; the bank holds no painting of China or Japan, so beside the others he is struck out at a glance
+Sarah Bernhardt is no wrong answer: the German description names no painter before its first comma ("französische Schauspielerin")
+Antonio Canova is no wrong answer: the German description names no painter before its first comma ("italienischer Bildhauer (1757–1822)")
+Emperor Huizong of Song is no wrong answer: the German description names no painter before its first comma ("Kaiser der Song-Dynastie")
+Xuande Emperor is no wrong answer: the German description names no painter before its first comma ("chinesischer Kaiser der Ming-Dynastie (1399-1435)")
+Titian is a wrong answer as a painter by the desk's line, though the German description names no painter before its first comma ("führender Vertreter der venezianischen Malerschule des 16. Jahrhunderts (um 1490–1576)"): a painter of the Venetian Renaissance; the German description names the Venetian school of painting, not the painter
+Empress Dowager Cixi is no wrong answer: the German description names no painter before its first comma ("chinesische Nebenfrau des Mandschu-Kaisers Xianfeng und Kaiserinmutter")
+Samuel Finley Breese Morse is no wrong answer: the German description names no painter before its first comma ("US-amerikanischer Erfinder und Professor für Malerei, Plastik und Zeichenkunst")
+Victoria, Princess Royal is no wrong answer: the German description names no painter before its first comma ("britische Prinzessin und deutsche Kaiserin (1888)")
+William Hazlitt is no wrong answer: the German description names no painter before its first comma ("englischer Essayist und Schriftsteller")
+Giorgio Vasari is no wrong answer: the German description names no painter before its first comma ("italienischer Architekt, Hofmaler der Medici und Biograph italienischer Künstler (1511–1574)")
+Prince Albert of Saxe-Coburg and Gotha is no wrong answer: the German description names no painter before its first comma ("Ehemann Königin Victorias von Großbritannien und Irland, Vater von Eduard VII. (1819–1861)")
+Alexandra of Denmark is no wrong answer: the German description names no painter before its first comma ("Prinzessin von Dänemark, als Ehefrau von Eduard VII. Königin von Großbritannien und Irland sowie Kaiserin von Indien (1901-1910)")
+Aristide Maillol is no wrong answer: the German description names no painter before its first comma ("französischer Bildhauer, Maler und Grafiker (1861–1944)")
+Arnold Schoenberg is no wrong answer: the German description names no painter before its first comma ("österreichisch-amerikanischer Komponist")
+Max Jacob is no wrong answer: the German description names no painter before its first comma ("französischer Dichter, Maler und Schriftsteller (1876-1944)")
+Francis Picabia is no wrong answer: the German description names no painter before its first comma ("französischer Schriftsteller, Maler, Grafiker (1879–1953)")
+Carlos I of Portugal is no wrong answer: the German description names no painter before its first comma ("König von Portugal (1889-1908)")
+Gian Lorenzo Bernini is no wrong answer: the German description names no painter before its first comma ("italienischer Bildhauer und Architekt (1598–1680)")
+Lucas Cranach the Younger is no wrong answer: the German description names no painter before its first comma ("Sohn von Lucas Cranach dem Älteren, Maler und Graphiker (1515–1586)")
+Ulrika Eleonora of Denmark is no wrong answer: the German description names no painter before its first comma ("dänische Prinzessin, als Gemahlin Karls XI. Königin von Schweden")
+John Ruskin is no wrong answer: the German description names no painter before its first comma ("englischer Schriftsteller, Maler, Kunsthistoriker und Sozialphilosoph (1819–1900)")
+John James Audubon is no wrong answer: the German description names no painter before its first comma ("französisch-amerikanischer Ornithologe, Naturforscher und Maler")
+Robert Fulton is no wrong answer: the German description names no painter before its first comma ("US-amerikanischer Ingenieur")
+Charles Rennie Mackintosh is no wrong answer: the German description names no painter before its first comma ("schottischer Architekt, Innenarchitekt, Kunsthandwerker, Designer, Grafiker und Maler")
+Vladimir Tatlin is no wrong answer: the German description names no painter before its first comma ("russischer Bildhauer")
+Samuel Butler is no wrong answer: the German description names no painter before its first comma ("englischer Schriftsteller, Komponist, Philologe, Maler und Gelehrter (1835-1902)")
+Antoine Bourdelle is no wrong answer: the German description names no painter before its first comma ("französischer Bildhauer und Kunstlehrer")
+José Clemente Orozco is a wrong answer as a painter by the desk's line, though the German description names no painter before its first comma ("Begründer der zeitgenössischen mexikanischen Malerei"): a Mexican painter of murals; the German description calls him the founder of Mexican painting
+Charles Bell is no wrong answer: the German description names no painter before its first comma ("schottischer Arzt, Maler und Theologe")
+Massimo d'Azeglio is no wrong answer: the German description names no painter before its first comma ("italienischer Schriftsteller, Maler und Politiker")
+
+## give-away
+capital:Q32:Q1842 (en): "Luxembourg" and "Luxembourg"
+capital:Q96:Q1489 (en): "Mexico" and "Mexico City"
+capital:Q228:Q1863 (en): "Andorra" and "Andorra la Vella"
+capital:Q235:Q235 (en): "Monaco" and "Monaco"
+capital:Q238:Q1848 (en): "San Marino" and "San Marino"
+capital:Q298:Q2887 (de): "Chile" and "Santiago de Chile"
+capital:Q334:Q334 (en): "Singapore" and "Singapore"
+capital:Q774:Q1555 (en): "Guatemala" and "Guatemala City"
+capital:Q792:Q3110 (en): "El Salvador" and "San Salvador"
+capital:Q804:Q3306 (en): "Panama" and "Panama City"
+capital:Q817:Q35178 (en): "Kuwait" and "Kuwait City"
+capital:Q977:Q3604 (en): "Djibouti" and "Djibouti"
+capital:Q1007:Q3739 (en): "Guinea-Bissau" and "Bissau"
+capital:Q1039:Q3932 (en): "São Tomé and Príncipe" and "São Tomé"
+border:Q423:Q884 (en): "North Korea" and "South Korea"
+border:Q958:Q1049 (en): "South Sudan" and "Sudan"
+border:Q971:Q974 (en): "Republic of the Congo" and "Democratic Republic of the Congo"
+border:Q1006:Q1007 (en): "Guinea" and "Guinea-Bissau"
+continent:Q258:Q15 (en): "South Africa" and "Africa"
+work:Q662550:Q692: the title holds the surname: "Shakespeare's sonnets" by William Shakespeare
+animal:Q549:fish (en): "Siamese fighting fish" holds a group word
+animal:Q25234:bird (en): "Common blackbird" holds a group word
+animal:Q25332:bird (de): "Fischadler" holds a group word
+animal:Q26842:insect (en): "Silverfish" holds a group word
+animal:Q29995:mammal (de): "Eurasischer Fischotter" holds a group word
+animal:Q79915:bird (en): "Common kingfisher" holds a group word
+animal:Q123141:fish (en): "Goldfish" holds a group word
+animal:Q159323:fish (en): "Wels catfish" holds a group word
+animal:Q164327:fish (en): "Swordfish" holds a group word
+animal:Q192285:fish (en): "Ocean sunfish" holds a group word
+animal:Q202406:fish (de): "Schellfisch" holds a group word
+painter:Q2395218:Q296: the title holds the surname: "Woman with a Parasol – Madame Monet and Her Son" by Claude Monet
+painter:Q2408910:Q312616: the title holds the surname: "A Goldsmith in His Shop" by Petrus Christus
+painter:Q3874376:Q46373: the title holds the surname: "The Millinery Shop by Edgar Degas" by Edgar Degas
+
+## surprising
+border:Q27:Q145 kept: Ireland and United Kingdom: the border lies on the smaller island only
+border:Q36:Q159 kept: Poland and Russia: the border exists only at a part of the larger country that lies apart from its main land
+border:Q37:Q159 kept: Lithuania and Russia: the border exists only at a part of the larger country that lies apart from its main land
+border:Q41:Q43 kept, a border between continents: Greece and Turkey
+border:Q43:Q219 kept, a border between continents: Turkey and Bulgaria
+border:Q43:Q227 kept: Turkey and Azerbaijan: the border exists only at a part of the second country that lies apart from its main land, a few kilometres long
+border:Q79:Q801 kept, a border between continents: Egypt and Israel
+border:Q148:Q159 kept, a border between continents: China and Russia
+border:Q148:Q843 kept: China and Pakistan: the border runs through land that states dispute
+border:Q148:Q889 kept: China and Afghanistan: the border is a short line at the end of a narrow mountain strip
+border:Q159:Q227 kept, a border between continents: Russia and Azerbaijan
+border:Q159:Q230 kept, a border between continents: Russia and Georgia
+border:Q159:Q232 kept, a border between continents: Russia and Kazakhstan
+border:Q159:Q423 kept, a border between continents: Russia and North Korea
+border:Q159:Q711 kept, a border between continents: Russia and Mongolia
+border:Q252:Q574 kept, a border between continents: Indonesia and Timor-Leste
+border:Q252:Q691 kept, a border between continents: Indonesia and Papua New Guinea
+border:Q252:Q833 kept: Indonesia and Malaysia: the border lies on one shared island only
+border:Q739:Q804 kept, a border between continents: Colombia and Panama
+border:Q801:Q858 kept: Israel and Syria: the border runs through land that states dispute
+continent:Q229:Q46 kept: Cyprus, Europe: the island lies in Asia by its place; both sources say Europe
+continent:Q399:Q48 kept: Armenia, Asia; never a choice: Europe: the country is often counted to Europe: Europe would be no wrong answer
+continent:Q691:Q55643 kept: Papua New Guinea, Oceania; never a choice: Asia: the country shares its island with a part of a country of Asia: Asia would be no wrong answer
+continent:Q754:Q49 kept: Trinidad and Tobago, North America: the islands lie off South America; both sources say North America
+continent:Q754:Q49 kept: Trinidad and Tobago, North America; never a choice: South America: the islands lie on the shelf of South America: South America would be no wrong answer
+continent:Q801:Q48 kept: Israel, Asia; never a choice: Europe: the country is often counted to Europe: Europe would be no wrong answer
+
+## labels
+Q585 en: "Oslo" (from the "mul" label)
+Q692 de: "William Shakespeare" (from the "mul" label)
+Q916 en: "Angola" (from the "mul" label)
+Q916 de: "Angola" (from the "mul" label)
+Q3787 de: "Abuja" (from the "mul" label)
+Q6527 de: "Jean-Jacques Rousseau" (from the "mul" label)
+Q9068 de: "Voltaire" (from the "mul" label)
+Q13028 en: "Pollux" (from the "mul" label)
+Q13028 de: "Pollux" (from the "mul" label)
+Q13080 en: "Algol" (from the "mul" label)
+Q13080 de: "Algol" (from the "mul" label)
+Q13414 en: "Adhara" (from the "mul" label)
+Q13414 de: "Adhara" (from the "mul" label)
+Q30925 de: "Zehn Tage, die die Welt erschütterten" (37 characters)
+Q36262 de: "St. John's" (from the "mul" label)
+Q44520 en: "Anne Brontë" (from the "mul" label)
+Q44520 de: "Anne Brontë" (from the "mul" label)
+Q50919 en: "The Tragical History of Doctor Faustus" (38 characters)
+Q50919 de: "Die tragische Historie vom Doktor Faustus" (41 characters)
+Q79822 en: "Adam Mickiewicz" (from the "mul" label)
+Q79822 de: "Adam Mickiewicz" (from the "mul" label)
+Q82445 de: "Henri de Toulouse-Lautrec" (from the "mul" label)
+Q155626 en: "John Singer Sargent" (from the "mul" label)
+Q155626 de: "John Singer Sargent" (from the "mul" label)
+Q183565 en: "Twenty Thousand Leagues Under the Sea" (37 characters)
+Q217352 en: "Strange Case of Dr Jekyll and Mr Hyde" (37 characters)
+Q217352 de: "Der seltsame Fall des Dr. Jekyll und Mr. Hyde" (45 characters)
+Q219457 en: "A Journey to the Centre of the Earth" (36 characters)
+Q386453 de: "Junge Frau mit Wasserkanne am Fenster" (37 characters)
+Q509806 de: "Übergang Washingtons über den Delaware" (38 characters)
+Q613928 en: "Portrait of Antoine-Laurent Lavoisier and his wife" (50 characters)
+Q613928 de: "Antoine-Laurent Lavoisier und seine Frau" (40 characters)
+Q680341 de: "Mintaka" (from the "mul" label)
+Q686105 en: "Madame Georges Charpentier and her Children" (43 characters)
+Q970968 en: "Symphony in White, No. 1: The White Girl" (40 characters)
+Q970968 de: "Symphonie in Weiß, Nr. 1: Das weiße Mädchen" (43 characters)
+Q1044742 en: "A Sunday Afternoon on the Island of La Grande Jatte" (51 characters)
+Q1044742 de: "Ein Sonntagnachmittag auf der Insel La Grande Jatte" (51 characters)
+Q1313605 en: "The Emperor Napoleon in His Study at the Tuileries" (50 characters)
+Q1452762 de: "Straße in Paris an einem regnerischen Tag" (41 characters)
+Q3035829 de: "Don Manuel Osorio Manrique de Zúñiga" (36 characters)
+Q3640080 de: "Kleines Mädchen in einem blauen Sessel" (38 characters)
+Q28092249 de: "Das Pferd »Leuchtendes Licht in der Nacht« an einem Pfahl" (57 characters)
+Q144 de: "Hund" from labels.tsv, for "Haushund"
+Q146 de: "Katze" from labels.tsv, for "Hauskatze"
+Q148 de: "China" from labels.tsv, for "Volksrepublik China"
+Q148 en: "China" from labels.tsv, for "People's Republic of China"
+Q697 de: "Nauru" from labels.tsv, for "Naoero"
+Q787 de: "Schwein" from labels.tsv, for "Hausschwein"
+Q830 de: "Kuh" from labels.tsv, for "Hausrind"
+Q830 en: "Cow" from labels.tsv, for "Cattle"
+Q991 de: "Fjodor Dostojewski" from labels.tsv, for "Fjodor Michailowitsch Dostojewski"
+Q1367 de: "Affe" from labels.tsv, for "Affe"
+Q2102 de: "Schlange" from labels.tsv, for "Schlange"
+Q3359 de: "Triton" from labels.tsv, for "Neptun I Triton"
+Q4388 de: "Eichhörnchen" from labels.tsv, for "Eurasisches Eichhörnchen"
+Q4768 de: "Karl Brjullow" from labels.tsv, for "Karl Pawlowitsch Brjullow"
+Q6145 de: "Igel" from labels.tsv, for "Braunbrustigel"
+Q7200 de: "Alexander Puschkin" from labels.tsv, for "Alexander Sergejewitsch Puschkin"
+Q7243 de: "Lew Tolstoi" from labels.tsv, for "Lew Nikolajewitsch Tolstoi"
+Q7367 de: "Stechmücke" from labels.tsv, for "Stechmücken"
+Q7368 de: "Schaf" from labels.tsv, for "Hausschaf"
+Q7369 de: "Delfin" from labels.tsv, for "Delfin"
+Q7378 de: "Elefant" from labels.tsv, for "Elefant"
+Q8331 de: "Fuchs" from labels.tsv, for "Fuchs"
+Q9147 de: "Pinguin" from labels.tsv, for "Pinguine"
+Q9394 de: "Kaninchen" from labels.tsv, for "Kaninchen"
+Q10450 de: "Inder" from labels.tsv, for "Indus"
+Q10486 de: "Maler" from labels.tsv, for "Pictor"
+Q12985 de: "Arktur" from labels.tsv, for "Arcturus"
+Q13099 de: "Phecda" from labels.tsv, for "Phekda"
+Q13425 de: "Alkyone" from labels.tsv, for "Alkione"
+Q14683 de: "Spatz" from labels.tsv, for "Passer domesticus"
+Q14683 en: "House sparrow" from labels.tsv, for "House sparrow"
+Q15872 de: "Gecko" from labels.tsv, for "Geckos"
+Q17592 de: "Strauß" from labels.tsv, for "Afrikanischer Strauß"
+Q17592 en: "Ostrich" from labels.tsv, for "Common ostrich"
+Q23438 de: "Aschgabat" from labels.tsv, for "Aşgabat"
+Q25317 en: "Barn owl" from labels.tsv, for "Western barn owl"
+Q25334 de: "Rotkehlchen" from labels.tsv, for "Erithacus rubecula"
+Q25334 en: "Robin" from labels.tsv, for "European robin"
+Q25485 de: "Kohlmeise" from labels.tsv, for "Parus major"
+Q25851 en: "European rabbit" from labels.tsv, for "Poponejo"
+Q26838 en: "Hare" from labels.tsv, for "Lepus europaeus"
+Q26843 de: "Orca" from labels.tsv, for "Schwertwal"
+Q26843 en: "Orca" from labels.tsv, for "Orcinus orca"
+Q27066 de: "Dachs" from labels.tsv, for "Europäischer Dachs"
+Q28491 de: "Die Verlobten" from labels.tsv, for "I Promessi Sposi"
+Q29999 de: "Niederlande" from labels.tsv, for "Königreich der Niederlande"
+Q29999 en: "Netherlands" from labels.tsv, for "Kingdom of the Netherlands"
+Q30034 de: "Honigbiene" from labels.tsv, for "Westliche Honigbiene"
+Q30034 en: "Honey bee" from labels.tsv, for "Apis mellifera"
+Q30258 en: "Hornet" from labels.tsv, for "Vespa crabro"
+Q31026 en: "Yaren" from labels.tsv, for "Yaren District"
+Q33609 en: "Polar bear" from labels.tsv, for "Ursus maritimus"
+Q34505 en: "Hippopotamus" from labels.tsv, for "Nile hippopotamus"
+Q34718 de: "Nashorn" from labels.tsv, for "Nashörner"
+Q37686 de: "Chamäleon" from labels.tsv, for "Chamäleons"
+Q39624 de: "Rentier" from labels.tsv, for "Ren"
+Q39624 en: "Reindeer" from labels.tsv, for "Rangifer tarandus"
+Q41050 de: "Orang-Utan" from labels.tsv, for "Orang-Utans"
+Q41960 de: "Kleiner Panda" from labels.tsv, for "Westlicher Kleiner Panda"
+Q42196 en: "Blue whale" from labels.tsv, for "Balaenoptera musculus"
+Q42831 de: "Iwan Turgenew" from labels.tsv, for "Iwan Sergejewitsch Turgenew"
+Q43718 de: "Nikolai Gogol" from labels.tsv, for "Nikolai Wassiljewitsch Gogol"
+Q46599 de: "Michail Lermontow" from labels.tsv, for "Michail Jurjewitsch Lermontow"
+Q61865 en: "Peacock" from labels.tsv, for "Indian peafowl"
+Q62879 de: "Weihnachtslied" from labels.tsv, for "Weihnachtslied. Eine Gespenstergeschichte."
+Q71516 en: "Dromedary" from labels.tsv, for "Camelus dromedarius"
+Q76829 de: "Alexander Iwanow" from labels.tsv, for "Alexander Andrejewitsch Iwanow"
+Q79803 de: "Meerschweinchen" from labels.tsv, for "Hausmeerschweinchen"
+Q81110 en: "Carp" from labels.tsv, for "Cyprinus carpio"
+Q81207 en: "Mugger crocodile" from labels.tsv, for "Indus crocodile"
+Q82037 en: "Okapi" from labels.tsv, for "Okapia johnstoni"
+Q93208 de: "Emu" from labels.tsv, for "Großer Emu"
+Q110228 de: "Wassili Surikow" from labels.tsv, for "Wassili Iwanowitsch Surikow"
+Q127017 de: "Wassili Wereschtschagin" from labels.tsv, for "Wassili Wassiljewitsch Wereschtschagin"
+Q130777 de: "Kasimir Malewitsch" from labels.tsv, for "Kasimir Sewerinowitsch Malewitsch"
+Q159543 de: "Marienkäfer" from labels.tsv, for "Siebenpunkt-Marienkäfer"
+Q159543 en: "Ladybug" from labels.tsv, for "Coccinella septempunctata"
+Q166111 en: "House fly" from labels.tsv, for "Musca domestica"
+Q172911 de: "Ilja Repin" from labels.tsv, for "Ilja Jefimowitsch Repin"
+Q178202 en: "Guppy" from labels.tsv, for "Poecilia reticulata"
+Q181568 de: "Iwan Aiwasowski" from labels.tsv, for "Iwan Konstantinowitsch Aiwasowski"
+Q189665 de: "Iwan Gontscharow" from labels.tsv, for "Iwan Alexandrowitsch Gontscharow"
+Q193064 de: "Iwan Schischkin" from labels.tsv, for "Iwan Iwanowitsch Schischkin"
+Q204138 de: "Wiktor Wasnezow" from labels.tsv, for "Wiktor Michailowitsch Wasnezow"
+Q207347 de: "Große Anakonda" from labels.tsv, for "große Anakonda"
+Q207544 de: "L. Frank Baum" from labels.tsv, for "Lyman Frank Baum"
+Q207758 de: "Iwan Kramskoi" from labels.tsv, for "Iwan Nikolajewitsch Kramskoi"
+Q212476 de: "Pierre Choderlos de Laclos" from labels.tsv, for "Pierre-Ambroise-François Choderlos de Laclos"
+Q215100 de: "Michail Wrubel" from labels.tsv, for "Michail Alexandrowitsch Wrubel"
+Q217128 de: "Walentin Serow" from labels.tsv, for "Walentin Alexandrowitsch Serow"
+Q235368 de: "Eleanor H. Porter" from labels.tsv, for "Eleanor Hodgman Porter"
+Q240576 de: "Edmondo De Amicis" from labels.tsv, for "Edmondo Mario Alberto De Amicis"
+Q254923 de: "Madonna Alba" from labels.tsv, for "Madonna Alba, Szene: Maria mit Christuskind und Johannes dem Täufer, Tondo"
+Q268319 en: "Praying mantis" from labels.tsv, for "European mantis"
+Q309903 de: "Horace Walpole" from labels.tsv, for "Horace Walpole, 4. Earl of Orford"
+Q313129 de: "Middlemarch" from labels.tsv, for "Middlemarch: Eine Studie über das Leben in der Provinz"
+Q313275 de: "Boris Kustodijew" from labels.tsv, for "Boris Michailowitsch Kustodijew"
+Q314275 en: "Quentin Massys" from labels.tsv, for "Quinten Massijs"
+Q315237 de: "Wassili Perow" from labels.tsv, for "Wassili Grigorjewitsch Perow"
+Q318393 de: "Wassili Polenow" from labels.tsv, for "Wassili Dmitrijewitsch Polenow"
+Q318427 de: "Michail Nesterow" from labels.tsv, for "Michail Wassiljewitsch Nesterow"
+Q326467 de: "Sheridan Le Fanu" from labels.tsv, for "Joseph Sheridan Le Fanu"
+Q353008 de: "Alexei Sawrassow" from labels.tsv, for "Alexei Kondratjewitsch Sawrassow"
+Q353628 de: "Archip Kuindschi" from labels.tsv, for "Archip Iwanowitsch Kuindschi"
+Q432253 de: "Die Terrasse von Sainte-Adresse" from labels.tsv, for "Garten in Sainte-Adresse"
+Q437792 de: "Konstantin Korowin" from labels.tsv, for "Konstantin Alexejewitsch Korowin"
+Q457976 de: "Nikolai Ge" from labels.tsv, for "Nikolai Nikolajewitsch Ge"
+Q467359 de: "Allegorie des Glaubens" from labels.tsv, for "Allegorie des katholischen Glaubens"
+Q523076 de: "Betty und ihre Schwestern" from labels.tsv, for "Little Women"
+Q613928 de: "Antoine-Laurent Lavoisier und seine Frau" from labels.tsv, for "Antoine‑Laurent Lavoisier (1743–1794) und seine Frau (Marie‑Anne‑Pierrette Paulze, 1758–1836)"
+Q622634 en: "Five Weeks in a Balloon" from labels.tsv, for "Cinq Semaines en ballon"
+Q686105 de: "Madame Charpentier und ihre Kinder" from labels.tsv, for "Porträt der Frau Charpentier und ihre Kinder"
+Q731639 en: "Plum Brandy" from labels.tsv, for "The Plum"
+Q854042 de: "Alnair" from labels.tsv, for "Al Nair"
+Q862089 de: "Giraffe" from labels.tsv, for "Giraffen"
+Q883994 de: "Blick auf Toledo" from labels.tsv, for "Ansicht von Toledo"
+Q970968 de: "Symphonie in Weiß, Nr. 1: Das weiße Mädchen" from labels.tsv, for "Symphony in weiss, No. 1: Mädchen in weiss"
+Q1164083 de: "Tristram Shandy" from labels.tsv, for "Leben und Ansichten von Tristram Shandy, Gentleman"
+Q1164083 en: "Tristram Shandy" from labels.tsv, for "The Life and Opinions of Tristram Shandy, Gentleman"
+Q1313605 de: "Napoleon in seinem Arbeitszimmer" from labels.tsv, for "Der Kaiser Napoleon in seinem Arbeitszimmer im Tuilerien-Palast"
+Q1865281 de: "Wal" from labels.tsv, for "Wal"
+Q2092297 de: "Adler" from labels.tsv, for "Adler"
+Q2622161 de: "Der heilige Georg und der Drache" from labels.tsv, for "Hl. Georg (in Rüstung mit Waffenrock und Lanze) kämpft mit dem Drachen"
+Q2629423 de: "Die Leserin" from labels.tsv, for "Lesende Frau"
+Q3035829 de: "Don Manuel Osorio Manrique de Zúñiga" from labels.tsv, for "Porträt des Don Manuel"
+Q3172259 de: "Die Flussbiegung" from labels.tsv, for "Blick vom Mount Holyoke, Northampton, Massachusetts, nach einem Gewitter – die Flussbiegung"
+Q3607521 de: "Im Moulin Rouge" from labels.tsv, for "Das Promenoir des »Moulin Rouge«"
+Q3640080 de: "Kleines Mädchen in einem blauen Sessel" from labels.tsv, for "Kleines Mädchen im blauen Fauteuil"
+Q3733425 de: "Esther vor Ahasver" from labels.tsv, for "Esther vor Ashaver"
+Q3736439 de: "Ente" from labels.tsv, for "Ente"
+Q4126704 de: "Schimpanse" from labels.tsv, for "Gemeiner Schimpanse"
+Q5070208 de: "Känguru" from labels.tsv, for "Echte Kängurus"
+Q6119366 de: "Sankt Martin und der Bettler" from labels.tsv, for "Der hl. Martin und der Bettler"
+Q18222055 de: "Princesse de Broglie" from labels.tsv, for "Éléonore‑Marie‑Pauline de Galard de Brassac de Béarn (1825–1860), Princesse de Broglie"
+Q18222055 en: "Princesse de Broglie" from labels.tsv, for "Joséphine-Éléonore-Marie-Pauline de Galard de Brassac de Béarn (1825–1860), Princesse de Broglie"
+Q66476660 de: "Acrux" from labels.tsv, for "Akrux"

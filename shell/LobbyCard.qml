@@ -3,15 +3,21 @@ import QtQuick
 // The lobby on the Together tab (docs/play-together.md, S1, S10, S11). Not connected: "Play together" and
 // [Connect]. Connected: "Together as Ben" and [Leave], the others' chips (two, then "+N"), and one sentence per
 // line under them: alone, away, playing, an older version, this tablet's open question with [Take back].
+// Upright the list draws the lobby and play nearby in one frame (ListPage.qml): then `framed` is false and the
+// card keeps a smaller `padY`, so the games for two keep five rows of tiles.
 Rectangle {
     id: lc
     property var app
+    property bool framed: true
+    property int padY: Math.round(36 * u)
     readonly property real u: app.u
     readonly property var hall: app.hall
     readonly property string st: hall.state
     readonly property var others: app.others
     readonly property var lines: {
         const out = []
+        // Play nearby ended from the other side ("The other tablet stopped play nearby."): said here too.
+        if (hall.near) out.push(hall.near)
         if (st !== "on") return out
         if (others.length === 0) out.push("Nobody else is here yet. On the other tablet: open Games, tap Together, then Connect.")
         for (const p of others) {
@@ -24,13 +30,13 @@ Rectangle {
     }
     readonly property string waiting: hall.asked ? "Waiting for " + hall.asked.name + ": " + app.titleOf(hall.asked.game) + "."
         : hall.want !== "" ? "Waiting for someone to connect: " + app.titleOf(hall.want) + "." : ""
-    height: Math.round(col.implicitHeight + 2 * 36 * u)
+    height: Math.round(col.implicitHeight + 2 * padY)
     radius: Math.round(20 * u); antialiasing: true
-    color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
+    color: framed ? Theme.paper : "transparent"; border.width: framed ? Theme.outline : 0; border.color: Theme.ink
 
     Column {
         id: col
-        x: Math.round(40 * lc.u); y: Math.round(36 * lc.u); width: parent.width - 2 * x
+        x: Math.round(40 * lc.u); y: lc.padY; width: parent.width - 2 * x
         spacing: Math.round(24 * lc.u)
         // The head: the sign, the state, the buttons.
         Item {
@@ -51,8 +57,10 @@ Rectangle {
                     font.bold: true; font.pixelSize: Math.round(Theme.big * lc.u)
                     text: lc.st === "on" ? "Together as " + lc.hall.name : "Play together"
                 }
+                // The state's sentence wraps with no line limit: on its side, with a room's long label (30 runes),
+                // "… does not answer." takes more than three lines; the card grows (check review X).
                 Label {
-                    width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
+                    width: parent.width; wrapMode: Text.Wrap
                     visible: text !== ""
                     font.pixelSize: Math.round(Theme.small * lc.u)
                     text: lc.st === "noroom" ? "Set the game room's address in Settings first."
@@ -88,7 +96,8 @@ Rectangle {
         Repeater {
             id: rep2; readonly property var items: lc.lines
             model: items.length
-            Label { readonly property var modelData: rep2.items[index]; width: col.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.body * lc.u); text: modelData }
+            // At the size of the sentence in the head: "Nobody else is here yet. …" takes one line upright.
+            Label { readonly property var modelData: rep2.items[index]; width: col.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.small * lc.u); text: modelData }
         }
         Row {
             visible: lc.waiting !== ""

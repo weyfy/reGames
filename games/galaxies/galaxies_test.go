@@ -206,7 +206,9 @@ func TestSolverNeverClaimsTwo(t *testing.T) {
 	t.Logf("%d of 300 small drafts have more than one split", many)
 }
 
-// TestGeneratorTime: the largest size at the hardest level stays far under 2 s a puzzle on this machine.
+// TestGeneratorTime: a guard against a maker that hangs, no more: a puzzle of the largest size at the hardest level
+// in 5 s at most. Alone on this machine the slowest took 0.003 s (2026-12-12); a wall clock says little on a busy
+// machine, so the bound is wide.
 func TestGeneratorTime(t *testing.T) {
 	var worst time.Duration
 	for seed := uint64(1); seed <= 30; seed++ {
@@ -217,7 +219,7 @@ func TestGeneratorTime(t *testing.T) {
 		}
 	}
 	t.Logf("10 x 10 hard: slowest of 30 puzzles %v", worst)
-	if worst > 2*time.Second {
+	if worst > 5*time.Second {
 		t.Fatalf("a puzzle took %v", worst)
 	}
 }

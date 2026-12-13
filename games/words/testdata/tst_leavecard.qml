@@ -39,7 +39,7 @@ Item {
             fake.view = root.playing
             fake.acts = []; fake.noticeText = ""; page.typed = ""
             waitForRendering(root)
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             for (const c of page.children) if (c.focus) c.forceActiveFocus()
             keyClick(Qt.Key_S); keyClick(Qt.Key_T); keyClick(Qt.Key_O); keyClick(Qt.Key_N)
             compare(page.typed, "ston", "the keys type on the page")
@@ -51,8 +51,8 @@ Item {
             compare(fake.noticeText, "", "a key gave a line behind the card")
             compare(Keyboard.holder, leave, "the card holds the keys")
             mouseClick(root.findChild(leave, o => o.text === "Keep playing" && o.strong !== undefined))
-            tryCompare(leave, "visible", false)
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(leave, "visible", false, 20000)
+            tryCompare(Keyboard, "holder", null, 20000)
             keyClick(Qt.Key_E)
             compare(page.typed, "stone", "after Keep playing the keys type again")
         }

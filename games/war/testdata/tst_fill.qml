@@ -81,7 +81,7 @@ Item {
         }
         function check(side, name, v) {
             fake.view = v
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const cs = root.cardsOnPage(page, [])
             verify(cs.length >= 3, side + " " + name + ": the cards show")
             for (const c of cs) {
@@ -102,17 +102,17 @@ Item {
         function checkOver(side) {
             fake.view = root.over
             const end = root.find(page, o => o.againWaits !== undefined && o.looked !== undefined) // the EndCard, not the page
-            tryVerify(() => end.visible, 3000, side + ": the end card shows")
+            tryVerify(() => end.visible, 20000, side + ": the end card shows")
             shoot("war-" + side + "-over-card")
             const look = root.find(end, o => o.text === "Look at the board" && o.strong !== undefined)
             mouseClick(look)
-            tryCompare(end, "visible", false)
+            tryCompare(end, "visible", false, 20000)
             const cs = root.cardsOnPage(page, [])
             for (const c of cs) verify(c.x >= 0 && c.y >= 0 && c.x + c.w <= root.width + 0.5 && c.y + c.h <= root.height + 0.5,
                 side + " over: card " + c.face + " lies whole on the page")
             shoot("war-" + side + "-over-board")
             fake.view = root.start
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
         }
         function test_upright() {
             fake.landscape = false; root.width = 1620; root.height = 2160

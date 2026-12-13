@@ -1,0 +1,8 @@
+# Items with a Henry Draper Catalogue code and 20 or more sitelinks.
+SELECT ?s ?sl WHERE {
+  hint:Query hint:optimizer "None" .
+  ?s wikibase:sitelinks ?sl . hint:Prior hint:rangeSafe true .
+  FILTER(?sl >= 20)
+  ?s p:P528 ?cs .
+  ?cs pq:P972 wd:Q111130 .
+}

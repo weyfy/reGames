@@ -154,7 +154,9 @@ func TestCapIsSafe(t *testing.T) {
 	t.Logf("a whole turn is worth %.1f points at level 3", w[0][6])
 }
 
-// The tablet's slowest choice: the table on first use, and the last-round table for a large need.
+// The tablet's slowest choice: the table on first use, and the last-round table for a large need. Alone on this
+// machine the whole test took 10 ms (2026-12-12). A wall clock says little on a busy machine: the bound is a guard
+// against a hang, no more. A choice fails past 5 s.
 func TestThinkTime(t *testing.T) {
 	t0 := time.Now()
 	planOnce = sync.Once{}
@@ -164,7 +166,7 @@ func TestThinkTime(t *testing.T) {
 	keepMask(situation{level: 3, total: 0, n: 6, throw: []int{1, 5, 5, 2, 3, 4}, need: 9950})
 	last := time.Since(t0)
 	t.Logf("first choice (table) %v, last-round choice for 9950 points %v", first, last)
-	if first > time.Second || last > time.Second {
+	if first > 5*time.Second || last > 5*time.Second {
 		t.Errorf("too slow: %v %v", first, last)
 	}
 }

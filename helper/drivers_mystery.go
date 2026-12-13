@@ -21,10 +21,12 @@ func mysteryCands(v view, r *rand.Rand, step int) []string {
 	places := max(3, num(v["places"]))
 	out := []string{`{"show":99}`, `{"ask":[0],"to":1}`, `{"answer":[0,1]}`, `{"ask":[0,1],"to":0}`, `{"again":true}`}
 	if v["myTurn"] == true && v["step"] == "ask" {
-		for range 4 {
+		// The first ask goes without the lantern, which a player may have used up; a turn always takes it.
+		for k := range 4 {
 			n := 2 + r.IntN(2)
 			cs := r.Perm(19)[:n]
-			out = append(out, fmt.Sprintf(`{"ask":%s,"to":%d,"lantern":%t}`, js(cs), 1+r.IntN(places-1), r.IntN(2) == 0))
+			to, lantern := 1+r.IntN(places-1), r.IntN(2) == 0
+			out = append(out, fmt.Sprintf(`{"ask":%s,"to":%d,"lantern":%t}`, js(cs), to, lantern && k > 0))
 		}
 		out = append(out, rare(r, 8, fmt.Sprintf(`{"answer":[%d,%d,%d]}`, r.IntN(5), 5+r.IntN(6), 11+r.IntN(8)))...)
 	}

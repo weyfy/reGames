@@ -108,7 +108,7 @@ func TestStoreRefusesHostileFiles(t *testing.T) {
 		if err == nil {
 			t.Error("fifo: loaded")
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(20 * time.Second): // a guard: alone the refusal comes in milliseconds
 		t.Fatal("fifo: load blocks")
 	}
 	// Ids that could leave the folder never reach the file system.

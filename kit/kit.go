@@ -112,6 +112,27 @@ func Decode(data []byte, v any) error {
 // Errorf makes a short error for the player's notice line.
 func Errorf(format string, args ...any) error { return fmt.Errorf(format, args...) }
 
+// playerNotice is a load error meant for the player: Load turns down a save on purpose and says why in words a
+// player reads (the quiz: a save made with older questions). Only Notice makes one; Errorf never does.
+type playerNotice struct{ text string }
+
+func (n *playerNotice) Error() string { return n.text }
+
+// Notice is Load's answer to a save that is not broken but cannot go on, in words for the player. The helper
+// shows the text as a plain notice (not as an error) and starts a new game; it does not set the save aside as
+// bad, and the new game's first save takes its place. Any other error of Load is a broken save.
+func Notice(text string) error { return &playerNotice{text: text} }
+
+// NoticeText tells whether err is a load error meant for the player (Notice) and gives its text. It looks at err
+// itself, not into an error that wraps it: Errorf("...: %w", err) is a broken save again.
+func NoticeText(err error) (string, bool) {
+	n, ok := err.(*playerNotice)
+	if !ok || n == nil || n.text == "" {
+		return "", false
+	}
+	return n.text, true
+}
+
 // Rand returns a random source seeded from two numbers (tests use fixed seeds).
 func Rand(a, b uint64) *rand.Rand { return rand.New(rand.NewPCG(a, b)) }
 

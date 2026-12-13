@@ -94,7 +94,7 @@ Item {
     Bar {
         id: bar
         app: page.app; title: "Mill"; width: parent.width
-        status: page.duo ? (card.note !== "" ? card.note : duoEnd.line + (page.duo.mine ? " " + page.named(page.v.status) : ""))
+        status: page.duo ? (card.note !== "" ? card.note : duoEnd.bar(page.named(page.v.status)))
             : page.lk ? card.note : page.v ? page.named(page.v.status) : ""
         Btn { u: page.u; quiet: true; text: "New"; visible: !page.app.togetherLive; onClicked: newSheet.open() }
     }
@@ -342,7 +342,7 @@ Item {
     }
 
     EndCard {
-        app: page.app
+        app: page.app; area: board
         result: !page.v || !page.v.over || page.duo ? "" : page.v.winner === 0 ? "draw"
             : page.v.mode === "two" || page.v.winner === page.v.human ? "win" : "loss"
         winWord: page.v && page.v.mode === "two" ? page.colourName(page.v.winner) + " wins" : "You win"
@@ -350,7 +350,7 @@ Item {
         onAgain: page.app.newGame({ mode: page.v.mode, human: page.v.human, level: page.v.level, flying: page.v.flying })
     }
 
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Mill"; onNewGame: newSheet.open() }
 
 

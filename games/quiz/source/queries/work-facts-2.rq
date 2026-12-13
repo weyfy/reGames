@@ -1,0 +1,7 @@
+# Form, language of work, type, and the role on an author statement, of a batch of works, with English labels.
+SELECT ?w ?p ?v ?vEn WHERE {
+  VALUES ?w { wd:Q2020094 wd:Q2042919 wd:Q2092914 wd:Q2119296 wd:Q2279794 wd:Q2342159 wd:Q2348190 wd:Q2358930 wd:Q2362563 wd:Q2418554 wd:Q2418926 wd:Q2724561 wd:Q2896920 wd:Q2914800 wd:Q3107329 wd:Q3235556 wd:Q3435337 wd:Q3753136 wd:Q3766392 wd:Q4509219 wd:Q4551661 wd:Q4656261 wd:Q4845793 wd:Q6029482 wd:Q6579646 wd:Q8065468 wd:Q10993949 wd:Q12064127 wd:Q13882199 wd:Q16385821 wd:Q17111624 wd:Q20064904 wd:Q21111997 wd:Q30610044 wd:Q110904767 }
+  { ?w wdt:P7937 ?v . BIND("form" AS ?p) } UNION { ?w wdt:P407 ?v . BIND("lang" AS ?p) }
+  UNION { ?w wdt:P31 ?v . BIND("type" AS ?p) } UNION { ?w p:P50 ?st . ?st pq:P3831 ?v . BIND("role" AS ?p) }
+  OPTIONAL { ?v rdfs:label ?vEn FILTER(lang(?vEn) = "en") }
+}

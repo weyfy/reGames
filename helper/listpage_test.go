@@ -76,9 +76,8 @@ func TestListOldTabNameOpensASensibleTab(t *testing.T) {
 	}
 }
 
-// "Cards and dice" is two tabs, Cards and Dice, and each fits one page: upright 2 columns of 7 rows, on its side
-// 3 columns of 5 rows (shell/ListPage.qml's field at 1620 x 2160; screenshots e2-tab-cards, e2-tab-dice and their
-// -side twins show one page without a pager).
+// "Cards and dice" is two tabs, Cards and Dice; one page holds 2 columns of 7 rows upright and 3 columns of 5
+// rows on its side (shell/ListPage.qml's field at 1620 x 2160). Each tab has the pages this test names.
 func TestListCardsAndDiceAreTwoTabsOfOnePage(t *testing.T) {
 	tabs, _, kinds := listTabs(t)
 	src := readShell(t, "ListPage.qml")
@@ -108,20 +107,26 @@ func TestListCardsAndDiceAreTwoTabsOfOnePage(t *testing.T) {
 		}
 		count[k]++
 	}
-	const upright, side = 2 * 7, 3 * 5
-	pages := map[string]int{"cards": 2, "dice": 1} // the Cards tab holds two pages since the card duels (pack G2)
-	for _, k := range []string{"cards", "dice"} {
-		if count[k] == 0 || count[k] > pages[k]*upright || count[k] > pages[k]*side {
-			t.Errorf("tab %s holds %d games; %d page(s) hold %d upright and %d on its side", k, count[k], pages[k], pages[k]*upright, pages[k]*side)
+	// One page holds 14 tiles upright (2 x 7) and 15 on its side (3 x 5). A tab with more has a pager and then
+	// holds 12 a page both ways; its pages share the rows evenly. tools/qmltest/tst_listblurbs.qml reads these
+	// numbers from the page itself, so this table and the page stay in step.
+	const upright, paged = 2 * 7, 12
+	pagesOf := func(n int) int {
+		if n <= upright {
+			return 1
 		}
+		return (n + paged - 1) / paged
 	}
-	// The Puzzles tab holds two pages since the puzzle shelf (pack G4): 15 games, 14 a page upright.
-	if n := count["puzzle"]; n <= upright || n > 2*upright || n > 2*side {
-		t.Errorf("tab puzzle holds %d games: want two pages upright, at most %d upright and %d on its side", n, 2*upright, 2*side)
-	}
-	// The Board tab holds two pages: 18 games since Night raid (pack G6a).
-	if n := count["board"]; n <= upright || n > 2*upright || n > 2*side {
-		t.Errorf("tab board holds %d games: want two pages, at most %d upright and %d on its side", n, 2*upright, 2*side)
+	// Cards: two pages since the card duels (pack G2). Puzzles: two pages since the puzzle shelf (pack G4), 19
+	// games since the number squares (pack G18), 25 on three pages since the place puzzles (pack G20) and the
+	// line puzzles (pack G21), 27 with the logic grid and the maze (packs G23, G24), 28 with Deep halls together
+	// (pack G26). Board: two pages, 23 games since Losing chess and Plakoto (pack G17), 24 since Sprouts (pack G25):
+	// the last that fits two pages. Words: 11 games since the word games (pack G22), 12 with the quiz (pack G27),
+	// one page.
+	for k, want := range map[string]int{"cards": 2, "dice": 1, "puzzle": 3, "board": 2, "words": 1} {
+		if n := count[k]; n == 0 || pagesOf(n) != want {
+			t.Errorf("tab %s holds %d games on %d page(s); want %d page(s) (%d on one page, then %d a page)", k, n, pagesOf(n), want, upright, paged)
+		}
 	}
 }
 

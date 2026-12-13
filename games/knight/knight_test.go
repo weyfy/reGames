@@ -149,8 +149,9 @@ func TestFiveByFiveStarts(t *testing.T) {
 	}
 }
 
-// Hint from many random starts and wanderings: it either names a square from which the tour finishes, or says
-// why not; one hint stays within its budget.
+// Hint from many random starts and wanderings: it either names a square from which the tour finishes, or says why
+// not. Alone on this machine the slowest hint took 89 ms (2026-12-12). A wall clock says little on a busy machine:
+// the bound is a guard against a hang, no more. A hint fails past 5 s.
 func TestHintFromRandomPlay(t *testing.T) {
 	r := kit.Rand(3, 3)
 	var slow time.Duration
@@ -176,7 +177,7 @@ func TestHintFromRandomPlay(t *testing.T) {
 		}
 	}
 	t.Logf("slowest hint %v", slow)
-	if slow > 2*time.Second {
+	if slow > 5*time.Second {
 		t.Fatalf("a hint took %v", slow)
 	}
 }

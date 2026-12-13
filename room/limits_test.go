@@ -94,9 +94,9 @@ func TestOneDeviceCanNotTakeAllConnections(t *testing.T) {
 		}
 		held = append(held, c)
 	}
-	other := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{
+	other := &http.Client{Timeout: 20 * time.Second, Transport: &http.Transport{
 		DialContext: (&net.Dialer{LocalAddr: &net.TCPAddr{IP: net.IPv4(127, 0, 0, 2)}}).DialContext}}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second) // guards: alone it gets in at once
 	defer cancel()
 	q, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+ln.Addr().String()+"/api/hello", nil)
 	resp, err := other.Do(q)

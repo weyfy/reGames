@@ -64,6 +64,14 @@ func TestPlaySolution(t *testing.T) {
 	if play(t, s, s.Sol[0].A, s.Sol[0].B) == nil {
 		t.Fatal("changed a solved puzzle")
 	}
+	// Clear all is refused after the solve and leaves the bridges and the undo list as they are.
+	links, undo := len(s.Links), len(s.Undo)
+	if err := s.Act(json.RawMessage(`{"reset":true}`)); err == nil {
+		t.Fatal("cleared a solved puzzle")
+	}
+	if len(s.Links) != links || len(s.Undo) != undo || !s.solvedBy(s.Links) {
+		t.Fatalf("a refused clear changed the puzzle: %d links (%d), %d undo steps (%d)", len(s.Links), links, len(s.Undo), undo)
+	}
 }
 
 func TestRules(t *testing.T) {

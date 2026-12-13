@@ -1,0 +1,6 @@
+# External-id properties whose English label names the Cleveland Museum of Art, with their descriptions.
+SELECT ?p ?l ?d WHERE {
+  ?p a wikibase:Property ; wikibase:propertyType wikibase:ExternalId ; rdfs:label ?l .
+  FILTER(lang(?l) = "en" && CONTAINS(LCASE(?l), "cleveland museum of art"))
+  OPTIONAL { ?p schema:description ?d . FILTER(lang(?d) = "en") }
+}

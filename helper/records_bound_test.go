@@ -100,8 +100,10 @@ func TestBestRulesBounded(t *testing.T) {
 			tries = append(tries, "x"+strconv.Itoa(i), strconv.Itoa(20+i), fmt.Sprintf("d2026%02d%02d", 1+i%12, 1+i))
 		}
 		for i, k := range tries {
-			view := map[string]any{"moves": 50 - i%40, "rows": []int{1}, "misses": 1, "pegs": 2, "turns": 3, "mistakes": 2,
+			view := map[string]any{"moves": 50 - i%40, "rows": []int{1}, "misses": 1, "pegs": 2, "turns": 3, "mistakes": 2, "hints": 1,
 				"won": true, "n": rnd.Int(), rule.kind: k}
+			view["over"] = i % 7                  // the maze's extra steps (pack G24)
+			view["scores"] = []int{i % 11, i % 3} // the quiz's right answers, the first seat's first (pack G27)
 			if n, err := strconv.Atoi(k); err == nil {
 				view[rule.kind] = n
 			}

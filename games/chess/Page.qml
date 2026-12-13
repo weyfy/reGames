@@ -15,7 +15,7 @@ Item {
     // At a table of two tablets the band names the other person; with a code it says "They".
     readonly property string duoThey: lk && lk.together && lk.with ? lk.with : "They"
     readonly property bool offerDraw: !!v && v.mode === "two" && !duo
-    readonly property string statusText: duo ? (card.note !== "" ? card.note : duoEnd.line + (duo.mine ? " " + v.status : ""))
+    readonly property string statusText: duo ? (card.note !== "" ? card.note : duoEnd.bar(v.status))
         : lk ? card.note : v ? v.status : ""
     readonly property bool land: app.landscape
     readonly property int gap: Math.round(10 * u)
@@ -146,13 +146,13 @@ Item {
     readonly property string nearSide: flipped ? "b" : "w"
 
     // Sizes: the board takes what is left after the lines and buttons, at most 8 x 202 px at u = 1.
-    readonly property int barH: Math.round((Theme.touch + 40) * u)
+    // bar.height, not a fixed height: on two tablets the bar grows by the line of names and scores.
     readonly property int lineH: Math.round(96 * u)
     readonly property int btnH: Math.round((Theme.touch + 24) * u)
     readonly property int sideW: Math.round(540 * u)
     readonly property int sq: land
         ? Math.floor(Math.min(height - 2 * gap, width - sideW - 3 * gap) / 8)
-        : Math.floor(Math.min(width - 2 * gap, height - barH - 2 * lineH - btnH - 4 * gap) / 8)
+        : Math.floor(Math.min(width - 2 * gap, height - bar.height - 2 * lineH - btnH - 4 * gap) / 8)
 
     // ---- portrait ----
     Bar {
@@ -318,7 +318,7 @@ Item {
 
     // The end of a game. Against the tablet: win or loss from your side; two players: the winner's colour.
     EndCard {
-        app: page.app
+        app: page.app; area: board
         readonly property string res: page.v ? page.v.result : ""
         readonly property bool whiteWon: res === "1-0"
         result: res === "" || page.duo ? "" : res === "1/2-1/2" ? "draw"
@@ -333,7 +333,8 @@ Item {
         }
     }
 
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board
+        resigned: !!page.v && page.v.reason === "resign" }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Chess"; onNewGame: newSheet.open() }
 
 

@@ -46,9 +46,64 @@ func newTransport() *http.Transport {
 	}
 }
 
+// NearbyAddress is the address of the room of play nearby (link/nearby): the room in the helper of the
+// tablet that shows the code. It is no network address and ParseAddress refuses it, so nobody types it in
+// Settings and no saved game resumes on it. A client for it reaches the room only through Settings.Near,
+// never through the network.
+const NearbyAddress = "nearby"
+
+// NearbyLabel names the room of play nearby on the screen.
+const NearbyLabel = "the other tablet"
+
+// The words of a game and the lobby during play nearby (docs/nearby.md, the table of sentences): none of a game
+// room on the network ("Trying again", "does not answer", "The game room stopped."). The helper ends a game of
+// play nearby itself when the session ends (Remote.End); until then a failing request is "away", never offline.
+const (
+	NearConnecting = "Connecting to the other tablet…"
+	NearLooking    = "Looking for the other tablet…"
+	NearClose      = "Keep the two tablets close" // the hint under NearLooking; the card adds the full stop
+	NearStopped    = "The other tablet stopped play nearby."
+	NearEnded      = "This game ended."
+	NearAge        = "This game ran for 4 hours. A game ends after 4 hours."
+	NearClosed     = "Played nearby. It ended when the app closed." // a saved game of play nearby after a restart
+)
+
+// nearBackoff: the waits between tries during play nearby. The other tablet is a metre away or gone for good
+// (the helper ends the session then), so the tries stay quick and never give up.
+var nearBackoff = []time.Duration{0, time.Second, 2 * time.Second, 3 * time.Second}
+
+// nearby tells whether these settings are those of play nearby.
+func (s Settings) nearby() bool { return s.Address == NearbyAddress }
+
+// retryWait: the wait before the next try after fail failed requests.
+func retryWait(set Settings, fail int) time.Duration {
+	if set.nearby() {
+		return nearBackoff[min(fail, len(nearBackoff)-1)]
+	}
+	return backoff[min(fail, len(backoff)-1)]
+}
+
+// errNearbyOff: a client for NearbyAddress without a dial function (play nearby is not on).
+var errNearbyOff = errors.New("play nearby is off")
+
 // NewClient makes a client for the room at address (see ParseAddress).
-func NewClient(address string) (*Client, error) {
-	a, err := ParseAddress(address)
+func NewClient(address string) (*Client, error) { return newClient(Settings{Address: address}) }
+
+// newClient makes a client for the room of set: through set.Near for NearbyAddress, else over the network.
+func newClient(set Settings) (*Client, error) {
+	if set.Address == NearbyAddress {
+		near := set.Near
+		tr := newTransport()
+		tr.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
+			if near == nil || near.Dial == nil {
+				return nil, errNearbyOff
+			}
+			return near.Dial(ctx)
+		}
+		return &Client{base: "http://" + NearbyAddress, tr: tr, hc: &http.Client{Transport: tr,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	}
+	a, err := ParseAddress(set.Address)
 	if err != nil {
 		return nil, err
 	}

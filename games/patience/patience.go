@@ -458,6 +458,9 @@ func (g *state) act(raw json.RawMessage) error {
 			return kit.Errorf("no card can go up now")
 		}
 	case a.From != nil:
+		if g.won() { // the board still shows after the win, but a card leaves no foundation
+			return kit.Errorf("the game is won")
+		}
 		if a.N == 0 {
 			a.N = 1
 		}

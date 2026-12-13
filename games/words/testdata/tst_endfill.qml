@@ -83,13 +83,13 @@ Item {
 
         function show(side, n, level, won) {
             fake.view = null; fake.endInfo = null
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const v = root.view(n, level, won)
             fake.view = v
             fake.endInfo = { game: "words", result: won ? "win" : "loss", vs: true, stars: won ? 4 - level : 0, level: level,
                 next: won && level < 3 ? level + 1 : 0, newBest: false, best: 0, unit: "guesses", shared: false, noted: "" }
             const end = root.find(page, o => o.againWaits !== undefined && o.looked !== undefined)
-            tryVerify(() => end.visible, 3000, side + " " + n + " level " + level + ": the end card shows")
+            tryVerify(() => end.visible, 20000, side + " " + n + " level " + level + ": the end card shows")
             const name = side + " " + n + " letters, level " + level + (won ? ", found" : ", not found")
             const box = root.find(end, o => o.radius !== undefined && o.border !== undefined && o !== end && o.width > 400) // the card
             verify(root.inside(box), name + ": the end card lies whole on the page")
@@ -110,9 +110,9 @@ Item {
         // While playing: the page alone; its widest band of paper stays under 15 % of the height.
         function play(side, n, level) {
             fake.view = null; fake.endInfo = null
-            wait(50)
+            wait(0); waitForPolish(root.Window.window, 20000)
             fake.view = root.view(n, level, null)
-            wait(100)
+            wait(0); waitForPolish(root.Window.window, 20000)
             const legend = root.find(page, o => o.text !== undefined && String(o.text).indexOf("Heavy frame") === 0)
             verify(legend && legend.visible, "the line of the signs shows")
             const lp = legend.mapToItem(root, 0, 0)

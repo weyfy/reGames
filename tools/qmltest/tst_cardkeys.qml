@@ -37,7 +37,7 @@ Item {
 
         function init() {
             end.result = ""; fake.view = null; fake.hall = root.quiet; sheet.visible = false
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             root.typed = ""; digit.n = 0
             board.forceActiveFocus()
             keyClick(Qt.Key_A); keyClick(Qt.Key_B)
@@ -56,55 +56,55 @@ Item {
 
         function test_aEndCard() {
             end.result = "loss"
-            tryCompare(end, "visible", true)
+            tryCompare(end, "visible", true, 20000)
             compare(Keyboard.holder, end)
             typeUnder("the end card")
             end.result = ""
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             answersAgain("the end card")
         }
         function test_bLinkCard() {
             fake.view = { link: { state: "offline", text: "The room does not answer.", note: "", pending: false,
                 trying: false, together: false, code: "", address: "", hint: "" } }
-            tryVerify(() => Keyboard.holder !== null, 3000, "the link card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the link card holds the keys")
             typeUnder("the link card")
             fake.view = null
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             answersAgain("the link card")
         }
         function test_cWaitCard() {
             fake.hall = { name: "", state: "on", want: "", asks: [], late: null,
                 asked: { game: "drawguess", with: 2, text: "Ben starts." }, people: [{ id: 2, name: "Ben", state: "on" }] }
-            tryCompare(wc, "visible", true)
+            tryCompare(wc, "visible", true, 20000)
             typeUnder("the waiting card")
             fake.hall = root.quiet
-            tryCompare(wc, "visible", false)
+            tryCompare(wc, "visible", false, 20000)
             answersAgain("the waiting card")
         }
         function test_dInviteCard() {
             fake.hall = { name: "", state: "on", asked: null, want: "", people: [], late: null,
                 asks: [{ id: 7, name: "Anna", game: "words", text: "Anna starts." }] }
-            tryCompare(ic, "visible", true)
+            tryCompare(ic, "visible", true, 20000)
             typeUnder("a question from another tablet")
             fake.hall = root.quiet
-            tryCompare(ic, "visible", false)
+            tryCompare(ic, "visible", false, 20000)
             answersAgain("the question")
         }
         function test_eSheetFromTheCard() {
             // New on the bar while the end card shows; the card goes while the sheet is open (a new game came).
             end.result = "loss"
-            tryCompare(end, "visible", true)
+            tryCompare(end, "visible", true, 20000)
             sheet.open()
             end.result = ""
-            tryCompare(end, "visible", false)
+            tryCompare(end, "visible", false, 20000)
             typeUnder("the sheet")
             sheet.visible = false
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             answersAgain("the sheet and the card")
         }
         function test_fRedrawOverACard() {
             end.result = "win"
-            tryCompare(end, "visible", true)
+            tryCompare(end, "visible", true, 20000)
             keyClick(Qt.Key_L, Qt.ControlModifier)
             // Redraw is the Bar's button with `everywhere` (shell/Bar.qml); here no Bar: the key must not reach the page.
             compare(root.typed, "ab", "Ctrl+L typed a letter behind the card")

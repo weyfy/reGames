@@ -1,0 +1,8 @@
+# Labels (en, de, mul) and sitelinks of a batch of works and authors.
+SELECT ?x ?sl ?en ?de ?mul WHERE {
+  VALUES ?x { wd:Q134578813 wd:Q136089719 wd:Q136449492 wd:Q136717992 wd:Q137511582 wd:Q137784495 wd:Q138711534 wd:Q139499295 }
+  OPTIONAL { ?x wikibase:sitelinks ?sl }
+  OPTIONAL { ?x rdfs:label ?en FILTER(lang(?en) = "en") }
+  OPTIONAL { ?x rdfs:label ?de FILTER(lang(?de) = "de") }
+  OPTIONAL { ?x rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+}

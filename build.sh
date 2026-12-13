@@ -2,13 +2,19 @@
 # Builds the AppLoad app folder dist/gamespaper (arm64, static, for the tablet).
 #   ./build.sh        the tablet's folder dist/gamespaper
 #   ./build.sh pc     dist/pc/gamespaper (amd64 helper) for AppLoad's PC emulator (tools/emulate.sh)
-#   ./build.sh test   gofmt, go vet and every test; the race detector over link/, room/ and helper/
+#   ./build.sh test   gofmt, go vet and every test; the race detector over link/, room/ and helper/; the helper's
+#                     tests run twice: as released (no diary) and with the build tag diary
 #   ./build.sh room   dist/room/gamesroom (amd64, static; ROOM_ARCH=arm64 for an arm board) and its .sha256
 #   ./build.sh gen    only the two files made from games.list
+#   DIARY=1 ./build.sh (or DIARY=1 ./build.sh pc)  a build with the play diary (docs/diary.md); without DIARY=1 the
+#                     helper holds no diary code at all, and the build checks that
 # Each run first writes helper/registry_gen.go and application.qrc from games.list.
 # Needs only Docker: Go from golang:1.25 (pinned by digest, GO_IMAGE below), Qt's rcc from the image gamespaper-tools (tools/Dockerfile).
 set -euo pipefail
 cd "$(dirname "$0")"
+diary=${DIARY:-}
+[[ $diary =~ ^(|0|1)$ ]] || { echo "DIARY is 1 (a build with the play diary) or unset" >&2; exit 1; }
+[ "$diary" = 1 ] || diary=
 # The Go image, pinned: a moved tag can not change a build. New digest: docker pull golang:1.25, then
 # docker image inspect golang:1.25 --format '{{index .RepoDigests 0}}'.
 GO_IMAGE=golang:1.25@sha256:699337d620559a59b4a2bb298ad59611e535d2ee755a34cf2d2a98f37578dc80
@@ -81,7 +87,10 @@ case "${1:-}" in
 gen) exit ;;
 test)
   go_run "$GO_IMAGE" sh -c 'f=$(gofmt -l .); [ -z "$f" ] || { echo "not gofmt-clean: $f" >&2; exit 1; }; go vet ./... && go test -count=1 -timeout 30m ./...'
+  # The helper with the play diary (DIARY=1): its own tests and every other helper test once more.
+  go_run "$GO_IMAGE" sh -c 'go vet -tags diary ./helper/ && go test -tags diary -count=1 -timeout 30m ./helper/'
   go_run -e CGO_ENABLED=1 "$GO_IMAGE" go test -race -count=1 -timeout 60m ./link/... ./room/... ./helper/...
+  go_run -e CGO_ENABLED=1 "$GO_IMAGE" go test -race -tags diary -count=1 -timeout 30m -run Diary ./helper/
   exit ;;
 room)
   rarch=${ROOM_ARCH:-amd64}
@@ -105,5 +114,12 @@ cp games/chess/blunder/LICENSE "$out/licenses/LICENSE-blunder"
 cp games/chess/pieces/LICENSE.md "$out/licenses/LICENSE-chess-pieces.md"
 nice -n 19 docker run --rm --network none --memory=3g --memory-swap=3g -e LANG=C.UTF-8 -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src gamespaper-tools \
   rcc --binary -o "/src/$out/resources.rcc" application.qrc
-go_run -e GOOS=linux -e GOARCH="$arch" "$GO_IMAGE" go build -trimpath -buildvcs=false -ldflags "-s -w" -o "/src/$out/backend/entry" ./helper
-echo "built $out ($arch): $(du -sh "$out" | cut -f1)"
+version=$(cat VERSION)
+[[ $version =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || { echo "VERSION: bad version '$version'" >&2; exit 1; }
+go_run -e GOOS=linux -e GOARCH="$arch" "$GO_IMAGE" go build ${diary:+-tags diary} -trimpath -buildvcs=false \
+  -ldflags "-s -w -X main.appVersion=$version" -o "/src/$out/backend/entry" ./helper
+# The released build keeps no diary: not one of its file names is in the helper.
+if [ -z "$diary" ] && grep -q '_diary' "$out/backend/entry"; then
+  echo "the helper holds diary code without DIARY=1" >&2; exit 1
+fi
+echo "built $out ($arch${diary:+, with the play diary}): $(du -sh "$out" | cut -f1)"

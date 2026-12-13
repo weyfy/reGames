@@ -39,6 +39,7 @@ InviteCard InviteCard.qml
 WaitCard WaitCard.qml
 TogetherHelp TogetherHelp.qml
 LobbyCard LobbyCard.qml
+NearbyCard NearbyCard.qml
 NameSheet NameSheet.qml
 NumberPad NumberPad.qml
 GamePic GamePic.qml
@@ -49,3 +50,6 @@ RecordsPage RecordsPage.qml
 TonightPage TonightPage.qml
 KeyHold KeyHold.qml
 LeaveCard LeaveCard.qml
+Diary Diary.qml
+Notice Notice.qml
+NumberSquare NumberSquare.qml

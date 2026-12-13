@@ -59,7 +59,7 @@ Item {
             fake.view = null
             fake.view = root.playing
             fake.acts = []; page.typed = ""
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             waitForRendering(root)
             for (const c of page.children) if (c.focus) c.forceActiveFocus()
             keyClick(Qt.Key_A); keyClick(Qt.Key_B)
@@ -67,20 +67,20 @@ Item {
         }
         function rulesOpenAndClose() {
             root.showRules()
-            tryCompare(reader, "visible", true)
+            tryCompare(reader, "visible", true, 20000)
             compare(Keyboard.holder, reader, "the rules hold the keys")
             keyClick(Qt.Key_Escape)
-            tryCompare(reader, "visible", false)
+            tryCompare(reader, "visible", false, 20000)
         }
         function typesOnTheNewGame(what) {
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             keyClick(Qt.Key_D)
             compare(page.typed, "d", what + ": the keys type on the new game")
         }
 
         function test_aEndCardAgain() {
             fake.view = root.lost
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             fake.view = root.playing // Again: a new game, the card goes
             typesOnTheNewGame("the end card, then Again")
         }
@@ -91,7 +91,7 @@ Item {
         }
         function test_cRulesOverTheEndCardThenAgain() {
             fake.view = root.lost
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             rulesOpenAndClose()
             verify(Keyboard.holder !== null && Keyboard.holder !== reader, "after the rules the end card holds the keys again")
             keyClick(Qt.Key_C); keyClick(Qt.Key_Return)
@@ -101,12 +101,12 @@ Item {
         }
         function test_dTheCardGoesBehindTheRules() {
             fake.view = root.lost
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             root.showRules()
-            tryCompare(reader, "visible", true)
+            tryCompare(reader, "visible", true, 20000)
             fake.view = root.playing // a new game comes while the rules show (the other tablet's Again)
             keyClick(Qt.Key_Escape)
-            tryCompare(reader, "visible", false)
+            tryCompare(reader, "visible", false, 20000)
             typesOnTheNewGame("the card went behind the rules")
         }
     }

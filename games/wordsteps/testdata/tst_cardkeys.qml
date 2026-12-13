@@ -34,7 +34,7 @@ Item {
             fake.hall = root.quiet
             fake.view = root.view()
             fake.acts = []; fake.noticeText = ""; page.typed = ""
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             for (const c of page.children) if (c.focus) c.forceActiveFocus()
             keyClick(Qt.Key_C); keyClick(Qt.Key_O)
             compare(page.typed, "co", "the keys type on the page")
@@ -52,41 +52,41 @@ Item {
 
         function test_aEndCard() {
             fake.view = root.view({ steps: ["cord", "card", "ward", "warm"], done: true, ended: true, over: true, result: "win" })
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             keyClick(Qt.Key_R); keyClick(Qt.Key_Backspace); keyClick(Qt.Key_Return)
             compare(page.typed, "", "the end card: a key typed behind it")
             compare(fake.acts.length, 0, "the end card: a key sent a move behind it: " + fake.acts)
             fake.view = root.view()
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             keyClick(Qt.Key_R)
             compare(page.typed, "r", "after the end card the keys type again")
         }
         function test_bLinkCard() {
             fake.view = root.view({ mode: "linked", link: root.offline })
-            tryVerify(() => Keyboard.holder !== null, 3000, "the link card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the link card holds the keys")
             page.typed = "co" // a new view (its steps) empties the typed word; the keys must not change it again
             typeUnder("the link card (the room does not answer)")
             fake.view = root.view()
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             page.typed = "co"
             typesAgain("the link card")
         }
         function test_cInviteCard() {
             fake.hall = { name: "", state: "on", asked: null, want: "", people: [], late: null,
                 asks: [{ id: 7, name: "Anna", game: "letterstwo", text: "Anna starts." }] }
-            tryCompare(ic, "visible", true)
+            tryCompare(ic, "visible", true, 20000)
             typeUnder("a question from another tablet")
             fake.hall = root.quiet
-            tryCompare(ic, "visible", false)
+            tryCompare(ic, "visible", false, 20000)
             typesAgain("the question")
         }
         function test_dWaitCard() {
             fake.hall = { name: "", state: "on", want: "", asks: [], late: null,
                 asked: { game: "wordsteps", with: 2, text: "Ben starts." }, people: [{ id: 2, name: "Ben", state: "on" }] }
-            tryCompare(wc, "visible", true)
+            tryCompare(wc, "visible", true, 20000)
             typeUnder("the waiting card")
             fake.hall = root.quiet
-            tryCompare(wc, "visible", false)
+            tryCompare(wc, "visible", false, 20000)
             typesAgain("the waiting card")
         }
     }

@@ -1,0 +1,9 @@
+# Every UN membership statement: rank, start, end; the ISO code, the English label, sovereign or not.
+SELECT ?c ?cEn ?iso ?rank ?start ?end ?sov WHERE {
+  ?c p:P463 ?st . ?st ps:P463 wd:Q1065 ; wikibase:rank ?rank .
+  OPTIONAL { ?st pq:P580 ?start }
+  OPTIONAL { ?st pq:P582 ?end }
+  OPTIONAL { ?c wdt:P297 ?iso }
+  OPTIONAL { ?c rdfs:label ?cEn FILTER(lang(?cEn) = "en") }
+  BIND(EXISTS { ?c wdt:P31 wd:Q3624078 } AS ?sov)
+}

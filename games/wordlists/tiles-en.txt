@@ -41977,7 +41977,6 @@ goofiness
 goofing
 goofs
 goofy
-google
 googled
 googles
 googlies
@@ -62419,7 +62418,6 @@ muralist
 muralists
 murals
 murdered
-murderer
 murderers
 murderess
 murderesses
@@ -97227,7 +97225,6 @@ territories
 territory
 terror
 terrorism
-terrorist
 terroristic
 terrorists
 terrorization
@@ -101197,7 +101194,6 @@ twitching
 twitchy
 twits
 twitted
-twitter
 twittered
 twittering
 twitters

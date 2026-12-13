@@ -139,7 +139,7 @@ func TestStartClosesTheCode(t *testing.T) {
 // a request is never judged; a seat that leaves is played as gone and the table goes on.
 func TestAbsentSeatOnlyOnRequests(t *testing.T) {
 	var g *crowd
-	r, c := newRoom(t, Config{Games: []kit.Def{crowdDef(3, &g)}, Hold: 5 * time.Second})
+	r, c := newRoom(t, Config{Games: []kit.Def{crowdDef(3, &g)}, Hold: time.Minute}) // still held when judged, also on a busy machine
 	x := must(t, call(r, req{path: "/api/new", body: `{"game":"crowd"}`}), 200)
 	host, _ := link.ParseTicket([]byte(x.body))
 	b := joinAt(t, r, host.Code, "[fd00::31]:1", 1)
@@ -169,7 +169,7 @@ func TestAbsentSeatOnlyOnRequests(t *testing.T) {
 	go func() {
 		done <- call(r, req{path: fmt.Sprintf("/api/view?since=%d", look(t, r, b.Token).Seq), token: b.Token})
 	}()
-	deadline := time.Now().Add(2 * time.Second)
+	deadline := time.Now().Add(20 * time.Second) // a guard
 	for {
 		r.mu.Lock()
 		p := r.tokens[b.Token].t.seats[1].polls

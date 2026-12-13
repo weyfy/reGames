@@ -459,6 +459,10 @@ func (g *state) ActFor(seat int, raw json.RawMessage) error {
 		return kit.Errorf("unknown action")
 	}
 	me := g.place(seat)
+	// After the end only Again is taken: the page shows the sheet, the switch and the first-game lines no more.
+	if g.over() && !a.Again {
+		return kit.Errorf("the game is over")
+	}
 	switch {
 	case a.Tick != nil:
 		if len(a.Tick) != 3 || !validCard(a.Tick[0]) || a.Tick[1] < 0 || a.Tick[1] >= g.Places || a.Tick[2] < 0 || a.Tick[2] > 3 {
@@ -482,9 +486,6 @@ func (g *state) ActFor(seat int, raw json.RawMessage) error {
 			g.deal()
 		}
 		return nil
-	}
-	if g.over() {
-		return kit.Errorf("the game is over")
 	}
 	var err error
 	switch {

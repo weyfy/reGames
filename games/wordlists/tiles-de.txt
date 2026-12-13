@@ -39845,7 +39845,6 @@ atombetrieb
 atombetrieben
 atombindung
 atombindungen
-atombombe
 atombomben
 atombomber
 atombunker
@@ -148548,7 +148547,6 @@ fabulösem
 fabulösen
 fabulöser
 fabulöses
-facebook
 facebooks
 facelift
 facelifts
@@ -195703,7 +195701,6 @@ googel
 googele
 googelest
 googelet
-googeln
 googelnd
 googelnde
 googelndem
@@ -195717,7 +195714,6 @@ googelte
 googelten
 googeltest
 googeltet
-google
 googlest
 googlet
 googol
@@ -421720,7 +421716,6 @@ twistete
 twisteten
 twistetet
 twists
-twitter
 twittere
 twittern
 twitternd

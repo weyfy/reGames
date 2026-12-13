@@ -9,6 +9,8 @@ import (
 	"gamespaper/kit"
 )
 
+// TestGeneratorGivesSingleSolutions: each puzzle has one solution and few givens. The clock is a guard against a
+// generator that hangs, no more: 5 s a puzzle (alone on this machine all 24 took 10 ms together, 2026-12-12).
 func TestGeneratorGivesSingleSolutions(t *testing.T) {
 	for _, lv := range []string{"easy", "medium", "hard"} {
 		for seed := uint64(1); seed <= 8; seed++ {
@@ -31,7 +33,7 @@ func TestGeneratorGivesSingleSolutions(t *testing.T) {
 			if givens > levelGivens[lv]+6 {
 				t.Errorf("%s seed %d: %d givens", lv, seed, givens)
 			}
-			if d := time.Since(start); d > 2*time.Second {
+			if d := time.Since(start); d > 5*time.Second {
 				t.Errorf("%s seed %d: %v", lv, seed, d)
 			}
 			if !valid(sol) {

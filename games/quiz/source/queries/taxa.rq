@@ -1,0 +1,7 @@
+# Taxa with 60 or more sitelinks.
+SELECT ?t ?sl WHERE {
+  hint:Query hint:optimizer "None" .
+  ?t wikibase:sitelinks ?sl . hint:Prior hint:rangeSafe true .
+  FILTER(?sl >= 60)
+  ?t wdt:P31 wd:Q16521 .
+}

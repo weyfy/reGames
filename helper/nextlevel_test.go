@@ -11,7 +11,8 @@ import (
 
 // nextLevelKept: pages with an end card and a Level row that do not offer the next level, and why.
 var nextLevelKept = map[string]string{
-	"sudoku": "played alone: its level is the puzzle's, not a player's",
+	"sudoku":     "played alone: its level is the puzzle's, not a player's",
+	"wordsearch": "played alone: its level is the grid's size, not a player's",
 }
 
 var (

@@ -119,7 +119,7 @@ func TestServerStorm(t *testing.T) {
 	wg.Wait()
 	views := k.count(`"view":{`)
 	s.stop()
-	waitGoroutines(t, base, 3*time.Second, "after the storm and stop")
+	waitGoroutines(t, base, 20*time.Second, "after the storm and stop") // a guard: alone in milliseconds
 	for _, def := range defs {
 		if !s.st.has(def.ID) {
 			continue
@@ -311,8 +311,8 @@ func TestNoGoroutineAfterLeave(t *testing.T) {
 	for id, o := range starts {
 		s.handle(inNew, `{"game":"`+id+`","opts":`+o+`}`)
 	}
-	// Wait until all three think.
-	end := time.Now().Add(5 * time.Second)
+	// Wait until all three think (a guard: alone in milliseconds).
+	end := time.Now().Add(20 * time.Second)
 	for {
 		s.mu.Lock()
 		n := 0
@@ -334,7 +334,7 @@ func TestNoGoroutineAfterLeave(t *testing.T) {
 	for id := range starts {
 		s.handle(inLeave, `{"game":"`+id+`"}`)
 	}
-	waitGoroutines(t, base, 2*time.Second, "after leave")
+	waitGoroutines(t, base, 20*time.Second, "after leave") // a guard: alone in milliseconds
 	t.Logf("all jobs ended %v after leave", time.Since(t0).Round(time.Millisecond))
 	s.stop()
 }

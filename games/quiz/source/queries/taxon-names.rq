@@ -1,0 +1,5 @@
+# The taxa with these scientific names.
+SELECT ?name ?p WHERE {
+  VALUES ?name { "Animalia" "Archaea" "Bacteria" "Bos primigenius" "Bos primigenius indicus" "Ciliophora" "Cucurbita pepo var." "Cucurbita pepo var. cylindrica" "Diatomea" "Elephantidae" "Equus ferus" "Equus ferus caballus" "Eukaryota" "Fungi" "Paramecium" "Plantae" "Rhodophyta" "Virus" }
+  ?p wdt:P225 ?name ; wdt:P31 wd:Q16521 .
+}

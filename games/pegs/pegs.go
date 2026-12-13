@@ -13,6 +13,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"strconv"
+	"sync/atomic"
 
 	"gamespaper/kit"
 )
@@ -25,6 +26,10 @@ func Def() kit.Def {
 // hintBudget: positions one hint may look at, twice at most (from here, then back). At most about 0.2 s on a
 // desktop core; the tablet's slow core needs about 15 times that, about 3 s (TestHintTime).
 const hintBudget = 100000
+
+// hintNodes counts the positions every hint searched. Only tests read it: TestHintTime bounds a hint's work by it,
+// the same on a busy machine as on an idle one.
+var hintNodes atomic.Int64
 
 // move is one jump, by the holes it starts and ends in.
 type move struct {
@@ -171,6 +176,7 @@ func (g *state) act(raw json.RawMessage) error {
 			return kit.Errorf("no jump is left: Undo takes jumps back")
 		}
 		s := newSolver(g.b, g.b.endsTable(), hintBudget)
+		defer func() { hintNodes.Add(int64(s.nodes)) }()
 		ok, sure, j := s.solve(g.p)
 		if !ok {
 			back, lost := g.backTo(s, sure)

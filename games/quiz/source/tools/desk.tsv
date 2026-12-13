@@ -1,0 +1,129 @@
+# rule	id	reason. Desk decisions make.py applies: r8 and r9 drop a fact (the id is a country for a capital, the work for a painting,
+# else the fact id);
+# surprising marks a kept border or continent (review.txt and marks.tsv: never a question for children, as the
+# kept borders between continents); never keeps an item out of a fact's choices (the id is fact/item: the item
+# joins the fact's never list; the fact is not changed); child marks an everyday element or an animal a child of
+# nine knows in both languages, the only elements and animals of the children's questions (marks.tsv; an animal
+# often taken for another group only as a classic of school, at most 8); painter keeps a person as a wrong answer of
+# the paintings whose German description names no painter before its first comma (the id is the person; review.txt
+# names him); nowrong keeps a person out of every painting's wrong answers (the id is the person; review.txt names
+# him). make.py stops at a line that does nothing (README.md)
+r8	Q801	its capital is disputed between states; the design keeps it out
+r8	Q4354644	the painting shows a nude woman from behind; a title a child looks up must not lead there
+painter	Q47551	a painter of the Venetian Renaissance; the German description names the Venetian school of painting, not the painter
+painter	Q332041	a Mexican painter of murals; the German description calls him the founder of Mexican painting
+nowrong	Q5586	a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+nowrong	Q31523	a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+nowrong	Q48514	a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+nowrong	Q200798	a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+nowrong	Q272045	a painter of Japan; the bank holds no painting of Japan or China, so beside the others he is struck out at a glance
+nowrong	Q469439	a painter of China; the bank holds no painting of China or Japan, so beside the others he is struck out at a glance
+never	painter:Q2664039:Q155626/Q150312	the wrong painter was born in 1913, nearly thirty years after the painting (1884)
+never	painter:Q1044742:Q34013/Q44032	the wrong painter was born in 1890, after the painting (1884 to 1886)
+never	painter:Q1044742:Q34013/Q229272	the wrong painter was born in 1880, a child when the painting was made (1884 to 1886)
+never	painter:Q6119366:Q301/Q150679	the wrong painter painted the same scene; he would be no wrong answer
+r9	border:Q30:Q241	the land border exists only at a leased naval base on the island
+r9	border:Q29:Q1028	the land border exists only at two small cities on the other continent, far from the main land
+surprising	continent:Q229:Q46	the island lies in Asia by its place; both sources say Europe
+surprising	continent:Q754:Q49	the islands lie off South America; both sources say North America
+surprising	border:Q36:Q159	the border exists only at a part of the larger country that lies apart from its main land
+surprising	border:Q37:Q159	the border exists only at a part of the larger country that lies apart from its main land
+surprising	border:Q43:Q227	the border exists only at a part of the second country that lies apart from its main land, a few kilometres long
+surprising	border:Q148:Q889	the border is a short line at the end of a narrow mountain strip
+surprising	border:Q27:Q145	the border lies on the smaller island only
+surprising	border:Q252:Q833	the border lies on one shared island only
+surprising	border:Q148:Q843	the border runs through land that states dispute
+surprising	border:Q801:Q858	the border runs through land that states dispute
+never	continent:Q754:Q49/Q18	the islands lie on the shelf of South America: South America would be no wrong answer
+never	continent:Q399:Q48/Q46	the country is often counted to Europe: Europe would be no wrong answer
+never	continent:Q691:Q55643/Q48	the country shares its island with a part of a country of Asia: Asia would be no wrong answer
+never	continent:Q801:Q48/Q46	the country is often counted to Europe: Europe would be no wrong answer
+child	element:Q556	an everyday element: in water; the lightest gas
+child	element:Q560	an everyday element: the gas of balloons that float
+child	element:Q623	an everyday element: coal, pencils and diamonds
+child	element:Q627	an everyday element: most of the air
+child	element:Q629	an everyday element: the air we breathe
+child	element:Q658	an everyday element: half of table salt
+child	element:Q663	an everyday element: foil and drink cans
+child	element:Q670	an everyday element: sand and computer chips
+child	element:Q682	an everyday element: the yellow stone of volcanoes and matches
+child	element:Q688	an everyday element: the smell of swimming pools; half of table salt
+child	element:Q706	an everyday element: bones, teeth and milk
+child	element:Q677	an everyday element: nails, tools and steel
+child	element:Q753	an everyday element: wires and old coins
+child	element:Q758	an everyday element: on nails against rust; in sun cream
+child	element:Q1090	an everyday element: coins, jewellery and medals
+child	element:Q1096	an everyday element: tin cans and tin soldiers
+child	element:Q897	an everyday element: rings, coins and medals
+child	element:Q925	an everyday element: the silver liquid of old thermometers
+child	element:Q708	an everyday element: old pipes and fishing weights
+child	element:Q1098	an everyday element: the fuel of nuclear power plants
+child	animal:Q140:mammal	an animal every child knows: the lion
+child	animal:Q19939:mammal	an animal every child knows: the tiger
+child	animal:Q144:mammal	an animal every child knows: the dog
+child	animal:Q146:mammal	an animal every child knows: the cat
+child	animal:Q830:mammal	an animal every child knows: cattle: the cow
+child	animal:Q787:mammal	an animal every child knows: the pig
+child	animal:Q7368:mammal	an animal every child knows: the sheep
+child	animal:Q9394:mammal	an animal every child knows: the rabbit
+child	animal:Q33609:mammal	an animal every child knows: the polar bear
+child	animal:Q862089:mammal	an animal every child knows: the giraffe
+child	animal:Q7378:mammal	an animal every child knows: the elephant
+child	animal:Q33602:mammal	an animal every child knows: the giant panda
+child	animal:Q36101:mammal	an animal every child knows: the koala
+child	animal:Q34505:mammal	an animal every child knows: the hippopotamus
+child	animal:Q4126704:mammal	an animal every child knows: the chimpanzee
+child	animal:Q4388:mammal	an animal every child knows: the squirrel
+child	animal:Q6145:mammal	an animal every child knows: the hedgehog
+child	animal:Q42196:mammal	a classic of school: the blue whale is a mammal, not a fish
+child	animal:Q26843:mammal	a classic of school: the orca is a mammal, not a fish
+child	animal:Q1367:mammal	an animal every child knows: the monkey
+child	animal:Q8331:mammal	an animal every child knows: the fox
+child	animal:Q5070208:mammal	an animal every child knows: the kangaroo
+child	animal:Q7369:mammal	a classic of school: the dolphin is a mammal, not a fish
+child	animal:Q34718:mammal	an animal every child knows: the rhinoceros
+child	animal:Q41050:mammal	an animal every child knows: the orangutan
+child	animal:Q26838:mammal	an animal every child knows: the hare
+child	animal:Q42569:mammal	an animal every child knows: the llama
+child	animal:Q134015:mammal	an animal every child knows: the meerkat
+child	animal:Q780:bird	an animal every child knows: the chicken
+child	animal:Q17592:bird	an animal every child knows: the ostrich
+child	animal:Q161829:bird	a classic of school: the emperor penguin is a bird, not a fish
+child	animal:Q25317:bird	an animal every child knows: the barn owl
+child	animal:Q61865:bird	an animal every child knows: the peacock
+child	animal:Q25348:bird	an animal every child knows: the duck of every pond
+child	animal:Q25402:bird	an animal every child knows: the swan of every park
+child	animal:Q25352:bird	an animal every child knows: the stork
+child	animal:Q25334:bird	an animal every child knows: the robin
+child	animal:Q14683:bird	an animal every child knows: the sparrow
+child	animal:Q127216:bird	an animal every child knows: the bald eagle
+child	animal:Q121221:bird	an animal every child knows: the budgie
+child	animal:Q179863:bird	an animal every child knows: the flamingo
+child	animal:Q170177:bird	an animal every child knows: the snowy owl
+child	animal:Q4504:reptile	an animal every child knows: the Komodo dragon
+child	animal:Q48186:reptile	an animal every child knows: the king cobra
+child	animal:Q207347:reptile	an animal every child knows: the anaconda
+child	animal:Q37686:reptile	an animal every child knows: the chameleon
+child	animal:Q15872:reptile	an animal every child knows: the gecko
+child	animal:Q2102:reptile	an animal every child knows: the snake
+child	animal:Q168745:reptile	a classic of school: the crocodile is a reptile, not an amphibian
+child	animal:Q120043:reptile	a classic of school: the sea turtle is a reptile, not an amphibian
+child	animal:Q22718:amphibian	a classic of school: the axolotl is an amphibian, not a reptile
+child	animal:Q146375:amphibian	an animal every child knows: the toad
+child	animal:Q27465:amphibian	an animal every child knows: the frog
+child	animal:Q26395:amphibian	a classic of school: the salamander is an amphibian, not a reptile
+child	animal:Q129026:fish	an animal every child knows: the great white shark
+child	animal:Q80378:fish	an animal every child knows: the whale shark
+child	animal:Q81110:fish	an animal every child knows: the carp
+child	animal:Q165278:fish	an animal every child knows: the pike
+child	animal:Q188879:fish	an animal every child knows: the salmon
+child	animal:Q187986:fish	an animal every child knows: the trout
+child	animal:Q178202:fish	an animal every child knows: the guppy
+child	animal:Q30034:insect	an animal every child knows: the honey bee
+child	animal:Q166111:insect	an animal every child knows: the house fly
+child	animal:Q7367:insect	an animal every child knows: the mosquito
+child	animal:Q30258:insect	an animal every child knows: the hornet
+child	animal:Q268319:insect	an animal every child knows: the praying mantis
+child	animal:Q159543:insect	an animal every child knows: the ladybird
+r9	star:Q14240:Q10515	the star's name is the constellation's in the other language (Peacock; Pfau), a give-away the label rule does not see
+r9	animal:Q5:mammal	the human: the German question asks for an animal ("dieses Tier"); a person is no animal of the quiz

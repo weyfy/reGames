@@ -142,6 +142,19 @@ func TestWin(t *testing.T) {
 	if v := g.View().(view); !v.Won || !strings.HasPrefix(v.Status, "Won") {
 		t.Fatalf("not won: %+v", v)
 	}
+	// After the win a card leaves no foundation, by drag or by tap (the board shows when the end card is put
+	// aside). Undo still takes the last move back.
+	for _, a := range []string{`{"from":"f2","n":1,"to":"t0"}`, `{"from":"f0"}`, `{"draw":true}`, `{"finish":true}`, `{"hint":true}`} {
+		if err := act(t, g, a); err == nil {
+			t.Fatalf("%s taken after the win", a)
+		}
+	}
+	if err := act(t, g, `{"from":"f2","n":1,"to":"t0"}`); err == nil || err.Error() != "the game is won" {
+		t.Fatalf("a card off a foundation after the win: %v", err)
+	}
+	if err := act(t, g, `{"undo":true}`); err != nil || g.won() {
+		t.Fatalf("undo after the win: %v, won %v", err, g.won())
+	}
 }
 
 func TestSaveAndHostileFiles(t *testing.T) {

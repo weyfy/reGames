@@ -67,7 +67,7 @@ Item {
     Bar {
         id: bar
         app: page.app; title: "Konane"; width: parent.width
-        status: page.duo ? (card.note !== "" ? card.note : duoEnd.line + (page.duo.mine ? " " + page.named(page.v.status) : ""))
+        status: page.duo ? (card.note !== "" ? card.note : duoEnd.bar(page.named(page.v.status)))
             : page.lk ? card.note : page.v ? page.named(page.v.status) : ""
         Btn { u: page.u; quiet: true; text: "New"; visible: !page.app.togetherLive; onClicked: newSheet.open() }
     }
@@ -178,14 +178,14 @@ Item {
     }
 
     EndCard {
-        app: page.app
+        app: page.app; area: board
         result: !page.v || !page.v.over || page.duo ? "" : page.v.mode === "two" || page.v.winner === page.v.human ? "win" : "loss"
         winWord: page.v && page.v.mode === "two" ? page.colourName(page.v.winner) + " wins" : "You win"
         text: page.v ? page.named(page.v.status) : ""
         onAgain: page.app.newGame({ mode: page.v.mode, human: page.v.human, level: page.v.level, size: page.v.size })
     }
 
-    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk }
+    DuoEnd { id: duoEnd; app: page.app; duo: page.duo; lk: page.lk; area: board }
     LinkCard { id: card; app: page.app; lk: page.lk; game: "Konane"; onNewGame: newSheet.open() }
 
     WhoSheet {

@@ -628,6 +628,10 @@ func (g *state) Think() func(ctx context.Context) func() {
 				g.passTurn(dead)
 				return
 			}
+			if g.longEnough() { // the game is long enough: the tablet passes
+				g.passTurn(nil)
+				return
+			}
 			g.play(m)
 		}
 	}

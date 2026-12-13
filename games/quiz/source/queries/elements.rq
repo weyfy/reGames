@@ -1,0 +1,9 @@
+# Chemical elements: every symbol and atomic number statement with its rank; labels (en, de, mul) and sitelinks.
+SELECT ?e ?eEn ?eDe ?eMul ?sl ?sym ?symRank ?num ?numRank WHERE {
+  ?e wdt:P31 wd:Q11344 ; wikibase:sitelinks ?sl .
+  OPTIONAL { ?e p:P246 ?s1 . ?s1 ps:P246 ?sym ; wikibase:rank ?symRank . }
+  OPTIONAL { ?e p:P1086 ?s2 . ?s2 ps:P1086 ?num ; wikibase:rank ?numRank . }
+  OPTIONAL { ?e rdfs:label ?eEn FILTER(lang(?eEn) = "en") }
+  OPTIONAL { ?e rdfs:label ?eDe FILTER(lang(?eDe) = "de") }
+  OPTIONAL { ?e rdfs:label ?eMul FILTER(lang(?eMul) = "mul") }
+}

@@ -6,6 +6,35 @@ import QtQuick
 QtObject {
     // Colour on (Prefs.colour): the roles take their colour; off: the 0.1.0 black, white and grey.
     readonly property bool on: Prefs.colour
+    // The dungeon games' look (Prefs.dungeonLook): dark, unless the setting says light.
+    readonly property bool dungeonDark: Prefs.dungeonLook !== "light"
+    readonly property var dungeonLooks: [["dark", "Dark"], ["light", "Light"]]
+    // The dark dungeon's roles (Deep halls' map, Torch and deck's table), each one of the clean greys above; the
+    // tone of a square is chosen in games/deephalls/look.js. docs/colour.md has the table.
+    readonly property color dungeonUnknown: ink      // a place never seen
+    readonly property color dungeonWallTop: grey2    // a wall seen now: its top and its ink outline
+    readonly property color dungeonWallFace: grey3   //   its face, the lower part, where the tile below is not a wall
+    readonly property color dungeonWallKept: ink     // a remembered wall: black stone with dark grey joints
+    readonly property color dungeonJoint: grey3      //   its joints
+    readonly property color dungeonFloorNear: paper  // floor seen now: next to the hero (light step 1)
+    readonly property color dungeonFloorMid: grey1   //   in the middle of the light (step 2)
+    readonly property color dungeonFloorFar: grey2   //   at the edge of the sight (step 3), still lighter than remembered
+    readonly property color dungeonFloorKept: grey3  // remembered floor (with an ink frame)
+    readonly property color dungeonOnDark: paper     // a line drawn straight on dark ground, the ring round a thing there
+    readonly property color dungeonTable: ink        // Torch and deck: the table under the cards
+    readonly property color dungeonPoolNear: grey1   //   the torch's pool of light on it: the inner third,
+    readonly property color dungeonPoolMid: grey2    //   the middle third,
+    readonly property color dungeonPoolFar: grey3    //   the outer third; beyond it the black table
+    readonly property color dungeonCardShadow: ink   //   the shadow a card in the pool casts away from the torch
+    readonly property color dungeonFlame: paper      //   the torch's flame (ink outline, grey core)
+    // One clean grey darker (paper, grey1, grey2, grey3, ink): the frame of a floor tile. A colour: ink.
+    function dungeonDarker(c) {
+        const order = [paper, grey1, grey2, grey3, ink]
+        for (let i = 0; i < 4; i++) if (Qt.colorEqual(c, order[i])) return order[i + 1]
+        return ink
+    }
+    // Two clean greys darker: a shadow on a ground (below a wall, under a figure).
+    function dungeonShade(c) { return dungeonDarker(dungeonDarker(c)) }
 
     readonly property color ink: "#000000"
     readonly property color paper: "#ffffff"
@@ -45,6 +74,7 @@ QtObject {
     readonly property color bad: on ? red : ink               // wrong, clash, check, too many
     readonly property color badFill: on ? rose : grey1
     readonly property color lastFill: on ? yellow : grey1     // the last move, a letter in the wrong place
+    readonly property color litFill: on ? yellow : grey1      // a cell in a lantern's light
     readonly property color lastMark: on ? red : ink          // the last stone or disc
     readonly property color player1: on ? red : ink
     readonly property color player2: on ? blue : paper

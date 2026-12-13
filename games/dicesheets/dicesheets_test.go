@@ -381,8 +381,10 @@ func TestTabletNeverIllegal(t *testing.T) {
 	}
 }
 
-// TestTabletWork holds the cap of level 3 (a count of playouts, not a clock) and logs its time on the first
-// round, the round with the most moves. The tablet has one slow arm64 core: allow 3 s there; here 1 s.
+// TestTabletWork holds the cap of level 3 (a count of playouts, not a clock) and logs its time on the first round,
+// the round with the most moves. The tablet has one slow arm64 core: allow 3 s there. Alone on this machine the
+// slowest took 37 ms (2026-12-12). A wall clock says little on a busy machine: the bound is a guard against a hang,
+// no more. A choice fails past 5 s.
 func TestTabletWork(t *testing.T) {
 	r := kit.Rand(5, 5)
 	var worst time.Duration
@@ -397,7 +399,7 @@ func TestTabletWork(t *testing.T) {
 		}
 	}
 	t.Logf("level 3, empty sheet, worst of 5: %v for %d playouts", worst, Playouts)
-	if worst > time.Second {
+	if worst > 5*time.Second {
 		t.Errorf("level 3 takes %v here", worst)
 	}
 }

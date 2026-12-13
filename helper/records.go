@@ -3,7 +3,8 @@ package main
 // Records and the evening's sheet (docs/play-together.md, "Records and tonight's sheet"). Everything stays on this
 // tablet: two files beside the saved games, written whole (a new file, then a rename). Nothing goes to the room
 // or to the other tablet. A file that does not read is moved aside to <name>.bad (a second one to <name>.bad.2) and
-// the app starts empty.
+// the app starts empty. A third, small file keeps the marks that make an end count once (marksFile); a build
+// older than pack T7 never reads it, so the records file keeps the format those builds read.
 //
 // The screen tells the helper when an end card shows (message 6); the helper reads the game's own view to say
 // against what the game was played (the tablet at a level, alone, two people), who won, and whether a best
@@ -43,6 +44,7 @@ const (
 const (
 	recordsFile  = "_records.json"
 	eveningsFile = "_evenings.json"
+	marksFile    = "_marks.json"
 	maxDays      = 60 // days with a finished game, kept for the stamps
 	stampDays    = 14 // the Records page shows the last two weeks
 	maxEvenings  = 10 // evenings kept: tonight and the nine before
@@ -62,11 +64,31 @@ type gameRec struct {
 	Vs      map[string]*wld   `json:"vs,omitempty"`      // level → games against the tablet
 	Won     int               `json:"won,omitempty"`     // alone: won or solved
 	Lost    int               `json:"lost,omitempty"`    // alone: lost
+	Rounds  int               `json:"rounds,omitempty"`  // alone, a game of rounds (roundGames): rounds played
 	Best    map[string]int    `json:"best,omitempty"`    // per kind (size, deal, language; "" for one kind)
 	BestKey map[string]string `json:"bestKey,omitempty"` // the end that set it, so the card says "New best" again on a reopen
 	Kind    string            `json:"kind,omitempty"`    // the kind of the last best, for the list line
 	Last    string            `json:"last,omitempty"`    // the last end counted: a reopened end card counts once
 	Top     int               `json:"top,omitempty"`     // the game's highest level, for the level names (shell/Levels.qml)
+	// Undone: an Undo took back the end counted last (Last), so the game on the board is counted already: its
+	// next end, after undo and redo, counts no more. New clears it (pack T7). It lives in marksFile, never in
+	// recordsFile: an older build's strict reader would set the records aside for a field it does not know.
+	Undone bool `json:"-"`
+	// Together: the last end of a game on two tablets counted. A lobby game takes the own game's place and gives
+	// it back; with its own key, its end leaves the own game's Last and Undone alone (fix round 1). In marksFile.
+	Together string `json:"-"`
+}
+
+// markFile is marksFile: per game, the marks recordsFile does not hold. A mark names the end it belongs to, so
+// a mark whose end an older build has since replaced (it writes Last, never this file) is no mark.
+type markFile struct {
+	V     int                 `json:"v"`
+	Games map[string]gameMark `json:"games"`
+}
+
+type gameMark struct {
+	Undone   string `json:"undone,omitempty"`   // Last when the Undo took it back
+	Together string `json:"together,omitempty"` // the last end on two tablets counted
 }
 
 type recFile struct {
@@ -115,6 +137,7 @@ type recState struct {
 	eve      eveFile
 	ends     map[string]string // game → key of the end card on screen now
 	broken   []string          // what the load found: one notice each (a file moved aside, entries left out)
+	marks    string            // marksFile as last read or written, so an unchanged file is not written again
 	clockOff bool              // the notice about a clock outside 2000 to 2099 was given
 }
 
@@ -248,7 +271,7 @@ const maxBest = 20
 // check: one game's record.
 func (g *gameRec) check(id string) error {
 	if !gameID.MatchString(id) || g == nil || len(g.Vs) > 9 || len(g.Best) > maxBest || len(g.BestKey) > maxBest ||
-		!okCount(g.Won) || !okCount(g.Lost) || g.Top < 0 || g.Top > 9 || !kindRx.MatchString(g.Kind) || !keyRx.MatchString(g.Last) {
+		!okCount(g.Won) || !okCount(g.Lost) || !okCount(g.Rounds) || g.Top < 0 || g.Top > 9 || !kindRx.MatchString(g.Kind) || !keyRx.MatchString(g.Last) {
 		return errors.New("a bad game record")
 	}
 	for lv, c := range g.Vs {
@@ -468,8 +491,63 @@ func (s *server) records() *recState {
 			rs.broken = append(rs.broken, droppedText(eveningsFile, dropped))
 		}
 	}
+	rs.marks = loadMarks(s.st.dir, &rs.rec)
 	s.rs = rs
 	return rs
+}
+
+// loadMarks puts the marks of marksFile on the records. The file is read with the records' care (a plain file,
+// a size limit, the strict reader), but a file that does not read, or a mark that does not fit, is no mark and
+// never a notice: the worst it costs is an end counted again after Undo, as before pack T7.
+func loadMarks(dir string, r *recFile) string {
+	data, err := readPlain(filepath.Join(dir, marksFile))
+	if err != nil {
+		return ""
+	}
+	var m markFile
+	if kit.Decode(data, &m) != nil || m.V != 1 || len(m.Games) > 200 {
+		return ""
+	}
+	for id, k := range m.Games {
+		g := r.Games[id]
+		if g == nil || !gameID.MatchString(id) {
+			continue
+		}
+		if keyRx.MatchString(k.Undone) && k.Undone != "" && k.Undone == g.Last {
+			g.Undone = true
+		}
+		if keyRx.MatchString(k.Together) {
+			g.Together = k.Together
+		}
+	}
+	return string(data)
+}
+
+// saveMarks writes marksFile when the marks changed. A write that fails says nothing: the marks still hold in
+// this run, and the records file is written as always.
+func (s *server) saveMarks() {
+	rs := s.records()
+	m := markFile{V: 1, Games: map[string]gameMark{}}
+	for id, g := range rs.rec.Games {
+		if g == nil {
+			continue
+		}
+		var k gameMark
+		if g.Undone && g.Last != "" {
+			k.Undone = g.Last
+		}
+		k.Together = g.Together
+		if k != (gameMark{}) {
+			m.Games[id] = k
+		}
+	}
+	data, err := json.Marshal(m)
+	if err != nil || string(data) == rs.marks || (rs.marks == "" && len(m.Games) == 0) {
+		return
+	}
+	if writeWhole(s.st.dir, marksFile, m) == nil {
+		rs.marks = string(data)
+	}
 }
 
 func heldText(name string) string {
@@ -505,6 +583,7 @@ func (s *server) saveRecords(before recFile) bool {
 	if err := writeWhole(s.st.dir, recordsFile, rs.rec); err != nil {
 		s.out(outNotice, notice{"The records were not saved: " + err.Error(), true})
 	}
+	s.saveMarks()
 	return true
 }
 
@@ -560,7 +639,9 @@ var nextLevelGames = map[string]bool{
 	"tenthousand": true, "pig": true, "hundred": true, "ship": true, "shutbox": true,
 	"categories": true, "dominoes": true, "liarsdice": true, "letterstwo": true, "sudokurace": true,
 	"codebreaker": true, "seabattle": true, "goban": true,
-	"foxgeese": true, "konane": true, "honeycomb": true,
+	"foxgeese": true, "konane": true, "honeycomb": true, "tafl": true, "xiangqi": true,
+	"losingchess": true, "plakoto": true,
+	"wordchain": true, "ghost": true, "sprouts": true,
 	"conquest": true, "delta": true, "words": true, "raid": true, "crosstiles": true,
 }
 
@@ -640,7 +721,18 @@ var bestRules = map[string]bestRule{
 	"clock":     {unit: "moves", kind: "level", val: viewNum("moves"), won: true, kinds: levelKinds},
 	"yacht":     {unit: "points", more: true, val: humanTotal},
 	"pairs":     {unit: "moves", kind: "size", val: viewNum("moves"), kinds: []string{"8", "12", "18"}},
+	"seventeen": {unit: "chips", more: true, val: viewNum("high")},
 }
+
+// roundGames keep no wins and losses alone, only the rounds played: Seventeen and four (pack G16) reports each
+// finished round, and its record is the highest stack (bestRules) and the number of rounds. The quiz alone
+// (pack G27) has no win either: its record is the most right answers of a round.
+var roundGames = map[string]bool{"seventeen": true, "quiz": true}
+
+// coopGames: two people play on one side (Deep halls together, pack G26), on one tablet or on two. An end
+// counts as won or lost for the game, in the fields of a game alone, so the file keeps its shape; it is never
+// a round a, b or draw on tonight's sheet, and the sheet takes no "who won?" tap for it.
+var coopGames = map[string]bool{"hallstogether": true}
 
 // solvedGames say "Solved 3" on the list; the other games alone say "Won 3".
 var solvedGames = map[string]bool{"sudoku": true, "nonogram": true, "bridges": true, "fifteen": true, "queens": true,
@@ -694,6 +786,9 @@ func readEnd(v map[string]any, result string) played {
 	case "tablet":
 		p.vs = true
 		var ok bool
+		if p.level, ok = toInt(v["vs"]); ok && p.level > 0 {
+			break // the quiz: the level is the questions', vs the tablet's strength
+		}
 		if p.level, ok = toInt(v["level"]); !ok {
 			p.level, _ = toInt(v["pace"]) // sudoku race: the level names the puzzle, the pace is the tablet's
 		}
@@ -751,6 +846,76 @@ func seatResult(v map[string]any, ps []any, human int, result string) string {
 func endKey(save []byte, result string) string {
 	h := sha256.Sum256(append(append([]byte{}, save...), []byte("|"+result)...))
 	return hex.EncodeToString(h[:16])
+}
+
+// isUndo: the act is an Undo. Every game with Undo names it {"undo":true}.
+func isUndo(act json.RawMessage) bool {
+	var m map[string]json.RawMessage
+	return json.Unmarshal(act, &m) == nil && string(m["undo"]) == "true"
+}
+
+// undoFrom: an Undo was taken from this save. When the save is the end counted last, the game on the board stays
+// counted (Undone) until a new game; it tells whether the mark is new.
+func (g *gameRec) undoFrom(save []byte) bool {
+	if g.Undone || g.Last == "" {
+		return false
+	}
+	for _, r := range []string{"win", "loss", "draw"} {
+		if endKey(save, r) == g.Last {
+			g.Undone = true
+			return true
+		}
+	}
+	return false
+}
+
+// endOnce: the key an end counts under and whether it counts now. An end of a game already counted (undo and
+// redo) keeps the key of its first end, so tonight's sheet and the best stay with that one. A game on two
+// tablets (together) has no undo and counts by its own end, under its own key (Together): Last and Undone stay
+// the own game's. Last counts for it too: a build before fix round 1 kept every end there.
+func (g *gameRec) endOnce(save []byte, result string, together bool) (string, bool) {
+	key := endKey(save, result)
+	if together {
+		if g.Together == key || g.Last == key {
+			return key, false
+		}
+		g.Together = key
+		return key, true
+	}
+	if g.Undone {
+		return g.Last, false
+	}
+	if g.Last == key {
+		return key, false
+	}
+	g.Last = key
+	return key, true
+}
+
+// newGame: a new game of this id is on the board (New, Again, a linked game). Its end counts, also when it ends
+// the same as the end counted last (the puzzle of the day again).
+func (s *server) newGame(id string) {
+	rs := s.records()
+	g := rs.rec.Games[id]
+	if g == nil || (g.Last == "" && !g.Undone && g.Together == "") {
+		return
+	}
+	before := rs.rec.clone()
+	g.Last, g.Undone, g.Together = "", false, ""
+	s.saveRecords(before)
+}
+
+// undone: an Undo was taken in this game, from the save before it.
+func (s *server) undone(id string, before []byte) {
+	rs := s.records()
+	g := rs.rec.Games[id]
+	if g == nil {
+		return
+	}
+	old := rs.rec.clone()
+	if g.undoFrom(before) {
+		s.saveRecords(old)
+	}
 }
 
 func kindOf(v map[string]any, field string) string {
@@ -819,18 +984,19 @@ func (s *server) ended(body string) {
 	json.Unmarshal(save, &sv)
 	rs := s.records()
 	before := rs.rec.clone()
-	key := endKey(save, m.Result)
+	g := rs.rec.game(m.Game)
+	key, fresh := g.endOnce(save, m.Result, m.Together)
 	rs.ends[m.Game] = key
 	now := s.clock()
 	p := readEnd(v, m.Result)
 	if m.Together {
 		p = played{result: m.Result}
 	}
+	if coopGames[m.Game] {
+		p = played{alone: true, result: m.Result} // both on one side: won or lost, as alone; no round on the sheet
+	}
 	info := endInfo{Game: m.Game, Result: p.result, Shared: p.shared}
-	g := rs.rec.game(m.Game)
-	fresh := g.Last != key
 	if fresh {
-		g.Last = key
 		if d := now.Format("2006-01-02"); okDate(d) {
 			rs.rec.Days = addDay(rs.rec.Days, d)
 		}
@@ -866,7 +1032,9 @@ func (s *server) ended(body string) {
 			}
 		}
 	case p.alone:
-		if fresh {
+		if fresh && roundGames[m.Game] {
+			g.Rounds++
+		} else if fresh {
 			if p.result == "win" {
 				g.Won++
 			} else if p.result == "loss" {
@@ -894,7 +1062,7 @@ func (s *server) ended(body string) {
 				}
 				g.Kind = kind
 				info.Best, info.Unit = g.Best[kind], rule.unit
-				info.NewBest = g.BestKey[kind] == key
+				info.NewBest = g.BestKey[kind] == key && val == g.Best[kind] // a redo that did worse is no new best
 			}
 		}
 	case m.Together:
@@ -909,6 +1077,7 @@ func (s *server) ended(body string) {
 	if fresh && !s.saveRecords(before) {
 		info.NewBest, info.Best, info.Unit = false, 0, ""
 	}
+	s.diaryEnd(m.Game, v, p, key, m.Together, fresh)
 	s.sendRecords(&info)
 }
 
@@ -997,7 +1166,7 @@ func (s *server) tonight(body string) {
 		s.saveEvenings(before)
 	case "round":
 		key := rs.ends[m.Game]
-		if !gameID.MatchString(m.Game) || key == "" || (m.Win != "a" && m.Win != "b" && m.Win != "draw") {
+		if !gameID.MatchString(m.Game) || key == "" || (m.Win != "a" && m.Win != "b" && m.Win != "draw") || coopGames[m.Game] {
 			return
 		}
 		if s.noted(m.Game, key) == "" {
@@ -1049,8 +1218,9 @@ type recGame struct {
 	Vs    []recLevel `json:"vs"`
 	Won   int        `json:"won"`
 	Lost  int        `json:"lost"`
-	Best  string     `json:"best"` // "41 moves"
-	Top   int        `json:"top"`  // the highest level; 0: unknown
+	Round int        `json:"rounds"` // rounds played alone (roundGames)
+	Best  string     `json:"best"`   // "41 moves"
+	Top   int        `json:"top"`    // the highest level; 0: unknown
 }
 
 type tally struct {
@@ -1099,6 +1269,12 @@ func bestText(n int, unit string) string {
 		return plural(n, "peg left", "pegs left")
 	case "mistakes":
 		return plural(n, "mistake", "mistakes")
+	case "chips":
+		return plural(n, "chip", "chips")
+	case "hints":
+		return plural(n, "hint", "hints")
+	case "extra steps":
+		return plural(n, "extra step", "extra steps")
 	}
 	return strconv.Itoa(n) + " " + unit
 }
@@ -1122,6 +1298,8 @@ func line(id string, g *gameRec, best string) string {
 		return "Won " + strconv.Itoa(g.Won)
 	case g.Lost > 0:
 		return "Played " + strconv.Itoa(g.Lost)
+	case g.Rounds > 0:
+		return "Played " + strconv.Itoa(g.Rounds)
 	}
 	return ""
 }
@@ -1149,7 +1327,7 @@ func (s *server) recView(end *endInfo) recView {
 		if d.ID == "words" {
 			g = fiveLettersAsStrong(g)
 		}
-		rg := recGame{ID: d.ID, Title: d.Title, Vs: []recLevel{}, Won: g.Won, Lost: g.Lost, Top: g.Top}
+		rg := recGame{ID: d.ID, Title: d.Title, Vs: []recLevel{}, Won: g.Won, Lost: g.Lost, Round: g.Rounds, Top: g.Top}
 		if rule, ok := bestRules[d.ID]; ok {
 			if b, ok := g.Best[g.Kind]; ok {
 				rg.Best = bestText(b, rule.unit)
@@ -1269,4 +1447,76 @@ func init() {
 	bestRules["dominosa"] = bestRule{unit: "mistakes", kind: "set", val: viewNum("mistakes"), won: true,
 		kinds: []string{"3", "4", "6"}}
 	solvedGames["dominosa"] = true
+	// Pack G18, the number squares: the fewest mistakes of each size and level; the view's "record" names
+	// both ("6hard").
+	for id, sizes := range map[string][]string{"cages": {"4", "5", "6"}, "skyline": {"4", "5", "6"},
+		"greater": {"4", "5", "6", "7"}, "shade": {"5", "6", "8"},
+		"lanterns": {"6", "8", "9"}, "plusminus": {"6", "8"}, "neighbours": {"5", "8", "9"}} { // and the place puzzles (pack G20)
+		var kinds []string
+		for _, s := range sizes {
+			for _, lv := range []string{"easy", "medium", "hard"} {
+				kinds = append(kinds, s+lv)
+			}
+		}
+		bestRules[id] = bestRule{unit: "mistakes", kind: "record", val: viewNum("mistakes"), won: true, kinds: kinds}
+		solvedGames[id] = true
+	}
+	// Pack G21, the line puzzles: the same, per size and level.
+	for id, sizes := range map[string][]string{"hedge": {"5", "7", "9"}, "beads": {"6", "8", "9"}, "railway": {"6", "7", "8"}} {
+		var kinds []string
+		for _, s := range sizes {
+			for _, lv := range []string{"easy", "medium", "hard"} {
+				kinds = append(kinds, s+lv)
+			}
+		}
+		bestRules[id] = bestRule{unit: "mistakes", kind: "record", val: viewNum("mistakes"), won: true, kinds: kinds}
+		solvedGames[id] = true
+	}
+}
+
+// Pack G23: the logic grid keeps the fewest mistakes (a wrong tick or a hint) of each shape and level; each
+// level has its own shape, so the view's "record" names both ("4x4hard").
+func init() {
+	bestRules["logicgrid"] = bestRule{unit: "mistakes", kind: "record", val: viewNum("mistakes"), won: true,
+		kinds: []string{"3x3easy", "3x4medium", "4x4hard"}}
+	solvedGames["logicgrid"] = true
+}
+
+// Pack G22: Word search keeps the fewest hints of each language and level; the view's "record" names both
+// ("de1").
+func init() {
+	var kinds []string
+	for _, lang := range []string{"de", "en"} {
+		for _, lv := range []string{"1", "2", "3"} {
+			kinds = append(kinds, lang+lv)
+		}
+	}
+	bestRules["wordsearch"] = bestRule{unit: "hints", kind: "record", val: viewNum("hints"), won: true, kinds: kinds}
+	solvedGames["wordsearch"] = true
+}
+
+// Pack G27: the quiz alone keeps the most right answers of a round of each language and level; the view's
+// "record" names both ("en2"). A round alone always ends as a win, so every round counts.
+func init() {
+	var kinds []string
+	for _, lang := range []string{"en", "de"} {
+		for _, lv := range []string{"1", "2", "3"} {
+			kinds = append(kinds, lang+lv)
+		}
+	}
+	bestRules["quiz"] = bestRule{unit: "right", more: true, kind: "record", kinds: kinds,
+		val: func(v, _ map[string]any) (int, bool) {
+			s := arr(v, "scores")
+			if len(s) == 0 {
+				return 0, false
+			}
+			return toInt(s[0])
+		}}
+}
+
+// Pack G24: Maze says "Solved 3" on the list (every level) and keeps, of Strong only, the fewest extra steps: the
+// steps of the way over the shortest way (the view's "over"; its "record" is "hard" on Strong only).
+func init() {
+	bestRules["maze"] = bestRule{unit: "extra steps", kind: "record", val: viewNum("over"), won: true, kinds: []string{"hard"}}
+	solvedGames["maze"] = true
 }

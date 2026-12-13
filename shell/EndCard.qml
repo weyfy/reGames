@@ -11,8 +11,14 @@ import QtQuick
 // draws once. A win shows the rosette (Rosette.qml: one star per level of the tablet beaten), "New best" where
 // a best fell, and "Try level N?" after a win below the top level. A loss shows kind plain words, no rosette.
 // Two people on this tablet: one tap puts the round on tonight's sheet (TonightPage.qml).
+// `coop` (a game the people play on one side against the game, Deep halls together): both tablets show the same
+// words, a drawn check or cross without the rosette, no evening tally and no "who won?"; other games leave it
+// false.
 // `extra` (optional): a Component the card shows under its text, as wide as the text, e.g. a game's rows
 // of counts. Without it the card is as before.
+// `area` (optional): the board. On its side the card stands over the board and is at most as wide as the board
+// less a margin, so the side panel beside it (its status line, the moves) stays whole. Upright, or without it,
+// the card stands in the middle of the page as before.
 Item {
     id: card
     property var app
@@ -23,9 +29,11 @@ Item {
     property string drawWord: "Draw"
     property int facing: 0          // table games: the card turns to the winner's side (degrees)
     property bool together: false
+    property bool coop: false       // both play on one side: no rosette, no tally, no "who won?"
     property bool againWaits: false // Again was sent and waits for the other player: the button rests grey
     property string otherName: ""   // the other person's name in a game on two tablets
     property Component extra: null  // the game's own lines under the text (a Column); null: none
+    property Item area: null        // the board: on its side the card keeps over it
     signal again
     property bool looked: false
     // The helper's reading of this end (message 106), and the short wait for it.
@@ -35,7 +43,8 @@ Item {
     // "1 mistake", "3 mistakes": the best with its unit (the helper's units, helper/records.go).
     function amount(n, unit) {
         const one = { "moves": "move", "guesses": "guess", "misses": "miss", "turns": "turn", "points": "point",
-                      "pegs left": "peg left", "mistakes": "mistake" }
+                      "pegs left": "peg left", "mistakes": "mistake", "chips": "chip", "hints": "hint",
+                      "extra steps": "extra step" }
         return n + " " + (n === 1 && one[unit] ? one[unit] : unit)
     }
     function report() {
@@ -54,7 +63,7 @@ Item {
     readonly property var pair: [app.records.pair && app.records.pair[0] ? app.records.pair[0] : "Player 1",
         app.records.pair && app.records.pair[1] ? app.records.pair[1] : "Player 2"]
     readonly property string kind: shown === "loss" ? (info && info.vs ? "The tablet won this one. Good game: the next one may be yours."
-        : "Good game. The next one may be yours.") : ""
+        : coop ? "Good try. The next run may be yours." : "Good game. The next one may be yours.") : ""
     anchors.fill: parent
     z: 35
     // Together, Again asks the other tablet: the waiting card stands in while the question is open, and this
@@ -75,10 +84,19 @@ Item {
         anchors.fill: parent; anchors.topMargin: Math.round((Theme.touch + 40) * card.app.u)
         onClicked: if (Date.now() - card.cameAt >= 1000) card.looked = true
     }
+    // On its side over the board: the board's left edge and width on the card (read again each time the card
+    // comes or the board moves). A board hidden or narrower than 700 px (at u = 1) keeps the card in the middle.
+    // `area` is a direct child of the page: a move of the board's parent alone is not read again.
+    readonly property bool overArea: !!area && !!app.landscape && facing === 0 && area.visible && area.width >= 700 * app.u
+    readonly property var areaBox: !overArea ? null
+        : (visible, width, height, area.x, area.y, area.width, area.height, area.mapToItem(card, 0, 0, area.width, area.height))
     Rectangle {
-        anchors.centerIn: parent
+        anchors.centerIn: card.overArea ? undefined : parent
+        x: card.overArea ? Math.round(card.areaBox.x + (card.areaBox.width - width) / 2) : 0
+        y: card.overArea ? Math.round((parent.height - height) / 2) : 0
         rotation: card.facing
-        width: Math.round(Math.min((card.facing % 180 === 0 ? parent.width : parent.height) - 80 * card.app.u, 1100 * card.app.u))
+        width: Math.round(Math.min((card.overArea ? card.areaBox.width : card.facing % 180 === 0 ? parent.width : parent.height)
+            - 80 * card.app.u, 1100 * card.app.u))
         height: Math.round(col.implicitHeight + 90 * card.app.u)
         color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
         radius: Math.round(18 * card.app.u); antialiasing: true
@@ -93,19 +111,19 @@ Item {
                 width: parent.width
                 Rosette {
                     id: rosette
-                    visible: card.shown === "win"
+                    visible: card.shown === "win" && !card.coop
                     width: Math.round(200 * card.app.u); height: Math.round(240 * card.app.u)
                     stars: card.info && card.info.vs ? card.info.stars : 0
                 }
                 Rectangle {
-                    visible: card.shown !== "win"
+                    visible: card.shown !== "win" || card.coop
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.round(120 * card.app.u); height: width; antialiasing: true; radius: width / 2
-                    color: card.shown === "loss" ? Theme.badFill : Theme.lastFill
+                    color: card.shown === "loss" ? Theme.badFill : card.shown === "win" ? Theme.goodFill : Theme.lastFill
                     border.width: Theme.outline; border.color: Theme.ink
                     Sign {
                         anchors.centerIn: parent; width: Math.round(parent.width * 0.5); height: width
-                        kind: card.shown === "loss" ? "cross" : "equal"
+                        kind: card.shown === "loss" ? "cross" : card.shown === "win" ? "check" : "equal"
                     }
                 }
                 Column {
@@ -146,7 +164,7 @@ Item {
             // Two people on this tablet: who won goes on tonight's sheet with one tap; the tally follows.
             Column {
                 width: parent.width; spacing: Math.round(14 * card.app.u)
-                visible: !!card.info && card.info.shared && card.info.noted === ""
+                visible: !card.coop && !!card.info && card.info.shared && card.info.noted === ""
                 Label { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(Theme.body * card.app.u); text: "For tonight's sheet: who won?" }
                 Flow {
                     width: parent.width; spacing: Math.round(14 * card.app.u)
@@ -160,13 +178,13 @@ Item {
                 width: parent.width; wrapMode: Text.Wrap
                 visible: text !== ""
                 font.pixelSize: Math.round(Theme.body * card.app.u)
-                text: !card.info || (!card.together && !(card.info.shared && card.info.noted !== "")) ? "" : card.tally
+                text: card.coop || !card.info || (!card.together && !(card.info.shared && card.info.noted !== "")) ? "" : card.tally
             }
             Flow {
                 width: parent.width
                 spacing: Math.round(20 * card.app.u)
                 Btn {
-                    u: card.app.u; strong: true; visible: card.next > 0 && !card.together
+                    u: card.app.u; strong: true; visible: card.next > 0 && !card.together && !card.coop
                     text: "Try level " + card.next + (Levels.name(card.next) !== "" ? " · " + Levels.name(card.next) : "") + "?"
                     onClicked: { card.app.nextLevel = card.next; card.looked = true; card.again() }
                 }

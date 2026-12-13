@@ -1,0 +1,8 @@
+// Written by TestQmlViews (games/bridges/views_test.go). Do not edit.
+.pragma library
+
+var views = {
+    "fresh": {"size":"small","w":7,"h":7,"islands":[{"x":5,"y":5,"n":2,"have":0,"to":[6,1]},{"x":5,"y":1,"n":3,"have":0,"to":[2,0]},{"x":2,"y":1,"n":3,"have":0,"to":[1,3]},{"x":0,"y":1,"n":2,"have":0,"to":[2,4]},{"x":0,"y":3,"n":5,"have":0,"to":[5,6,3]},{"x":4,"y":3,"n":2,"have":0,"to":[4]},{"x":0,"y":5,"n":3,"have":0,"to":[0,4]}],"links":[],"solved":false,"canUndo":false,"status":"0 of 7 islands full. Again: two lanes. Third time: none.","stuck":[],"hint":[],"hints":0},
+    "oneBridge": {"size":"small","w":7,"h":7,"islands":[{"x":5,"y":5,"n":2,"have":1,"to":[6,1]},{"x":5,"y":1,"n":3,"have":1,"to":[2,0]},{"x":2,"y":1,"n":3,"have":0,"to":[1,3]},{"x":0,"y":1,"n":2,"have":0,"to":[2,4]},{"x":0,"y":3,"n":5,"have":0,"to":[5,6,3]},{"x":4,"y":3,"n":2,"have":0,"to":[4]},{"x":0,"y":5,"n":3,"have":0,"to":[0,4]}],"links":[{"a":0,"b":1,"c":1}],"solved":false,"canUndo":true,"status":"0 of 7 islands full. Again: two lanes. Third time: none.","stuck":[],"hint":[],"hints":0},
+    "solved": {"size":"small","w":7,"h":7,"islands":[{"x":5,"y":5,"n":2,"have":2,"to":[6,1]},{"x":5,"y":1,"n":3,"have":3,"to":[0]},{"x":2,"y":1,"n":3,"have":3,"to":[3]},{"x":0,"y":1,"n":2,"have":2,"to":[2,4]},{"x":0,"y":3,"n":5,"have":5,"to":[3]},{"x":4,"y":3,"n":2,"have":2,"to":[]},{"x":0,"y":5,"n":3,"have":3,"to":[0]}],"links":[{"a":0,"b":1,"c":1},{"a":1,"b":2,"c":2},{"a":2,"b":3,"c":1},{"a":3,"b":4,"c":1},{"a":4,"b":5,"c":2},{"a":4,"b":6,"c":2},{"a":0,"b":6,"c":1}],"solved":true,"canUndo":true,"status":"Solved.","stuck":[],"hint":[],"hints":0},
+}

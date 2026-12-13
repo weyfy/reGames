@@ -29,6 +29,7 @@ Item {
             if (g.lost) p.push("lost " + g.lost)
             out.push("Alone: " + p.join(", "))
         }
+        if (g.rounds) out.push("Rounds: " + g.rounds)
         if (g.best) out.push("Best: " + g.best)
         return out.join("   ")
     }

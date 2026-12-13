@@ -34,7 +34,7 @@ Item {
             fake.view = null
             fake.view = root.playing
             fake.acts = []; fake.noticeText = ""; page.typed = ""
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             waitForRendering(root)
             for (const c of page.children) if (c.focus) c.forceActiveFocus() // the page's typer, as on a fresh page
             keyClick(Qt.Key_A); keyClick(Qt.Key_B)
@@ -53,13 +53,13 @@ Item {
 
         function test_aEndCard() {
             fake.view = root.lost
-            tryVerify(() => Keyboard.holder !== null, 3000, "the end card holds the keys")
+            tryVerify(() => Keyboard.holder !== null, 20000, "the end card holds the keys")
             compare(page.typed, "", "a new row starts empty")
             keyClick(Qt.Key_C); keyClick(Qt.Key_Backspace); keyClick(Qt.Key_Return)
             compare(page.typed, "", "the end card: a key typed behind it")
             compare(fake.acts.length, 0, "the end card: a key sent a move behind it: " + fake.acts)
             fake.view = root.playing
-            tryCompare(Keyboard, "holder", null)
+            tryCompare(Keyboard, "holder", null, 20000)
             keyClick(Qt.Key_D)
             compare(page.typed, "d", "after the end card the keys type again")
         }
@@ -67,10 +67,10 @@ Item {
         function test_bInviteCard() {
             fake.hall = { name: "", state: "on", asked: null, want: "", people: [], late: null,
                 asks: [{ id: 7, name: "Anna", game: "letterstwo", text: "Anna starts." }] }
-            tryCompare(ic, "visible", true)
+            tryCompare(ic, "visible", true, 20000)
             typeUnder("a question from another tablet")
             fake.hall = root.quiet
-            tryCompare(ic, "visible", false)
+            tryCompare(ic, "visible", false, 20000)
             keyClick(Qt.Key_D)
             compare(page.typed, "abd", "after the question the keys type again")
         }
@@ -78,10 +78,10 @@ Item {
         function test_cWaitCard() {
             fake.hall = { name: "", state: "on", want: "", asks: [], late: null,
                 asked: { game: "words", with: 2, text: "Ben starts." }, people: [{ id: 2, name: "Ben", state: "on" }] }
-            tryCompare(wc, "visible", true)
+            tryCompare(wc, "visible", true, 20000)
             typeUnder("the waiting card")
             fake.hall = root.quiet
-            tryCompare(wc, "visible", false)
+            tryCompare(wc, "visible", false, 20000)
             keyClick(Qt.Key_D)
             compare(page.typed, "abd", "after the waiting card the keys type again")
         }
