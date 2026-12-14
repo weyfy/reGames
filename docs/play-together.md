@@ -435,7 +435,7 @@ Who may use the lobby (S6):
   family out of their own games. Fixed addresses from the router give the same fence with nothing to lose.
 - The limit: all of it is plain HTTP. A device on the Wi-Fi that listens in reads a tablet's key and can enter
   with it, from its own address, into that tablet's place. `-lobby-allow` is the fence against that; the
-  README's safety part says so.
+  safety part of [game-room.md](game-room.md) says so.
 
 ## 4. The tablet's side
 
