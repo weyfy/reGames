@@ -25,11 +25,11 @@ Item {
 
     readonly property var twoTabletGames: GL.games.filter(g => g.ways.indexOf("tablets") >= 0).map(g => g.id)
     // The pages of the tab at rest, [upright, on its side], as numbers (review AB, N7: the limit was computed from the
-    // list it checks, so it grew with the list). 56 games for two tablets: 6 pages upright (5 rows, 10 tiles a page)
+    // list it checks, so it grew with the list). 60 games for two tablets: 6 pages upright (5 rows, 10 tiles a page)
     // and 7 on its side (3 rows, 9 a page). History: 49 games on five pages at 4d952f4d, 51 on six since Losing chess
-    // and Plakoto (G17), 54 since Sprouts (G25), 55 since Deep halls together (G26), 56 since the quiz (G27). These numbers change when a game for two tablets comes or goes (gameslist.js, made by helper/gameslist_test.go) or
+    // and Plakoto (G17), 54 since Sprouts (G25), 55 since Deep halls together (G26), 56 since the quiz (G27), 58 since Star jumps and Goose race (G29), 60 since Durak and Gin (G30). These numbers change when a game for two tablets comes or goes (gameslist.js, made by helper/gameslist_test.go) or
     // a page holds more or fewer tiles; then read the pages in this test's lines and write them here, with the count.
-    readonly property int pinnedGames: 56
+    readonly property int pinnedGames: 60
     readonly property var pagesAtRest: [6, 7]
     FakeApp {
         id: fake

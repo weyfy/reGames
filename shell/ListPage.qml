@@ -28,13 +28,15 @@ Item {
         eights: "cards", sixtysix: "cards", rummy: "cards", gofish: "cards", war: "cards", seventeen: "cards", torchdeck: "cards",
         oldmaid: "cards", cribbage: "cards", spite: "cards", hearts: "cards", skat: "cards", doppelkopf: "cards",
         canasta: "cards", mystery: "cards",
+        durak: "cards", gin: "cards",
         market: "dice", poker: "cards",
         spider: "cards", freecells: "cards", golf: "cards", pyramid: "cards", yukon: "cards", clock: "cards",
         tenthousand: "dice", pig: "dice", hundred: "dice", ship: "dice", shutbox: "dice",
         words: "words", letters: "words", letterstwo: "words", crosstiles: "words", drawguess: "words", categories: "words",
         wordsteps: "words", folded: "words", dicesheets: "dice", racetrack: "board", sprouts: "board",
-        wordchain: "words", ghost: "words", wordsearch: "words", quiz: "words",
+        wordchain: "words", ghost: "words", wordsearch: "words", quiz: "words", gamebook: "words",
         conquest: "board", delta: "board", raid: "board", dicecup: "dice",
+        starjumps: "board", goose: "dice",
         pentest: "tool" })
     // Older kind names: a kind and its tab. "table" was the tab of table games, later "Cards and dice", now two
     // tabs, Cards and Dice: an old "table" or "cards" opens Cards. Each of the two fits one page, upright and on

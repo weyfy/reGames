@@ -16,6 +16,8 @@ func TestSeatsComeOnlyFromTheOptions(t *testing.T) {
 	withSeats := map[string]bool{"snakes": true, "pairs": true, "ludo": true, "yacht": true, "backgammon": true, "market": true,
 		"tenthousand": true, "pig": true, "hundred": true, "ship": true, "shutbox": true}
 	withSeats["conquest"] = true // Isles, pack G5
+	// Star jumps and Goose race, pack G29.
+	withSeats["starjumps"], withSeats["goose"] = true, true
 	rnd := rand.New(rand.NewPCG(1, 2))
 	found := 0
 	for _, d := range registry() {

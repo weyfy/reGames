@@ -1,5 +1,15 @@
 # Changes
 
+## 0.8.1
+
+- **Gamebook.** A story where you choose the way, in German or English, alone or with two to four readers taking turns. Three chapters and 12 endings.
+- **Star jumps.** Race your pegs across a star of 121 holes, or a 16 by 16 square, into the camp opposite. Against the tablet, friends or a second tablet.
+- **Goose race.** The race of 63 fields on a spiral, with two dice, for 2 to 6 players, each a person or the tablet. On one tablet or two.
+- **Durak.** Attack and defence with 36 cards: do not be the last with cards. Two to four places, against the tablet or on two tablets.
+- **Gin.** Rummy for two with a knock: make melds, then knock at a rest of ten or less. Against the tablet or on two tablets.
+
+Update: saved games and records of the other games stay. For Star jumps, Goose race, Durak or Gin on two tablets, update the game room to 0.8.1.
+
 ## 0.8.0
 
 - New board games: Xiangqi, Tafl, Losing chess, Plakoto and Sprouts. Draughts now also plays 10 by 10 and Turkish draughts.

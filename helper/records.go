@@ -643,6 +643,7 @@ var nextLevelGames = map[string]bool{
 	"losingchess": true, "plakoto": true,
 	"wordchain": true, "ghost": true, "sprouts": true,
 	"conquest": true, "delta": true, "words": true, "raid": true, "crosstiles": true,
+	"starjumps": true, // Goose race has no level: the tablet only throws
 }
 
 // bestRule: what "best" means for a game played alone, where it has a plain meaning.
@@ -722,12 +723,13 @@ var bestRules = map[string]bestRule{
 	"yacht":     {unit: "points", more: true, val: humanTotal},
 	"pairs":     {unit: "moves", kind: "size", val: viewNum("moves"), kinds: []string{"8", "12", "18"}},
 	"seventeen": {unit: "chips", more: true, val: viewNum("high")},
+	"gamebook":  {unit: "endings", more: true, val: viewNum("found")},
 }
 
 // roundGames keep no wins and losses alone, only the rounds played: Seventeen and four (pack G16) reports each
 // finished round, and its record is the highest stack (bestRules) and the number of rounds. The quiz alone
 // (pack G27) has no win either: its record is the most right answers of a round.
-var roundGames = map[string]bool{"seventeen": true, "quiz": true}
+var roundGames = map[string]bool{"seventeen": true, "quiz": true, "gamebook": true}
 
 // coopGames: two people play on one side (Deep halls together, pack G26), on one tablet or on two. An end
 // counts as won or lost for the game, in the fields of a game alone, so the file keeps its shape; it is never
@@ -1275,6 +1277,8 @@ func bestText(n int, unit string) string {
 		return plural(n, "hint", "hints")
 	case "extra steps":
 		return plural(n, "extra step", "extra steps")
+	case "endings":
+		return plural(n, "ending", "endings")
 	}
 	return strconv.Itoa(n) + " " + unit
 }

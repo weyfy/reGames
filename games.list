@@ -20,6 +20,7 @@ backgammon
 ludo
 yacht
 snakes
+goose
 pairs
 seabattle
 letterstwo
@@ -41,6 +42,8 @@ hearts
 skat
 doppelkopf
 canasta
+durak
+gin
 mystery
 drawguess
 folded
@@ -50,6 +53,7 @@ wordchain
 ghost
 wordsearch
 quiz
+gamebook
 dicesheets
 racetrack
 sprouts
@@ -79,6 +83,7 @@ tafl
 xiangqi
 losingchess
 plakoto
+starjumps
 honeycomb
 conquest
 delta

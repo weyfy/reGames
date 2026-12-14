@@ -499,6 +499,37 @@ func drivers() map[string]driver {
 			return append(out, rare(r, 500, `{"resign":true}`)...)
 		}}
 
+	// Star jumps (pack G29): a move is [from, to], from the view's reach (hole to its ends); 300 moves a side at most.
+	sjo := []string{fmt.Sprintf(`{"players":%s,"board":"star","finish":"first"}`, seats(2, 0)),
+		fmt.Sprintf(`{"players":%s,"board":"star","finish":"places"}`, seats(3, 0)),
+		fmt.Sprintf(`{"players":%s,"board":"square","finish":"places"}`, seats(4, 0))}
+	sjt := []string{fmt.Sprintf(`{"players":%s,"board":"star"}`, seats(2, 1)), fmt.Sprintf(`{"players":%s,"board":"square"}`, seats(2, 3)),
+		fmt.Sprintf(`{"players":%s,"board":"star","finish":"places"}`, allTablet(6, 1))}
+	d["starjumps"] = driver{opts: sjo, tablet: sjt, keys: []string{"move", "undo"}, max: 4000, over: overField,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			out := []string{fmt.Sprintf(`{"move":[%d,%d]}`, r.IntN(260)-1, r.IntN(260)-1)}
+			reach, _ := v["reach"].(map[string]any)
+			for from, tos := range reach {
+				for _, to := range tos.([]any) {
+					out = append(out, fmt.Sprintf(`{"move":[%s,%d]}`, from, num(to)))
+				}
+			}
+			return append(out, rare(r, 40, `{"undo":true}`)...)
+		}}
+
+	// Goose race (pack G29): two typed dice, or an empty throw when the tablet throws.
+	gso := []string{fmt.Sprintf(`{"players":%s,"dice":"real","finish":"first"}`, seats(2, 0)),
+		fmt.Sprintf(`{"players":%s,"dice":"tablet","finish":"places"}`, seats(6, 0)),
+		fmt.Sprintf(`{"players":%s,"dice":"real","finish":"places"}`, seats(4, 0))}
+	gst := []string{fmt.Sprintf(`{"players":%s,"dice":"tablet"}`, seats(3, 1)), fmt.Sprintf(`{"players":%s,"dice":"real"}`, seats(2, 1)),
+		fmt.Sprintf(`{"players":%s,"dice":"tablet","finish":"places"}`, allTablet(5, 1))}
+	d["goose"] = driver{opts: gso, tablet: gst, keys: []string{"roll", "undo"}, max: 5000, over: overField,
+		cands: func(v view, r *rand.Rand, step int) []string {
+			out := []string{fmt.Sprintf(`{"roll":[%d,%d]}`, 1+r.IntN(6), 1+r.IntN(6)), `{"roll":[]}`,
+				fmt.Sprintf(`{"roll":[%d,%d]}`, r.IntN(9)-1, r.IntN(9)-1), `{"roll":[3]}`}
+			return append(out, rare(r, 40, `{"undo":true}`)...)
+		}}
+
 	lo := []string{fmt.Sprintf(`{"players":%s,"dice":"real"}`, seats(4, 0)),
 		fmt.Sprintf(`{"players":%s,"dice":"tablet","capture":true,"noJump":true}`, seats(2, 0)),
 		fmt.Sprintf(`{"players":%s,"dice":"real","capture":true}`, seats(3, 0))}
@@ -715,6 +746,7 @@ func drivers() map[string]driver {
 		}}
 
 	cardDuels(d, phaseOver)
+	g30Cards(d, phaseOver)
 	mysteryCards(d, phaseOver)
 	soloGames(d)
 	penDiceGames(d)
@@ -725,6 +757,7 @@ func drivers() map[string]driver {
 	crossTiles(d)
 	puzzleShelf(d)
 	wordGames(d)
+	gamebookDriver(d)
 	return d
 }
 

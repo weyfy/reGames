@@ -39,3 +39,12 @@ func TestBestUnitsSingular(t *testing.T) {
 		}
 	}
 }
+
+// The gamebook's best (pack G28) in the records: one ending, two endings.
+func TestBestEndings(t *testing.T) {
+	for n, want := range map[int]string{0: "0 endings", 1: "1 ending", 2: "2 endings", 12: "12 endings"} {
+		if got := bestText(n, "endings"); got != want {
+			t.Errorf("bestText(%d, endings) = %q, want %q", n, got, want)
+		}
+	}
+}

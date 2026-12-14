@@ -24,6 +24,7 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Xiangqi | The old Chinese game of two generals across a river, with chariots, horses, cannons and elephants. Pieces as pictures or as the old characters; pages in the rules show how each piece moves. Against the tablet at three levels, a friend across the table, or a second tablet. |
 | Losing chess | Chess the other way round: whoever loses all their pieces, or has no move left, wins. A capture is compulsory, the king is an ordinary piece and a pawn may become a king. Against the tablet at four levels, a friend across the table, or a second tablet. |
 | Plakoto | The Greek tables game: fifteen men each start on their own first point and race round in opposite directions. A man that lands on a lone man pins it instead of hitting it, and a pinned mother loses the game at once, double. Against the tablet at three levels, a friend across the table, or a second tablet. |
+| Star jumps | Jump your pegs across a star of 121 holes into the camp opposite, for 2, 3, 4 or 6 sides, or race on a 16 by 16 square for two or four. Against the tablet at three levels, friends across the table, or a second tablet. |
 | Honeycomb | Link your two edges of a six-sided board (7, 9 or 11 a side) with a chain of stones; a swap after the first stone keeps the start fair. Against the tablet at four levels, a friend across the table, or a second tablet. |
 | Isles | Take regions on seven isles in dice battles; whole isles bring armies, and the player behind gets more. 2 to 4 players, tablet players at three levels, real or tablet dice, a short game of about 20 minutes, or a second tablet. |
 | River delta | Build huts on a river delta, trade at a moving market and fill guild orders; each winter the sea covers bare land. Against the tablet at three levels, a friend at one tablet, or a second tablet; a short game of eight seasons. |
@@ -42,6 +43,8 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Skat | Bid game values, take the Skat or play hand, then alone against two: suit, grand or null, with the count of each game shown. Two tablet players at three levels, or two tablets with the tablet in the third seat. Kontra and Re, Ramsch and Bock as switches. |
 | Doppelkopf | Four players, two packs, hidden partners: the two queens of clubs play together. Against three tablet players at three levels, or two people on two tablets with two tablet players. Home rules: without nines, poverty, the second heart ten beats the first. |
 | Canasta | Two packs and four jokers: meld sets of one rank, take the whole pile, build canastas of seven and go out with two. Against the tablet at three levels, or two tablets. Games to 5000, or a shorter 1500 or 3000. |
+| Durak | Attack and defend with 36 cards and a trump suit: add cards of a rank on the table, and do not be the last with cards. Two to four places, against the tablet at three levels, or two tablets with the tablet in the free places. |
+| Gin | Rummy for two with a knock: melds of a rank or a run, knock at a rest of ten or less; gin and an undercut score 25 more. Against the tablet at three levels, or a second tablet. Games to 100, or 50 or 150. |
 | Mystery cards | Find three hidden cards: who, where and in what. Ask a seat how many of two or three cards it holds, spend one of two lanterns to be shown one, and keep a note sheet that can fill itself. A wrong answer costs two turns; the tide ends the game after ten rounds. Three or four seats: against tablet seats at three levels, or two tablets. |
 | Torch and deck | A dungeon in one deck of playing cards for one player. Fight, slip past, keep the torch alight. |
 | Poker | Two own cards, five shared cards, bets with play chips; the best five cards win the pot. 2 to 6 seats: tablets, browsers, and seats the tablet plays at three levels. |
@@ -54,6 +57,7 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Ludo | A race round the board for 2 to 4 players with one real die. Tablet players at three levels. |
 | Yacht | Five dice and a score sheet for 1 to 6 players. Tablet players at three levels. |
 | Snakes and ladders | Up the ladders, down the snakes, 2 to 6 players. Each game draws a new board. |
+| Goose race | The race of 63 fields with two dice: fly on the geese, wait in the well, mind death. 2 to 6 players, each a person or the tablet, with real dice or the tablet's, or on two tablets. |
 | Dominoes | Double-six, the draw game: match the open ends, empty your hand. Against the tablet at three levels or a second tablet. |
 | Liar's dice | Five hidden dice each: bid on the whole table, or call a lie. Against the tablet at three levels or a second tablet. |
 | Dice sheets | Three dice, one number a round, a 4 x 4 sheet; rows and columns score their best pattern. Alone for a record, against the tablet, or a second tablet. |
@@ -104,3 +108,4 @@ The games in the order of the list, tab by tab: Board, Cards, Dice, Puzzles, Wor
 | Ghost | Add a letter to a shared row; who completes a word of four letters or more gets a letter of GHOST. Doubt a bluff. Against the tablet at three levels, a friend at one tablet, or a second tablet. |
 | Word search | Find the listed words in a square of letters, in German or English. Three levels from 8 by 8 to 12 by 12, a puzzle of the day, hints. |
 | Quiz | Ten questions each, four answers, one right: places, elements, numbers, books, animals, the sky and paintings, in English or German, with questions for children. Alone, against the tablet at three levels, two people at one tablet, or two tablets. |
+| Gamebook | Read a story and choose the way, in German or English, alone or taking turns with two to four readers. The sheet line shows what you carry; a warning comes before every bad ending; Bookmarks opens a chapter again and lists the endings found. |

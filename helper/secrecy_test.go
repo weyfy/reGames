@@ -39,6 +39,8 @@ func init() {
 	// Pack G22: the chain and the row show on both.
 	openGames["wordchain"], openGames["ghost"] = true, true
 	openGames["sprouts"] = true // Pack G25: the drawing shows on both, the line in hand too
+	// Pack G29: the board and the field show on both.
+	openGames["starjumps"], openGames["goose"] = true, true
 }
 
 type hiddenCase struct {
@@ -550,6 +552,7 @@ func hiddenCases() map[string]hiddenCase {
 			}
 			return never, []string{`"figures":[]`}
 		}}
+	g30Hidden(cs, d)
 	return cs
 }
 

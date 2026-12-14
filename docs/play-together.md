@@ -132,7 +132,7 @@ The lobby lives in the Together tab (S1). There is no band over the list and no 
 ### The tabs
 
 Six tabs, left to right (S9, E2): **Together**, Board, Cards, Dice, Puzzles, Words. Cards and Dice were one tab,
-"Cards and dice". In 0.8.0 Board holds 24 games, Cards 23, Dice 13, Puzzles 28 and Words 12; a tab with more cards
+"Cards and dice". In 0.8.1 Board holds 25 games, Cards 25, Dice 14, Puzzles 28 and Words 13; a tab with more cards
 than fit one page gets pages that share the cards evenly. The pen test and the colour test moved into Settings,
 under Tools.
 
@@ -167,6 +167,7 @@ under Tools.
 | Ludo | Dice |  |
 | Yacht | Dice |  |
 | Snakes and ladders | Dice |  |
+| Goose race | Dice | Together (lobby), with a code, play nearby |
 | Pairs | Puzzles |  |
 | Sea battle | Board | Together (lobby), with a code, play nearby |
 | Letters for two | Words | Together (lobby), with a code, play nearby |
@@ -188,6 +189,8 @@ under Tools.
 | Skat | Cards | Together (lobby), with a code, play nearby |
 | Doppelkopf | Cards | Together (lobby), with a code, play nearby |
 | Canasta | Cards | Together (lobby), with a code, play nearby |
+| Durak | Cards | Together (lobby), with a code, play nearby |
+| Gin | Cards | Together (lobby), with a code, play nearby |
 | Mystery cards | Cards | Together (lobby), with a code, play nearby |
 | Draw and guess | Words | Together (lobby), with a code, play nearby |
 | Folded drawing | Words | Together (lobby), with a code, play nearby |
@@ -226,6 +229,7 @@ under Tools.
 | Xiangqi | Board | Together (lobby), with a code, play nearby |
 | Losing chess | Board | Together (lobby), with a code, play nearby |
 | Plakoto | Board | Together (lobby), with a code, play nearby |
+| Star jumps | Board | Together (lobby), with a code, play nearby |
 | Honeycomb | Board | Together (lobby), with a code, play nearby |
 | Isles | Board | Together (lobby), with a code, play nearby |
 | River delta | Board | Together (lobby), with a code, play nearby |
@@ -493,7 +497,7 @@ Connect is always a tap, so a person who plays alone never wakes the room or the
 ## 7. Convert a game
 
 The recipe for a game that plays only with a code and should join the lobby; every two-tablet game has taken
-it (56 in 0.8.0). Sea battle is the worked example (`games/seabattle/`). A conversion changes only the
+it (60 in 0.8.1). Sea battle is the worked example (`games/seabattle/`). A conversion changes only the
 game's folder; the shell and the room need nothing new.
 
 1. In the game's Go `Def`, add its ways, in the order of the cards:

@@ -44,7 +44,7 @@ Item {
     function amount(n, unit) {
         const one = { "moves": "move", "guesses": "guess", "misses": "miss", "turns": "turn", "points": "point",
                       "pegs left": "peg left", "mistakes": "mistake", "chips": "chip", "hints": "hint",
-                      "extra steps": "extra step" }
+                      "extra steps": "extra step", "endings": "ending" }
         return n + " " + (n === 1 && one[unit] ? one[unit] : unit)
     }
     function report() {

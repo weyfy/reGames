@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<!-- Chapter 3, the orchard: a round apple tree with fruit, a younger tree behind it, and a basket on the grass. -->
+<path d="M8 82H88"/>
+<path fill="#a1d87d" d="M58 46C58 36 66 30 74 32C82 34 86 42 84 50C82 56 76 58 70 58C62 58 58 52 58 46Z"/>
+<path d="M71 58V82"/>
+<path fill="#a1d87d" d="M14 40C12 26 22 14 36 14C50 14 60 24 58 38C56 50 46 56 36 56C24 56 16 50 14 40Z"/>
+<path d="M36 56V82M36 66L28 58M36 70L44 62"/>
+<circle cx="28" cy="32" r="4" fill="#b33e39"/>
+<circle cx="44" cy="26" r="4" fill="#b33e39"/>
+<circle cx="46" cy="42" r="4" fill="#b33e39"/>
+<path fill="#e9c98b" d="M50 72H66L64 82H52Z"/>
+</svg>

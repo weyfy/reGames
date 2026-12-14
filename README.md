@@ -1,13 +1,13 @@
 # reGames: games for the reMarkable Paper Pro
 
-One hundred small games for the reMarkable Paper Pro: chess, sudoku, go, backgammon, card games, patience, dice
-games, puzzles, word games, a quiz, table games for up to six players, and 56 games that two people play on two
-tablets. The tabs of the list hold 24 board games, 23 card games, 13 dice games, 28 puzzles and 12 word games.
+105 small games for the reMarkable Paper Pro: chess, sudoku, go, backgammon, card games, patience, dice games,
+puzzles, word games, a quiz, a gamebook, table games for up to six players, and 60 games that two people play on
+two tablets. The tabs of the list hold 25 board games, 25 card games, 14 dice games, 28 puzzles and 13 word games.
 One app, one list, made for the colour e-ink screen. It works offline, except a game on two tablets through a game
 room or with a browser, and saves each game after every move.
 
 <p>
-  <img src="docs/screenshots/list.png" width="49%" alt="The list, tab Board, page 1 of 2: twelve board games, each card with its picture, eleven with the two-tablets sign; Draughts reads 8 by 8, 10 by 10 or Turkish">
+  <img src="docs/screenshots/list.png" width="49%" alt="The list, tab Board, page 1 of 3: ten board games, each card with its picture, nine with the two-tablets sign; Draughts reads 8 by 8, 10 by 10 or Turkish">
   <img src="docs/screenshots/chess.png" width="49%" alt="Chess against the tablet, level 3">
 </p>
 
@@ -19,40 +19,39 @@ reGames is an app for [AppLoad](https://github.com/asivery/rm-appload); on the t
 The parts by other people are named in [THIRD-PARTY.md](THIRD-PARTY.md). A person set the goals, chose what to
 build and tried the games on their own tablets.
 
-Version: 0.8.0 (the file `VERSION`).
+Version: 0.8.1 (the file `VERSION`).
 
 ## The games
 
-**Board (24):** Chess, Four in a row, Dots and boxes, Go, Mill, Draughts, Reversi, Mancala, Five in a row, Backgammon,
-Sea battle, Code breaker, Racetrack, Sprouts, Fox and geese, Konane, Tafl, Xiangqi, Losing chess, Plakoto, Honeycomb,
-Isles, River delta, Night raid.
+**Board (25):** Chess, Four in a row, Dots and boxes, Go, Mill, Draughts, Reversi, Mancala, Five in a row,
+Backgammon, Sea battle, Code breaker, Racetrack, Sprouts, Fox and geese, Konane, Tafl, Xiangqi, Losing chess,
+Plakoto, Star jumps, Honeycomb, Isles, River delta, Night raid.
 
-**Cards (23):** Solitaire, Crazy eights, Sixty-six, Rummy, Go fish, War, Seventeen and four, Old maid, Cribbage, Spite
-and malice, Hearts, Skat, Doppelkopf, Canasta, Mystery cards, Torch and deck, Poker, Spider, Free cells, Golf,
-Pyramid, Yukon, Clock patience.
+**Cards (25):** Solitaire, Crazy eights, Sixty-six, Rummy, Go fish, War, Seventeen and four, Old maid, Cribbage,
+Spite and malice, Hearts, Skat, Doppelkopf, Canasta, Durak, Gin, Mystery cards, Torch and deck, Poker, Spider, Free
+cells, Golf, Pyramid, Yukon, Clock patience.
 
-**Dice (13):** Ludo, Yacht, Snakes and ladders, Dominoes, Liar's dice, Dice sheets, Harbour market, Ten thousand, Pig,
-Hundred, Ship, captain and crew, Shut the box, Dice cup.
+**Dice (14):** Ludo, Yacht, Snakes and ladders, Goose race, Dominoes, Liar's dice, Dice sheets, Harbour market, Ten
+thousand, Pig, Hundred, Ship, captain and crew, Shut the box, Dice cup.
 
-**Puzzles (28):** Sudoku, Nonogram, Bridges, Fifteen, Pairs, Sudoku race, Deep halls, Deep halls together, Mines, Peg
-solitaire, Knight's tour, Eight queens, Pipes, Maze, Galaxies, Dominosa, Tents, Lanterns, Plus and minus, Neighbours,
-Cages, Skyline, Greater than, Shade, Hedge, Beads, Railway, Logic grid.
+**Puzzles (28):** Sudoku, Nonogram, Bridges, Fifteen, Pairs, Sudoku race, Deep halls, Deep halls together, Mines,
+Peg solitaire, Knight's tour, Eight queens, Pipes, Maze, Galaxies, Dominosa, Tents, Lanterns, Plus and minus,
+Neighbours, Cages, Skyline, Greater than, Shade, Hedge, Beads, Railway, Logic grid.
 
-**Words (12):** Hidden word, Letters, Letters for two, Crossword tiles, Draw and guess, Folded drawing, Categories,
-Word steps, Word chain, Ghost, Word search, Quiz.
+**Words (13):** Hidden word, Letters, Letters for two, Crossword tiles, Draw and guess, Folded drawing, Categories,
+Word steps, Word chain, Ghost, Word search, Quiz, Gamebook.
 
 [docs/games.md](docs/games.md) says what you do in each game.
 
-## New in 0.8.0
+## New in 0.8.1
 
-- New board games: Xiangqi, Tafl, Losing chess, Plakoto and Sprouts. Draughts now also plays 10 by 10 and Turkish draughts.
-- New card game: Seventeen and four, for play chips only.
-- New puzzles: Maze, Logic grid, Lanterns, Plus and minus, Neighbours, Cages, Skyline, Greater than, Shade, Hedge, Beads and Railway.
-- New word games Word chain, Ghost and Word search, the Quiz in English or German, and Deep halls together for two heroes.
-- **Play nearby** joins two tablets with no game room and no network.
-- Settings has **Dungeon look**, Dark or Light, for Deep halls and Torch and deck.
+- **Gamebook.** A story where you choose the way, in German or English, alone or with two to four readers taking turns. Three chapters and 12 endings.
+- **Star jumps.** Race your pegs across a star of 121 holes, or a 16 by 16 square, into the camp opposite. Against the tablet, friends or a second tablet.
+- **Goose race.** The race of 63 fields on a spiral, with two dice, for 2 to 6 players, each a person or the tablet. On one tablet or two.
+- **Durak.** Attack and defence with 36 cards: do not be the last with cards. Two to four places, against the tablet or on two tablets.
+- **Gin.** Rummy for two with a knock: make melds, then knock at a rest of ten or less. Against the tablet or on two tablets.
 
-Update: a game room needs 0.8.0 for the new two-tablet games and new Draughts boards. Play nearby needs 0.8.0 on both tablets. `install.sh` deletes all but the two newest old installs.
+Update: saved games and records of the other games stay. For Star jumps, Goose race, Durak or Gin on two tablets, update the game room to 0.8.1.
 
 [CHANGELOG.md](CHANGELOG.md) lists what each older version brought.
 
@@ -87,7 +86,7 @@ reMarkable 1 or 2.
    ssh root@10.11.99.1 /home/root/xovi/exthome/appload/gamespaper/backend/entry --check
    ```
 
-   The last line says `all 101 games ok` (100 games and the pen test).
+   The last line says `all 106 games ok` (105 games and the pen test).
 4. On the tablet open AppLoad, tap its reload button once, then tap **Games**.
 
 To install from a clone of this repository, build the app first (Docker only), then run the install script:
@@ -122,7 +121,7 @@ rm -rf /home/root/.local/share/gamespaper /home/root/.config/gamespaper
 ## Two tablets together
 
 Two people, each with a tablet, find each other once in the game room and then play game after game.
-Nobody types a code. The 56 games whose card shows the two-tablets sign play this way.
+Nobody types a code. The 60 games whose card shows the two-tablets sign play this way.
 
 The game room is a small program on any Linux machine in your home network. With no game room and no network,
 **Play nearby** on the Together tab joins two tablets that lie near each other: one taps **Show a code**, the

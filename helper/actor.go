@@ -811,6 +811,14 @@ func endText(v view) string {
 			parts = append(parts, "places "+strings.Join(ps, " "))
 		}
 	}
+	if len(parts) == 0 { // the gamebook: no winner and no score, the reading ends at an ending of a kind
+		if e := obj(v["end"]); e != nil {
+			if k, _ := e["kind"].(string); k != "" {
+				title, _ := e["title"].(string)
+				parts = append(parts, strings.TrimSpace("ending "+k+" "+title))
+			}
+		}
+	}
 	if len(parts) == 0 {
 		for _, k := range []string{"status", "text"} { // goban: the status line says who won and by how much
 			if st, _ := v[k].(string); st != "" {
@@ -863,6 +871,8 @@ func (a *actor) soloVariants(def kit.Def) []string {
 	case "seabattle", "dominoes", "liarsdice", "eights", "sixtysix", "rummy", "gofish", "war",
 		"cribbage", "oldmaid", "spite", "hearts", "skat", "doppelkopf", "canasta", "mystery", "delta", "raid":
 		return lv(cardsAt)
+	case "durak", "gin":
+		return lv(cardsAt)
 	case "codebreaker":
 		return lv(func(l int) string { return fmt.Sprintf(`{"mode":"tablet","level":%d,"role":"break"}`, l) })
 	case "letterstwo":
@@ -883,6 +893,10 @@ func (a *actor) soloVariants(def kit.Def) []string {
 		return lv(func(l int) string { return fmt.Sprintf(`{"players":%s,"dice":"tablet"}`, seats(2, l)) })
 	case "ludo", "snakes":
 		return lv(func(l int) string { return fmt.Sprintf(`{"players":%s,"dice":"tablet"}`, seats(2, l)) })
+	case "starjumps":
+		return lv(func(l int) string { return fmt.Sprintf(`{"players":%s,"board":"star"}`, seats(2, l)) })
+	case "goose": // the tablet only throws: one level
+		return []string{fmt.Sprintf(`{"players":%s,"dice":"tablet"}`, seats(2, 1))}
 	case "pairs":
 		return lv(func(l int) string { return fmt.Sprintf(`{"players":%s,"size":8}`, seats(2, l)) })
 	case "market":

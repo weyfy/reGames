@@ -37,14 +37,17 @@ import (
 	"gamespaper/games/dots"
 	"gamespaper/games/draughts"
 	"gamespaper/games/drawguess"
+	"gamespaper/games/durak"
 	"gamespaper/games/eights"
 	"gamespaper/games/fiverow"
 	"gamespaper/games/folded"
 	"gamespaper/games/fourrow"
 	"gamespaper/games/foxgeese"
 	"gamespaper/games/ghost"
+	"gamespaper/games/gin"
 	"gamespaper/games/goban"
 	"gamespaper/games/gofish"
+	"gamespaper/games/goose"
 	"gamespaper/games/hearts"
 	"gamespaper/games/honeycomb"
 	"gamespaper/games/hundred"
@@ -71,6 +74,7 @@ import (
 	"gamespaper/games/skat"
 	"gamespaper/games/spite"
 	"gamespaper/games/sprouts"
+	"gamespaper/games/starjumps"
 	"gamespaper/games/sudokurace"
 	"gamespaper/games/tafl"
 	"gamespaper/games/tenthousand"
@@ -157,7 +161,8 @@ func config() room.Config {
 			tenthousand.Def(), pig.Def(), hundred.Def(), ship.Def(), shutbox.Def(),
 			oldmaid.Def(), cribbage.Def(), spite.Def(), hearts.Def(), skat.Def(), doppelkopf.Def(), canasta.Def(), mystery.Def(),
 			folded.Def(), wordsteps.Def(), dicesheets.Def(), racetrack.Def(), sprouts.Def(),
-			conquest.Def(), delta.Def(), raid.Def(), crosstiles.Def()},
+			conquest.Def(), delta.Def(), raid.Def(), crosstiles.Def(),
+			starjumps.Def(), goose.Def(), durak.Def(), gin.Def()},
 		Rules: map[string]string{"seabattle": seabattle.Rules, "dominoes": dominoes.Rules, "liarsdice": liarsdice.Rules,
 			"sudokurace": sudokurace.Rules, "drawguess": drawguess.Rules, "categories": categories.Rules,
 			"letterstwo": letterstwo.Rules, "codebreaker": codebreaker.Rules, "eights": eights.Rules, "sixtysix": sixtysix.Rules,
@@ -168,6 +173,7 @@ func config() room.Config {
 			"foxgeese": foxgeese.Rules, "konane": konane.Rules, "honeycomb": honeycomb.Rules, "tafl": tafl.Rules, "xiangqi": xiangqi.Rules,
 			"losingchess": losingchess.Rules, "plakoto": plakoto.Rules,
 			"wordchain": wordchain.Rules, "ghost": ghost.Rules,
-			"conquest": conquest.Rules, "delta": delta.Rules, "raid": raid.Rules, "crosstiles": crosstiles.Rules},
+			"conquest": conquest.Rules, "delta": delta.Rules, "raid": raid.Rules, "crosstiles": crosstiles.Rules,
+			"starjumps": starjumps.Rules, "goose": goose.Rules, "durak": durak.Rules, "gin": gin.Rules},
 	}
 }

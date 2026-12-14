@@ -117,13 +117,14 @@ func TestListCardsAndDiceAreTwoTabsOfOnePage(t *testing.T) {
 		}
 		return (n + paged - 1) / paged
 	}
-	// Cards: two pages since the card duels (pack G2). Puzzles: two pages since the puzzle shelf (pack G4), 19
+	// Cards: two pages since the card duels (pack G2), 25 games on three pages since Durak and Gin (pack G30). Puzzles: two pages since the puzzle shelf (pack G4), 19
 	// games since the number squares (pack G18), 25 on three pages since the place puzzles (pack G20) and the
 	// line puzzles (pack G21), 27 with the logic grid and the maze (packs G23, G24), 28 with Deep halls together
 	// (pack G26). Board: two pages, 23 games since Losing chess and Plakoto (pack G17), 24 since Sprouts (pack G25):
-	// the last that fits two pages. Words: 11 games since the word games (pack G22), 12 with the quiz (pack G27),
-	// one page.
-	for k, want := range map[string]int{"cards": 2, "dice": 1, "puzzle": 3, "board": 2, "words": 1} {
+	// the last that fits two pages; three pages since Star jumps (pack G29), 25 games. Words: 11 games since the
+	// word games (pack G22), 12 with the quiz (pack G27), 13 with the gamebook (pack G28), still one page (14 fit
+	// upright, 15 on its side).
+	for k, want := range map[string]int{"cards": 3, "dice": 1, "puzzle": 3, "board": 3, "words": 1} {
 		if n := count[k]; n == 0 || pagesOf(n) != want {
 			t.Errorf("tab %s holds %d games on %d page(s); want %d page(s) (%d on one page, then %d a page)", k, n, pagesOf(n), want, upright, paged)
 		}

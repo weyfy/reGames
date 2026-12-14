@@ -27,6 +27,7 @@ import (
 	"gamespaper/games/dots"
 	"gamespaper/games/draughts"
 	"gamespaper/games/drawguess"
+	"gamespaper/games/durak"
 	"gamespaper/games/eights"
 	"gamespaper/games/fifteen"
 	"gamespaper/games/fiverow"
@@ -35,10 +36,13 @@ import (
 	"gamespaper/games/foxgeese"
 	"gamespaper/games/freecells"
 	"gamespaper/games/galaxies"
+	"gamespaper/games/gamebook"
 	"gamespaper/games/ghost"
+	"gamespaper/games/gin"
 	"gamespaper/games/goban"
 	"gamespaper/games/gofish"
 	"gamespaper/games/golf"
+	"gamespaper/games/goose"
 	"gamespaper/games/greater"
 	"gamespaper/games/hallstogether"
 	"gamespaper/games/hearts"
@@ -92,6 +96,7 @@ import (
 	"gamespaper/games/spider"
 	"gamespaper/games/spite"
 	"gamespaper/games/sprouts"
+	"gamespaper/games/starjumps"
 	"gamespaper/games/sudoku"
 	"gamespaper/games/sudokurace"
 	"gamespaper/games/tafl"
@@ -131,6 +136,7 @@ func games() []kit.Def {
 		ludo.Def(),
 		yacht.Def(),
 		snakes.Def(),
+		goose.Def(),
 		pairs.Def(),
 		seabattle.Def(),
 		letterstwo.Def(),
@@ -152,6 +158,8 @@ func games() []kit.Def {
 		skat.Def(),
 		doppelkopf.Def(),
 		canasta.Def(),
+		durak.Def(),
+		gin.Def(),
 		mystery.Def(),
 		drawguess.Def(),
 		folded.Def(),
@@ -161,6 +169,7 @@ func games() []kit.Def {
 		ghost.Def(),
 		wordsearch.Def(),
 		quiz.Def(),
+		gamebook.Def(),
 		dicesheets.Def(),
 		racetrack.Def(),
 		sprouts.Def(),
@@ -190,6 +199,7 @@ func games() []kit.Def {
 		xiangqi.Def(),
 		losingchess.Def(),
 		plakoto.Def(),
+		starjumps.Def(),
 		honeycomb.Def(),
 		conquest.Def(),
 		delta.Def(),
